@@ -1,0 +1,10 @@
+{
+  "id": "project-dashboard",
+  "name": "Project Dashboard",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Progress dashboards for your projects from a Kanban board, a work log and git history, plus every project on one screen.",
+  "author": "HIMURAw",
+  "authorUrl": "https://github.com/HIMURAw",
+  "isDesktopOnly": true
+}
