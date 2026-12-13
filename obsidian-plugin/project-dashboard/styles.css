@@ -44,9 +44,10 @@
 .pdx-activity-head .pdx-h { margin: 0; }
 .pdx-info { display: inline-flex; color: var(--text-faint); --icon-size: var(--icon-xs); }
 .pdx-seg { display: inline-flex; gap: var(--size-4-3); }
-.pdx .pdx-seg button, .pdx button.pdx-filter { height: auto; padding: var(--size-2-1) 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--text-muted); font-size: var(--font-ui-small); border-bottom: 2px solid transparent; cursor: pointer; }
+/* !important: themes such as Blur force a border and a pill shape on every button */
+.pdx .pdx-seg button, .pdx button.pdx-filter { height: auto; padding: var(--size-2-1) 0; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; color: var(--text-muted); font-size: var(--font-ui-small); cursor: pointer; }
 .pdx .pdx-seg button:hover, .pdx button.pdx-filter:hover { color: var(--text-normal); background: none; box-shadow: none; }
-.pdx .pdx-seg button.is-active, .pdx button.pdx-filter.is-active { color: var(--text-normal); font-weight: var(--font-semibold); border-bottom-color: var(--interactive-accent); }
+.pdx .pdx-seg button.is-active, .pdx button.pdx-filter.is-active { color: var(--text-normal); font-weight: var(--font-semibold); border-bottom-color: var(--interactive-accent) !important; }
 .pdx-heat { --cell: 11px; --gap: 3px; display: grid; grid-template-columns: auto auto; justify-content: start; gap: var(--size-2-2) var(--size-4-2); }
 .pdx-heat.is-small { --cell: 8px; --gap: 2px; display: block; }
 .pdx-heat-months { grid-column: 2; display: grid; grid-template-columns: repeat(var(--weeks), var(--cell)); column-gap: var(--gap); font-size: var(--font-ui-smaller); color: var(--text-muted); line-height: 1.2; }
