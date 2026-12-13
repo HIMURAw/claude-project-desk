@@ -37,7 +37,7 @@ Yazılı plana göre çalışan bir Claude Code skill'i ve her projenin ne durum
 | **Rapor** | Bugün, bu hafta ya da bu ay yapılanlar, göndermeye hazır. |
 | **Düz Markdown** | Her şey kasandaki bir not. Sen, Claude ve Kanban eklentisi aynı dosyada çalışır. |
 
-![Bütün projeler tek ekranda](docs/projects.webp)
+![Bir proje tek ekranda](docs/project.webp)
 
 ## Kurulum
 

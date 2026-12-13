@@ -37,7 +37,7 @@ A Claude Code skill that works from a written plan, and an Obsidian dashboard th
 | **Reports** | What was done today, this week or this month, ready to send. |
 | **Plain Markdown** | Everything is a note in your vault. You, Claude and the Kanban plugin edit the same files. |
 
-![Every project on one screen](docs/projects.webp)
+![A project on one screen](docs/project.webp)
 
 ## Install
 
