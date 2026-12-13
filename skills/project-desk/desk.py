@@ -51,6 +51,7 @@ MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "Au
 MAX_ASKS = 2          # how often the Stop hook sends Claude back before it writes the entry itself
 STALE = 12 * 3600     # unrecorded work of a session that was silent for this long is written down by the next one
 FORGET = 30 * 86400
+TITLE, ENTRY = 60, 400  # longest title the dashboard shows whole, longest comfortable entry
 SKIP_DIRS = {"node_modules", "__pycache__", "dist", "build", "target", "vendor"}
 
 
@@ -326,6 +327,15 @@ def bold_title(s):
         return s
     m = re.match(r"^([^:`*\[]{3,70}): +(\S.*)$", s)
     return f"**{m.group(1)}:** {m.group(2)}" if m else s
+
+
+def too_long(titles, text=""):
+    """The dashboard shows the title alone, on one line; a word to Claude when it will not fit or the text runs on."""
+    long = [t for t in titles if len(t) > TITLE]
+    if long:
+        print(f'Too long for one line on the dashboard ({len(long[0])} of {TITLE} characters): "{long[0][:40]}…". Keep titles to a few plain words; the rest belongs after the colon.')
+    if len(text) > ENTRY:
+        print(f"That entry has {len(text)} characters. People read these at a glance: next time what changed and how it was checked, in one or two short sentences.")
 
 
 def place(text, lines_for, lane_query=None, under=None):
@@ -928,6 +938,7 @@ def cmd_add(a, d, session):
     first = label_of(TASK.match(made[0]).group(3))
     n = sum(1 for x in made if TASK.match(x))
     print(f"Added {n} task{'s' if n > 1 else ''}: {first}")
+    too_long([label_of(TASK.match(x).group(3)) for x in made if TASK.match(x)])
     if a.start:
         cmd_start(argparse.Namespace(task=f"{a.under} > {first}" if a.under else first), d, session)
 
@@ -1004,7 +1015,9 @@ def cmd_done(a, d, session):
     task = a.task or s["task"]
     if not task:
         raise DeskError("which task? No task is started")
-    close_task(d, session, task, stdin_text(WORDS), *covered(s, a))
+    text = stdin_text(WORDS)
+    close_task(d, session, task, text, *covered(s, a))
+    too_long([], text)
 
 
 def cmd_did(a, d, session):
@@ -1021,14 +1034,17 @@ def cmd_did(a, d, session):
     change(d.note("kanban"), lambda b: place(b, lambda ws: [f"{ws}- [x] **{title}:** {first} → ✅ {mark}"], a.lane, under))
     record(d, session, title, text, f"{under} > {title}" if under else title, files, commits)
     print(f"On the board and logged: {title}")
+    too_long([title], text)
     tell_covered(s, files)
 
 
 def cmd_log(a, d, session):
     s = session.of(d)
     files, commits = covered(s, a)
-    record(d, session, a.title, stdin_text(None if a.title else WORDS), None, files, commits)
+    text = stdin_text(None if a.title else WORDS)
+    record(d, session, a.title, text, None, files, commits)
     print("Logged.")
+    too_long([a.title or ""], text)
     tell_covered(s, files)
 
 
@@ -1069,6 +1085,7 @@ def cmd_decide(a, d, session):
 
     change(d.note("decisions"), put)
     print("Written down." if a.by == "user" else "Written down; it waits for the user's OK on the dashboard.")
+    too_long([what], why)
 
 
 def cmd_later(a, d, session):

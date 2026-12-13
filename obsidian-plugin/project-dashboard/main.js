@@ -25,6 +25,7 @@ const LEGACY_LIST = "proje-listesi";
 const DESK_FILES = ["Desk.md", "Masa.md"];
 const WORKLOG_FILES = ["Worklog.md", "İş Defteri.md"];
 const DECISION_FILES = ["Decisions.md", "Kararlar.md"];
+const EARLIER_FILES = ["Earlier Work.md", "Eski İşler.md"]; // work done before the worklog, written down afterwards
 const DESK_FENCES = ["desk", "pano"];
 const LIST_FENCES = ["projects", "projeler", "project-dashboard"];
 const KEY_ALIASES = { baslik: "title", alt: "subtitle", etiket: "tag", baslangic: "start", bitis: "end", olcu: "measure", not: "note", gun: "days", ekstra: "extra", saatler: "logged" };
@@ -49,7 +50,7 @@ const TEXT = {
     allProjects: "All projects", desk: "Desk", openDesk: "Open the desk note", openKanban: "Open the board note", openWorklog: "Open the worklog",
     tasksDone: "{a} of {b} tasks done", daysLeft: "{n} days left", dayLeft: "1 day left", dueToday: "due today", daysLate: "{n} days late", dayLate: "1 day late",
     quiet: "quiet for {n} days", next: "Next", nothingReady: "Nothing is ready to start.", allDone: "Every task is done.", 
-    hours: "Claude", work: "Work", overview: "Overview", lanes: "Lanes", workWeek: "{h} of work this week", extraHours: "Add hours without a trace", extraHint: "Meetings, paper, another computer. Added to this project.", extraDay: "Day", extraDayHint: "Leave it empty to add the hours to the total only.", addToDay: "Add hours", byHand: "{v} by hand", extraIn: "{v} added by hand", hoursWord: "Hours", openAll: "Show all", nothingYours: "Nothing is waiting on you.", workNote: "Work is worked out from the times of your commits, your messages and Claude's sessions, so it is an estimate.", howWork: "You and Claude together. Two traces of the project less than 1.5 hours apart count as work in between (coding, trying out, testing), unless you were on another project. A commit with nothing before it brings one hour along, a saved change to the plan 15 minutes.", commits: "Commits", today: "Today", last7: "Last 7 days", total: "Total", busiest: "Busiest day", workedDays: "Days worked", firstDay: "First day", since: "since {d}",
+    hours: "Claude", work: "Work", overview: "Overview", lanes: "Lanes", workWeek: "{h} of work this week", extraHours: "Add hours without a trace", extraHint: "Meetings, paper, another computer. Added to this project.", extraDay: "Day", extraDayHint: "Leave it empty to add the hours to the total only.", addToDay: "Add hours", byHand: "{v} by hand", extraIn: "{v} added by hand", hoursWord: "Hours", openAll: "Show all", nothingYours: "Nothing is waiting on you.", workNote: "Work is worked out from the times of your commits, your messages and Claude's sessions, so it is an estimate.", howWork: "You and Claude together. Two traces of the project less than 1.5 hours apart count as work in between (coding, trying out, testing), unless you were on another project. A commit with nothing before it brings one hour along, a saved change to the plan 15 minutes.", commits: "Commits", today: "Today", last7: "Last 7 days", total: "Total", busiest: "Busiest day", workedDays: "Days worked", sinceStart: "Days since start", doneWork: "Work done", doneWorkHint: "{a} entries from before this log, {b} from the worklog", leftWork: "Work left", leftHint: "open tasks on the board", earlier: "+{n} small", olderDays: "Older days", nowDoing: "Claude now: {v}", daysN: "{n} days", since: "since {d}",
     none: "none", noHours: "No Claude Code sessions found for this project yet.", measuring: "Reading Claude Code sessions…",
     noHoursAll: "No Claude Code sessions found yet. Hours appear here after Claude works in a project's repo.", dayEmpty: "Nothing recorded on this day.",
     commitsN: "{n} commits", commit1: "1 commit", entriesN: "{n} worklog entries", entry1: "1 worklog entry",
@@ -91,7 +92,7 @@ const TEXT = {
     allProjects: "Bütün projeler", desk: "Masa", openDesk: "Masa notunu açar", openKanban: "Kanban notunu açar", openWorklog: "İş Defteri'ni açar",
     tasksDone: "{b} işin {a} tanesi bitti", daysLeft: "{n} gün kaldı", dayLeft: "1 gün kaldı", dueToday: "bugün bitiyor", daysLate: "{n} gün geçti", dayLate: "1 gün geçti",
     quiet: "{n} gündür hareket yok", next: "Sırada", nothingReady: "Başlanabilecek iş yok.", allDone: "Bütün işler bitti.", 
-    hours: "Claude", work: "Çalışma", overview: "Genel", lanes: "Bölümler", workWeek: "bu hafta {h} çalışma", extraHours: "Kayıt dışı saat ekle", extraHint: "Toplantı, kâğıtta plan, başka bilgisayar. Bu projeye eklenir.", extraDay: "Gün", extraDayHint: "Boş bırakırsan yalnız toplama eklenir.", addToDay: "Saat ekle", byHand: "{v} elle", extraIn: "{v} elle eklendi", hoursWord: "Saat", openAll: "Hepsini göster", nothingYours: "Senden beklenen bir şey yok.", workNote: "Çalışma saati commit'lerinin, mesajlarının ve Claude oturumlarının saatlerinden hesaplanır; tahmindir.", howWork: "Sen ve Claude birlikte. Projedeki iki iz arası 1,5 saatten kısaysa arada çalışıldığı sayılır (kodlama, deneme, test); o arada başka projedeysen sayılmaz. Öncesinde iz olmayan commit'e bir saat, planda kaydedilen değişikliğe 15 dakika eklenir.", commits: "Commit", today: "Bugün", last7: "Son 7 gün", total: "Toplam", busiest: "En yoğun gün", workedDays: "Çalışılan gün", firstDay: "İlk gün", since: "{d} tarihinden beri",
+    hours: "Claude", work: "Çalışma", overview: "Genel", lanes: "Bölümler", workWeek: "bu hafta {h} çalışma", extraHours: "Kayıt dışı saat ekle", extraHint: "Toplantı, kâğıtta plan, başka bilgisayar. Bu projeye eklenir.", extraDay: "Gün", extraDayHint: "Boş bırakırsan yalnız toplama eklenir.", addToDay: "Saat ekle", byHand: "{v} elle", extraIn: "{v} elle eklendi", hoursWord: "Saat", openAll: "Hepsini göster", nothingYours: "Senden beklenen bir şey yok.", workNote: "Çalışma saati commit'lerinin, mesajlarının ve Claude oturumlarının saatlerinden hesaplanır; tahmindir.", howWork: "Sen ve Claude birlikte. Projedeki iki iz arası 1,5 saatten kısaysa arada çalışıldığı sayılır (kodlama, deneme, test); o arada başka projedeysen sayılmaz. Öncesinde iz olmayan commit'e bir saat, planda kaydedilen değişikliğe 15 dakika eklenir.", commits: "Commit", today: "Bugün", last7: "Son 7 gün", total: "Toplam", busiest: "En yoğun gün", workedDays: "Çalışılan gün", sinceStart: "Geçen gün", doneWork: "Yapılan iş", doneWorkHint: "{a} eski kayıt, {b} İş Defteri kaydı", leftWork: "Kalan iş", leftHint: "panodaki açık işler", earlier: "+{n} küçük iş", olderDays: "Daha eski günler", nowDoing: "Claude şimdi: {v}", daysN: "{n} gün", since: "{d} tarihinden beri",
     none: "yok", noHours: "Bu proje için henüz Claude Code oturumu bulunamadı.", measuring: "Claude Code oturumları okunuyor…",
     noHoursAll: "Henüz Claude Code oturumu bulunamadı. Claude bir projenin deposunda çalışınca saatler burada görünür.", dayEmpty: "Bu güne ait kayıt yok.",
     commitsN: "{n} commit", commit1: "1 commit", entriesN: "{n} defter kaydı", entry1: "1 defter kaydı",
@@ -177,6 +178,16 @@ function taskLabel(raw) {
 
 /** What a row shows: the label without a long aside in parentheses; the full text is in the task's details. */
 const rowLabel = (label) => { const cut = label.replace(/\s*\([^)]*\)?\s*$/, ""); return cut.length >= 6 ? cut : label; };
+/** The few words a row shows; the whole text is one click away. */
+function brief(text, max = 58) {
+  const whole = rowLabel(calm(text)).replace(/\s*\([^)]*\)/g, "").replace(TODAY_MARK, "").trim();
+  const part = whole.split(/\s[·—–→|]\s|[;:]\s|\.\s/)[0];
+  const s = (part.length >= 14 ? part : whole) // a start of one or two words says too little on its own
+    .replace(/[\s·,:;.→—-]+$/u, "");
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max).replace(/[\s,]+\S*$/u, "");
+  return `${cut.length > max / 2 ? cut : s.slice(0, max)}…`;
+}
 const calm = (s) => plain(s).replace(/[🟢🟡🔵⛔✅]\s*/gu, "");
 
 const isUrgent = (s) => /#urgent|#acil|⚠️|\burgent\b|\bacil\b/i.test(s || "");
@@ -563,6 +574,18 @@ function parseWorklog(text) {
   }
   return days;
 }
+
+/** What an entry is about: its bold start, or its first words. */
+const entryTitle = (e) => { const b = e.raw.match(/^\*\*(.+?)\*\*/); return brief(b ? b[1] : e.raw, 70); };
+
+/** How much was done: entries from before the worklog, then the worklog's own; a project without the first counts the board. */
+function workDone(log, earlier, sum) {
+  const old = earlier.flatMap((g) => g.entries).filter((e) => e.date), till = old.reduce((a, e) => (e.date > a ? e.date : a), "");
+  const now = log.flatMap((g) => g.entries).filter((e) => e.date && e.date > till).length;
+  return old.length ? { n: old.length + now, old: old.length, now } : { n: sum.done };
+}
+
+const firstDayOf = (...logs) => logs.flat().flatMap((g) => g.entries.map((e) => e.date)).filter(Boolean).sort()[0] || "";
 
 /** [[day, entries]], newest first. */
 function entriesByDay(log) {
@@ -1122,11 +1145,11 @@ function taskLine(box, n, { project, open, toggle, menu }) {
     cb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); toggle(); };
   }
   const text = row.createDiv({ cls: "pdx-line-text" }), first = text.createDiv({ cls: "pdx-line-top" });
-  first.createSpan({ cls: "pdx-line-name", text: rowLabel(n.label) });
+  first.createSpan({ cls: "pdx-line-name", text: brief(n.label) });
+  if (n.fresh) row.addClass("is-new");
   if (n.urgent) first.createSpan({ cls: "pdx-chip is-late", text: t("urgent") });
   if (n.today && !project) first.createSpan({ cls: "pdx-chip", text: t("todayList") });
-  const about = excerpt(`${bodyText(n)}\n${notesText(n)}`) || (n.parent ? rowLabel(n.parent.label) : calm(n.lane.title));
-  text.createDiv({ cls: "pdx-line-about", text: project ? `${project} · ${about}` : about });
+  if (project) first.createSpan({ cls: "pdx-line-where", text: project });
   row.onclick = open;
   row.onkeydown = (e) => { if (e.key === "Enter" && e.target === row) open(); };
   row.oncontextmenu = menu;
@@ -1136,12 +1159,26 @@ function taskLine(box, n, { project, open, toggle, menu }) {
 function decisionLine(plugin, box, cfg, list, project) {
   const row = box.createDiv({ cls: "pdx-line is-decision", attr: { role: "button", tabindex: "0" } });
   setIcon(row.createSpan({ cls: "pdx-lineicon" }), "stamp");
-  const text = row.createDiv({ cls: "pdx-line-text" });
+  const text = row.createDiv({ cls: "pdx-line-text pdx-line-top" });
   text.createDiv({ cls: "pdx-line-name", text: list.length === 1 ? t("decision1") : t("decisions", { n: list.length }) });
-  text.createDiv({ cls: "pdx-line-about", text: `${project ? `${project} · ` : ""}${excerpt(list[0].text)}` });
+  if (project) text.createSpan({ cls: "pdx-line-where", text: project });
   row.onclick = () => new DecisionsModal(plugin, cfg).open();
   row.onkeydown = (e) => { if (e.key === "Enter") row.onclick(); };
   return row;
+}
+
+/** A short line that opens to the whole text. */
+function foldable(box, title, note, render) {
+  const el = box.createDiv({ cls: "pdx-foldable" });
+  const head = el.createEl("button", { cls: "pdx-foldable-head", attr: { type: "button", "aria-expanded": "false" } });
+  head.createSpan({ text: title });
+  if (note) head.createSpan({ cls: "pdx-line-where", text: note });
+  let full = null;
+  head.onclick = () => {
+    if (full) { full.remove(); full = null; } else render((full = el.createDiv({ cls: "pdx-foldable-full pdx-md" })));
+    head.setAttribute("aria-expanded", String(!!full));
+  };
+  return el;
 }
 
 const capital = (s) => s.replace(/^./, (c) => c.toLocaleUpperCase(LANG));
@@ -1154,7 +1191,7 @@ function gridSize(w, h, first) {
 }
 
 /** Heatmap with its numbers. `sets` is { work, hours, commits }, `state` is { kind, day } and lives in the view. */
-function activityPanel(parent, { sets, guess, extra, state, redraw, dayDetails, busy, noHoursText, w, h }) {
+function activityPanel(parent, { sets, guess, extra, tally, state, redraw, dayDetails, busy, noHoursText, w, h }) {
   const box = parent.createDiv({ cls: "pdx-activity" });
   const kinds = ["work", "hours", "commits"].filter((k) => sets[k]);
   const kind = kinds.includes(state.kind) ? state.kind : kinds[0];
@@ -1172,7 +1209,7 @@ function activityPanel(parent, { sets, guess, extra, state, redraw, dayDetails, 
   const guessed = kind === "hours" && guess && keys.length && keys[0] < guess ? guess : null; // days before this one are an estimate
   const body = box.createDiv({ cls: "pdx-activity-body" });
   const beside = w > 560;
-  const size = gridSize(beside ? w - 235 : w, h, Object.values(sets).flatMap((d) => Object.keys(d || {})).sort()[0]);
+  const size = gridSize(beside ? w - 325 : w, h, Object.values(sets).flatMap((d) => Object.keys(d || {})).sort()[0]);
   heatmap(body, days, kind, { ...size, guessed: kind === "work" ? "9999" : guessed, picked: state.day, onPick: (d) => { state.day = state.day === d ? null : d; redraw(); } });
   if (keys.length) {
     const top = keys.reduce((a, d) => (days[d] > days[a] ? d : a), keys[0]);
@@ -1184,7 +1221,12 @@ function activityPanel(parent, { sets, guess, extra, state, redraw, dayDetails, 
     stat(stats, t("today"), text(days[todayISO()] || 0));
     stat(stats, t("busiest"), text(days[top]), longDate(top));
     stat(stats, t("workedDays"), num(keys.length));
-    stat(stats, t("firstDay"), `${shortDate(keys[0])}`, longDate(keys[0]));
+    const first = [...Object.values(sets).flatMap((d) => Object.keys(d || {})), ...(tally && tally.first ? [tally.first] : [])].sort()[0];
+    stat(stats, t("sinceStart"), num(dayDiff(first, todayISO()) + 1), t("since", { d: longDate(first) }));
+    if (tally) {
+      stat(stats, t("doneWork"), num(tally.n), tally.old ? t("doneWorkHint", { a: num(tally.old), b: num(tally.now) }) : "");
+      stat(stats, t("leftWork"), num(tally.left), t("leftHint"));
+    }
   } else box.createDiv({ cls: "pdx-muted", text: busy ? t("measuring") : kind === "commits" ? t("dayEmpty") : noHoursText });
   if (keys.length && kind !== "commits" && (guessed || kind === "work")) box.createDiv({ cls: "pdx-fine", text: kind === "work" ? t("workNote") : t("estimated", { d: longDate(guessed) }) });
   if (state.day && dayDetails) {
@@ -1280,7 +1322,7 @@ function projectCard(parent, x, onOpen) {
   if (open) dueChip(head, deadline(cfg));
   if (x.live) head.createSpan({ cls: "pdx-live", text: t("live") });
   const next = main.createDiv({ cls: "pdx-card-next", attr: cfg.subtitle ? { "aria-label": cfg.subtitle } : {} });
-  if (sum.ready.length) next.setText(`${t("next")}: ${rowLabel(sum.ready[0].label)}`);
+  if (sum.ready.length) next.setText(`${t("next")}: ${brief(sum.ready[0].label)}`);
   else next.setText(sum.total && !open ? t("allDone") : t("nothingReady"));
   const side = card.createDiv({ cls: "pdx-card-side" });
   const row = side.createDiv({ cls: "pdx-card-progress" });
@@ -1338,7 +1380,7 @@ class ProjectListView extends ItemView {
     }
     const hours = this.plugin.settings.hours;
     const grid = page.createDiv({ cls: `pdx-home is-all ${hours ? "" : "is-nohours"}` });
-    if (hours) activitySlot(grid, this.fit, { sets: { work: this.plugin.work(null), hours: this.plugin.hours(null) }, guess: this.plugin.guessedBefore(), state: this.heat, redraw: () => this.draw(), busy: this.plugin.measuring, noHoursText: t("noHoursAll") });
+    if (hours) activitySlot(grid, this.fit, { sets: { work: this.plugin.work(null), hours: this.plugin.hours(null) }, guess: this.plugin.guessedBefore(), tally: this.tally(items), state: this.heat, redraw: () => this.draw(), busy: this.plugin.measuring, noHoursText: t("noHoursAll") });
     this.drawToday(grid, items, shelf);
 
     this.listEl = grid.createDiv({ cls: "pdx-panel is-projects" });
@@ -1381,6 +1423,11 @@ class ProjectListView extends ItemView {
     refocus();
   }
 
+  tally(items) {
+    const add = (f) => items.reduce((a, x) => a + f(x), 0);
+    return { n: add((x) => x.tally.n), left: add((x) => x.sum.total - x.sum.done), first: items.map((x) => x.tally.first).filter(Boolean).sort()[0] };
+  }
+
   /** What was chosen for today, then what comes next in every project. With a day picked in the grid: that day. */
   drawToday(grid, items, shelf) {
     const day = this.heat.day;
@@ -1393,8 +1440,8 @@ class ProjectListView extends ItemView {
         const first = row.createDiv({ cls: "pdx-line-top" });
         first.createSpan({ cls: "pdx-line-name", text: x.cfg.title });
         first.createSpan({ cls: "pdx-num", text: of(x) ? duration(of(x)) : "" });
-        const did = x.log.filter((e) => e.date === day).map((e) => { const b = e.raw.match(/^\*\*(.+?)\*\*/); return excerpt(b ? b[1] : e.raw); });
-        if (did.length) row.createDiv({ cls: "pdx-line-about is-two", text: did.join(" · ") });
+        const did = x.log.filter((e) => e.date === day).map((e) => { const b = e.raw.match(/^\*\*(.+?)\*\*/); return brief(b ? b[1] : e.raw, 40); });
+        if (did.length) row.createDiv({ cls: "pdx-line-about", text: `${did.slice(0, 2).join(" · ")}${did.length > 2 ? ` +${did.length - 2}` : ""}` });
         row.onclick = () => this.plugin.openProject(x.cfg.desk);
         row.onkeydown = (e) => { if (e.key === "Enter") row.onclick(); };
         return row;
@@ -1490,8 +1537,8 @@ class ProjectView extends ItemView {
     if (this.dragging) { this.missed = true; return; }
     const turn = (this.turn = (this.turn || 0) + 1);
     const cfg = this.desk ? await this.plugin.projectConfig(this.desk) : null;
-    const [board, worklog, deskText, commits, decisions] = cfg
-      ? await Promise.all([this.plugin.read(cfg.kanban), this.plugin.read(cfg.worklog), this.plugin.read(cfg.desk), commitDays(cfg.repo), this.plugin.read(cfg.decisions)]) : [];
+    const [board, worklog, deskText, commits, decisions, older] = cfg
+      ? await Promise.all([this.plugin.read(cfg.kanban), this.plugin.read(cfg.worklog), this.plugin.read(cfg.desk), commitDays(cfg.repo), this.plugin.read(cfg.decisions), this.plugin.read(cfg.earlier)]) : [];
     if (turn !== this.turn || this.editing || this.dragging) return;
     this.cfg = cfg;
     const root = this.contentEl, was = this.scroller, scroll = this.drawnTab === this.tab && was.isConnected ? was.scrollTop : 0;
@@ -1511,6 +1558,9 @@ class ProjectView extends ItemView {
     this.nodes = allNodes(this.lanes);
     this.sum = summarize(this.lanes);
     this.log = parseWorklog(worklog);
+    this.earlier = parseWorklog(older);
+    this.tally = { ...workDone(this.log, this.earlier, this.sum), first: firstDayOf(this.log, this.earlier) };
+    this.markFresh();
     this.commits = commits;
     this.decisions = parseDecisions(decisions);
 
@@ -1530,6 +1580,15 @@ class ProjectView extends ItemView {
     else this.drawHome(this.body);
     this.scroller.scrollTop = scroll;
     refocus();
+  }
+
+  /** What was not there at the last look lights up once. */
+  markFresh() {
+    const now = new Set(), was = this.seen && this.seen.folder === this.cfg.folder ? this.seen.keys : null;
+    const look = (key, x) => { now.add(key); if (was && !was.has(key)) x.fresh = true; };
+    for (const n of this.nodes) look(`${n.key}${n.done ? " x" : ""}`, n);
+    for (const e of this.log.flatMap((g) => g.entries)) look(`${e.date} ${entryTitle(e)}`, e);
+    this.seen = { folder: this.cfg.folder, keys: now };
   }
 
   drawTop(page) {
@@ -1567,7 +1626,8 @@ class ProjectView extends ItemView {
     if (week) line.createSpan({ text: t("workWeek", { h: duration(week) }) });
     const speed = pace(plugin.store.progress && plugin.store.progress[cfg.folder], sum.done, sum.total);
     if (speed) line.createSpan({ cls: "pdx-pace", text: speed.date ? t("paceDate", { d: speed.date.slice(0, 4) === todayISO().slice(0, 4) ? shortDate(speed.date) : longDate(speed.date) }) : t("paceNone"), attr: { "aria-label": t("paceHint", { n: speed.days, a: speed.finished, b: speed.added }) } });
-    if (plugin.live(cfg.folder)) line.createSpan({ cls: "pdx-live", text: t("live") });
+    const doing = plugin.doing(cfg.folder);
+    if (doing || plugin.live(cfg.folder)) line.createSpan({ cls: "pdx-live", text: doing ? t("nowDoing", { v: brief(doing.split(" > ").pop(), 44) }) : t("live"), attr: doing ? { "aria-label": doing } : {} });
   }
 
   drawTabs(page) {
@@ -1581,6 +1641,14 @@ class ProjectView extends ItemView {
   }
 
   async goTab(id) { if (this.editing) return; this.tab = id; await this.draw(); }
+  /** The log, at that day and with everything of it. */
+  async openLog(day) {
+    this.logAt = day;
+    await this.goTab("log");
+    const head = day && this.body.querySelector(`.pdx-lately [data-day="${day}"]`);
+    if (head) head.scrollIntoView({ block: "start" });
+    this.logAt = null;
+  }
   async showTask(key) { this.tab = "tasks"; await this.draw(); this.select(key, true); }
 
   /* ---- The overview: one screen, nothing to scroll ---- */
@@ -1589,7 +1657,7 @@ class ProjectView extends ItemView {
     const { cfg } = this, hours = this.plugin.settings.hours, day = this.heat.day;
     const grid = page.createDiv({ cls: "pdx-home" });
     const work = hours ? this.plugin.work(cfg.folder) : null, claude = hours ? this.plugin.hours(cfg.folder) : null;
-    if (hours || this.commits) activitySlot(grid, this.fit, { sets: { work, hours: claude, commits: this.commits }, guess: this.plugin.guessedBefore(), extra: cfg.extra, state: this.heat, redraw: () => this.draw(), busy: this.plugin.measuring, noHoursText: t("noHours") });
+    if (hours || this.commits) activitySlot(grid, this.fit, { sets: { work, hours: claude, commits: this.commits }, guess: this.plugin.guessedBefore(), extra: cfg.extra, tally: { ...this.tally, left: this.sum.total - this.sum.done }, state: this.heat, redraw: () => this.draw(), busy: this.plugin.measuring, noHoursText: t("noHours") });
     const panel = (...a) => panelIn(grid, ...a);
     const openTasks = (f) => { this.filter = f; this.goTab("tasks"); };
 
@@ -1616,10 +1684,11 @@ class ProjectView extends ItemView {
       (box, y) => (Array.isArray(y) ? decisionLine(this.plugin, box, cfg, y) : task(box, y)), t("nothingYours"));
 
     const byDay = entriesByDay(this.log), shown = day ? byDay.filter((x) => x[0] === day) : byDay.slice(0, 12);
-    const box = panel("is-log", day ? longDate(day) : t("lately"), null, () => this.goTab("log"));
+    const box = panel("is-log", day ? longDate(day) : t("lately"), null, () => this.openLog(day));
     const rows = [];
     if (day) rows.push({ add: hours, note: [work && work[day] && `${t("work")} ${duration(work[day])}${cfg.logged[day] ? ` (${t("byHand", { v: duration(cfg.logged[day]) })})` : ""}`, claude && claude[day] && `Claude ${duration(claude[day])}`, (this.commits || {})[day] && HEAT.commits.text(this.commits[day])].filter(Boolean).join(" · ") || t("dayEmpty") });
     for (const [d, entries] of shown) { if (!day) rows.push({ note: longDate(d) }); for (const e of [...entries].reverse()) rows.push({ e }); }
+    if (day) for (const [d, entries] of entriesByDay(this.earlier)) if (d === day) for (const e of entries) rows.push({ e });
     fillRows(this.fit, box, rows, (el, r) => {
       if (r.note) {
         const h = el.createDiv({ cls: `pdx-h ${r.add ? "has-button" : ""}`, text: r.note });
@@ -1627,19 +1696,11 @@ class ProjectView extends ItemView {
         return h;
       }
       const row = el.createDiv({ cls: "pdx-line is-entry" });
-      const bold = r.e.raw.match(/^\*\*(.+?)\*\*:?\s*/);
-      row.createDiv({ cls: `pdx-line-name ${bold ? "" : "is-two"}`, text: bold ? plain(bold[1]).replace(/[:.]$/, "") : r.e.text });
-      const rest = bold ? excerpt(r.e.raw.slice(bold[0].length)) : "";
-      if (rest) row.createDiv({ cls: "pdx-line-about is-two", text: rest });
-      row.onclick = () => this.goTab("log");
+      row.createDiv({ cls: "pdx-line-name", text: entryTitle(r.e) });
+      if (r.e.fresh) row.addClass("is-new");
+      row.onclick = () => this.openLog(day);
       return row;
     }, t("noLog"));
-  }
-
-  entryList(box, entries) {
-    if (!entries.length) return;
-    const ul = box.createEl("ul", { cls: "pdx-entries" });
-    for (const e of entries) this.markdown(e.raw, ul.createEl("li"));
   }
 
   markdown(md, el) {
@@ -1863,7 +1924,8 @@ class ProjectView extends ItemView {
       cb.checked = n.done;
       cb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); this.toggle(n); };
     }
-    row.createSpan({ cls: "pdx-label", text: rowLabel(n.label) });
+    row.createSpan({ cls: "pdx-label", text: brief(n.label, 70) });
+    if (n.fresh) row.addClass("is-new");
     if (n.today && !n.done) row.createSpan({ cls: "pdx-chip is-today", text: t("todayList") });
     if (n.urgent && !n.done) row.createSpan({ cls: "pdx-chip is-late", text: t("urgent") });
     if (!n.done && n.owner && n.owner !== "ready") row.createSpan({ cls: "pdx-chip", text: t(n.owner) });
@@ -2073,14 +2135,30 @@ class ProjectView extends ItemView {
   }
 
   drawLately(page) {
-    const days = entriesByDay(this.log).slice(0, this.fit ? 14 : 5);
+    const log = new Map(entriesByDay(this.log)), old = new Map(entriesByDay(this.earlier));
+    const days = [...new Set([...log.keys(), ...old.keys()])].sort().reverse(), show = Math.max(this.logDays || (this.fit ? 14 : 7), days.indexOf(this.logAt) + 8);
     const box = page.createDiv({ cls: "pdx-group-box pdx-lately" });
     if (!days.length) { box.createDiv({ cls: "pdx-muted", text: t("noLog") }); return; }
-    for (const [day, entries] of days) {
-      box.createDiv({ cls: "pdx-h", text: longDate(day) });
-      this.entryList(box, [...entries].reverse());
+    for (const day of days.slice(0, show)) {
+      const mine = log.get(day) || [], before = old.get(day) || [];
+      const h = box.createDiv({ cls: "pdx-h", text: longDate(day) });
+      h.dataset.day = day;
+      h.createSpan({ cls: "pdx-num", text: String(Math.max(mine.length, before.length)) });
+      for (const e of [...mine].reverse()) {
+        const row = foldable(box, entryTitle(e), "", (el) => this.markdown(e.raw, el));
+        if (e.fresh) row.addClass("is-new");
+      }
+      const list = (els) => { for (const e of els) box.createDiv({ cls: "pdx-old", text: excerpt(e.raw) }); };
+      const some = day === this.logAt ? before.length : mine.length ? 0 : 6, rest = before.slice(some);
+      list(before.slice(0, some));
+      if (rest.length) {
+        const more = box.createEl("button", { cls: "pdx-more-old", text: t("earlier", { n: num(rest.length) }), attr: { type: "button" } });
+        more.onclick = () => { const all = createDiv(); for (const e of rest) all.createDiv({ cls: "pdx-old", text: excerpt(e.raw) }); more.replaceWith(...all.childNodes); };
+      }
     }
-    box.createEl("a", { cls: "pdx-all", text: t("allEntries") }).onclick = () => this.openNote(this.cfg.worklog);
+    const foot = box.createDiv({ cls: "pdx-actions" });
+    if (days.length > show) foot.createEl("button", { text: t("olderDays"), attr: { type: "button" } }).onclick = () => { this.logDays = show + 30; this.draw(); };
+    foot.createEl("a", { cls: "pdx-all", text: t("allEntries") }).onclick = () => this.openNote(this.cfg.worklog);
   }
 
   async onClose() { this.editing = false; }
@@ -2152,9 +2230,9 @@ class DecisionsModal extends Modal {
     c.empty();
     if (!list.length) c.createDiv({ cls: "pdx-muted", text: t("allApproved") });
     for (const d of list) {
-      const row = c.createDiv({ cls: "pdx-decision" }), text = row.createDiv({ cls: "pdx-md" });
-      if (d.date) text.createDiv({ cls: "pdx-muted", text: longDate(d.date) });
-      MarkdownRenderer.render(this.app, [d.text, ...d.more.map((l) => l.replace(/^\s+/, ""))].join("\n"), text.createDiv(), this.cfg.decisions, this.plugin);
+      const row = c.createDiv({ cls: "pdx-decision" }), text = row.createDiv({ cls: "pdx-md" }), bold = d.text.match(/\*\*(.+?)\*\*/);
+      const full = [d.text, ...d.more.map((l) => l.replace(/^\s+/, ""))].join("\n");
+      foldable(text, brief(bold ? bold[1] : d.text, 80), d.date ? shortDate(d.date) : "", (el) => MarkdownRenderer.render(this.app, full, el, this.cfg.decisions, this.plugin));
       const b = row.createEl("button", { text: t("approve"), attr: { type: "button" } });
       b.onclick = async () => { b.disabled = true; await this.plugin.edit(this.cfg.decisions, (s) => approveDecision(s, d), t("approved")); await this.draw(); };
     }
@@ -2369,13 +2447,18 @@ class ProjectDashboardPlugin extends Plugin {
       });
     }
 
-    const refresh = debounce(() => this.refresh(), 500, true);
-    const mine = /(^|\/)(Kanban|Worklog|İş Defteri|Desk|Masa|Decisions|Kararlar)\.md$/;
+    const refresh = debounce(() => this.refresh(), 60, false); // does not start over: while Claude keeps writing, the page keeps up
+    const mine = /(^|\/)(Kanban|Worklog|İş Defteri|Desk|Masa|Decisions|Kararlar|Earlier Work|Eski İşler)\.md$/;
     this.registerEvent(this.app.vault.on("modify", (f) => { if (mine.test(f.path)) refresh(); }));
     this.app.workspace.onLayoutReady(() => {
       for (const ev of ["create", "delete", "rename"]) this.registerEvent(this.app.vault.on(ev, (f) => { if (mine.test(f.path)) refresh(); }));
       window.setTimeout(() => this.measure(), 4000);
     });
+    this.registerInterval(window.setInterval(async () => { // Obsidian can miss a change made by another program
+      if (document.hidden || !this.views().some((v) => v.containerEl.isShown())) return;
+      if (!this.known) await this.projects();
+      if (this.stamps() !== this.stamp) this.refresh();
+    }, 1000));
     this.registerInterval(window.setInterval(() => this.measure(), 5 * 60e3));
     this.registerInterval(window.setInterval(() => { if (this.views().some((v) => v.containerEl.isShown()) && !document.hidden) this.measure(); }, 60e3));
   }
@@ -2489,7 +2572,15 @@ class ProjectDashboardPlugin extends Plugin {
 
   async read(p) {
     const f = this.app.vault.getAbstractFileByPath(p);
-    return f instanceof TFile ? this.app.vault.cachedRead(f) : null;
+    if (!(f instanceof TFile)) return null;
+    try { return await this.app.vault.read(f); } catch (_) { return null; } // from the disk, because the cache can be one change behind; the file may just have been deleted
+  }
+  /** When each note of the projects last changed, as one text. */
+  stamps() {
+    const all = [];
+    for (const p of this.known || []) { try { all.push(fs.statSync(path.join(this.base, p)).mtimeMs); } catch (_) { all.push(0); } }
+    for (const folder of this.folders || []) all.push(this.doing(folder) || "");
+    return all.join(" ");
   }
 
   buildConfig(desk, b) {
@@ -2500,7 +2591,7 @@ class ProjectDashboardPlugin extends Plugin {
     const logged = parseLogged(b.logged);
     this.logged.set(folder, logged);
     return {
-      logged, desk, folder, worklog, decisions, kanban: at("Kanban.md"), title: b.title || folder.split("/").pop() || t("project"), subtitle: b.subtitle || "",
+      logged, desk, folder, worklog, decisions, earlier: there(EARLIER_FILES), kanban: at("Kanban.md"), title: b.title || folder.split("/").pop() || t("project"), subtitle: b.subtitle || "",
       repo: expandHome(b.repo).replace(/[\\/]+$/, ""), start: b.start || todayISO(), extra: Math.max(0, parseFloat(String(b.extra || "").replace(",", ".")) || 0), end: b.end || "", measures: b.measure ? [b.measure] : ["Status", "Durum tablosu"],
     };
   }
@@ -2512,6 +2603,8 @@ class ProjectDashboardPlugin extends Plugin {
       const b = parseDeskBlock(await this.app.vault.cachedRead(f));
       if (b) out.push(this.buildConfig(f.path, b));
     }
+    this.known = out.flatMap((c) => [c.desk, c.kanban, c.worklog, c.decisions, c.earlier]);
+    this.folders = out.map((c) => c.folder);
     return out;
   }
   async projectConfig(desk) {
@@ -2525,11 +2618,11 @@ class ProjectDashboardPlugin extends Plugin {
   }
 
   async cardData(cfg) {
-    const [board, worklog, commits, decisions] = await Promise.all([this.read(cfg.kanban), this.read(cfg.worklog), commitDays(cfg.repo), this.read(cfg.decisions)]);
-    const lanes = parseBoard(board || ""), nodes = allNodes(lanes), log = parseWorklog(worklog);
+    const [board, worklog, commits, decisions, older] = await Promise.all([this.read(cfg.kanban), this.read(cfg.worklog), commitDays(cfg.repo), this.read(cfg.decisions), this.read(cfg.earlier)]);
+    const lanes = parseBoard(board || ""), nodes = allNodes(lanes), log = parseWorklog(worklog), earlier = parseWorklog(older), sum = summarize(lanes);
     const hours = this.settings.hours ? this.work(cfg.folder) : null, claude = this.settings.hours ? this.hours(cfg.folder) : null;
     const last = [...Object.keys(commits || {}), ...Object.keys(hours || {}), ...entriesByDay(log).map((d) => d[0])].filter(Boolean).sort().pop();
-    return { cfg, nodes, commits, log: log.flatMap((g) => g.entries), decisions: parseDecisions(decisions), yours: yoursOf(nodes), today: nodes.filter((n) => n.today && !n.done && n.lane.kind !== "parked"), live: this.live(cfg.folder), sum: summarize(lanes), hours, claude, last: last || "", idle: last ? Math.max(0, dayDiff(last, todayISO())) : null };
+    return { cfg, nodes, commits, log: log.flatMap((g) => g.entries), decisions: parseDecisions(decisions), yours: yoursOf(nodes), today: nodes.filter((n) => n.today && !n.done && n.lane.kind !== "parked"), live: this.live(cfg.folder), sum, tally: { ...workDone(log, earlier, sum), first: firstDayOf(log, earlier) }, hours, claude, last: last || "", idle: last ? Math.max(0, dayDiff(last, todayISO())) : null };
   }
   /** Projects in your order; without one, the one worked on last comes first. Returns { items, shelf }. */
   async overview() {
@@ -2550,6 +2643,20 @@ class ProjectDashboardPlugin extends Plugin {
     } catch (_) { /* first run */ }
   }
   saveHours() { return this.app.vault.adapter.write(this.hoursPath, JSON.stringify(this.store)); }
+  /** The task Claude has started in this project, from the state that desk.py keeps. */
+  doing(key) {
+    const root = process.env.PROJECT_DESK_STATE || path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "project-desk"), here = path.join(this.base, key).normalize("NFC");
+    let best = null;
+    try {
+      for (const name of fs.readdirSync(path.join(root, "sessions"))) {
+        const file = path.join(root, "sessions", name), at = name.endsWith(".json") ? fs.statSync(file).mtimeMs : 0;
+        if (Date.now() - at > 15 * 60e3 || (best && best.at > at)) continue;
+        const desks = JSON.parse(fs.readFileSync(file, "utf8")).desks || {}, mine = Object.keys(desks).find((d) => d.normalize("NFC") === here);
+        if (mine && desks[mine].task) best = { at, task: desks[mine].task };
+      }
+    } catch (_) { /* no desk.py on this computer */ }
+    return best && best.task;
+  }
   /** Claude touched this project in the last minutes. */
   live(key) { const since = Date.now() / 1000 - 300; return this.settings.hours && Object.values(this.store.files).some((f) => f.last > since && f.sp[key] && f.sp[key].some((x) => x[1] > since)); }
   hours(key) {
@@ -2632,7 +2739,7 @@ class ProjectDashboardPlugin extends Plugin {
   /* ---- Windows ---- */
 
   views() { return [VIEW_PROJECT, LEGACY_PROJECT, VIEW_LIST, LEGACY_LIST].flatMap((type) => this.app.workspace.getLeavesOfType(type)).map((l) => l.view).filter((v) => v.draw); }
-  refresh() { for (const v of this.views()) v.draw(); }
+  refresh() { this.stamp = this.stamps(); for (const v of this.views()) v.draw(); }
   async openTask(desk, key) { const view = await this.openProject(desk); if (view && view.showTask) await view.showTask(key); }
   async openList() {
     const ws = this.app.workspace;
@@ -2670,4 +2777,4 @@ class ProjectDashboardSettings extends PluginSettingTab {
 }
 
 module.exports = ProjectDashboardPlugin;
-module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };
+module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, brief, entryTitle, workDone, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };

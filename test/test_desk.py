@@ -485,6 +485,13 @@ class Guard(Base):
         self.assertEqual(read(path), "{ // a comment\n}")
 
 
+    def test_long_title_is_pointed_out(self):
+        long = "Password reset by e-mail with a token that lives for an hour and one more thing"
+        self.assertIn("Too long", self.run_desk("add", text=f"- **{long}:** x\n"))
+        self.assertNotIn("Too long", self.run_desk("add", text=f"- **Password reset by e-mail:** {long}\n"))
+        self.assertIn("at a glance", self.run_desk("log", "Short", text="word " * 100))
+
+
 class Turkish(Base):
     turkish = True
 

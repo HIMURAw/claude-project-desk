@@ -123,7 +123,10 @@ Read [`away.md`](away.md): prepare (every question asked while they are still he
 
 - The user edits the same notes from the dashboard. Read a note again before you change it by hand.
 - The worklog is only added to. A wrong entry stays, with a correction below it.
-- A task title is short and bold, then a colon and the detail. The formats of all notes: [`files.md`](files.md).
+- **Short.** The dashboard shows one line per thing: its title. Make it a few plain words that say it alone ("Password reset works
+  by e-mail", not "Auth: flow v2"), at most 60 characters, also for decisions. An entry is one or two short sentences: what changed,
+  how it was checked. Reasons and details that someone may need later go to the plan.
+- A task title is bold, then a colon and the detail. The formats of all notes: [`files.md`](files.md).
 - Numbers are measured. What was not measured says so.
 - `Desk.md` is what the user opens first: when a category, the goal or the status table changes, bring it up to date.
 - Before you end a session in which you worked: push if the project has a remote and the user lets you, then `desk.py check`. It finds tasks closed over open work, parents that can be

@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.0 (2026-12-13)
+
+**The dashboard**
+- Keeps up while Claude works: a task Claude adds shows up in about 0.2 seconds, also when it writes many in a row, and lights up once. The line at the top says which task Claude is on.
+- One line per thing. Tasks, decisions and log entries show their title; the whole text opens on a click.
+- The numbers now show the days since the start, the work done and the work left.
+- `Earlier Work.md`, an optional note with what was done before the worklog began, is counted and shown under each day.
+
+**The skill**
+- Titles of at most 60 characters and entries of one or two sentences; `desk.py` says so when one runs long.
+
 ## 3.1.0 (2026-12-13)
 
 **The dashboard**

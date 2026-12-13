@@ -7,6 +7,7 @@
 | `Desk.md` | Where the project stands: goal, order of the categories, decisions waiting for the user, status table, and the `desk` block |
 | `Kanban.md` | The task tree |
 | `Worklog.md` | Every piece of work. Only added to |
+| `Earlier Work.md` | Optional: what was done before the worklog began, `## 2026-05-18` headings and one `- **Title** \`hash\`` line per piece of work. The dashboard counts it and shows it under each day |
 | `Decisions.md` | Date · decision · why · who |
 | `Later.md` | Ideas that wait until the goal is reached |
 | `Notes.md` | The user's own notes. When one becomes work, put it on the board and write "→ Kanban" next to it |

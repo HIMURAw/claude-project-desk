@@ -352,3 +352,19 @@ test("a saved plan is a small trace and takes nothing from other projects", () =
   const both = workSpans({ B: [[100 * h, 101 * h], [102 * h, 103 * h]] }, [{ at: 101.5 * h, key: "A", plan: true }]);
   assert.deepEqual(both.B, [[100 * h, 103 * h]]);
 });
+
+test("a row shows a few words", () => {
+  assert.equal(core.brief("Password reset (asked by Ada)"), "Password reset");
+  assert.equal(core.brief("Closed the last open hole: the token was never checked"), "Closed the last open hole");
+  assert.equal(core.brief("Today: try it on the phone"), "Today: try it on the phone"); // one word says too little
+  const long = core.brief("word ".repeat(40));
+  assert.ok(long.length <= 59 && long.endsWith("word…"));
+  assert.equal(core.entryTitle({ raw: "**Reset works:** by e-mail, tried twice `abc1234`" }), "Reset works");
+});
+
+test("work from before the worklog is counted once", () => {
+  const old = parseWorklog("## 2026-05-18\n\n- **A** `abc1234`\n- **B**\n\n## 2026-05-20\n\n- **C**\n");
+  const log = parseWorklog("## 2026-05-20\n\n- same day\n\n## 2026-05-21\n\n- new\n");
+  assert.deepEqual(core.workDone(log, old, { done: 9 }), { n: 4, old: 3, now: 1 });
+  assert.deepEqual(core.workDone(log, [], { done: 9 }), { n: 9 });
+});
