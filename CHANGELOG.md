@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 (2026-12-13)
+
+- The skill: four small rules of version 2 are back (a short plan where there is no desk, "tried by the user", push before
+  closing, the grill for a list longer than a day).
+
 ## 3.0.0 (2026-12-13)
 
 **The skill**

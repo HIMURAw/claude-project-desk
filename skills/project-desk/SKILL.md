@@ -92,14 +92,14 @@ entry is for the user. If a change on the list is not yours, say that in a `log`
 3. Put every item on the board, its steps as subtasks, with a link to the plan (`[[<Topic> Plan]]`).
 4. Ask all decisions at once, the recommended option first. Record the answers (`decide --by user`).
 5. Work through it as above. What you cannot try yourself (a phone, a live account, a printer, real e-mail) goes to the lane
-   "To test" with `🔵 yours` at its end.
+   "To test" with `🔵 yours` at its end. When the user has tried it: `done`, with "tried by <user>, works".
 6. After a big round look at security: the changes themselves, permissions on every endpoint, identity and infrastructure.
    Confirm each finding in the code before you fix or report it.
 7. Finish with a **work report** at the top of the plan, see [`files.md`](files.md). `desk.py report --since DATE` measures the numbers.
 
 ## Starting a project or a big piece of it
 
-A new project, module, platform or release starts with the grill: one question per turn, each with your recommendation, until a
+A new project, module, platform or release, or a list of work longer than a day, starts with the grill: one question per turn, each with your recommendation, until a
 developer who knows nothing about it could build it from the record. No repo, no scaffold and no code before the user has read
 the record and said "correct". Read [`grill.md`](grill.md) before the first question.
 
@@ -126,9 +126,10 @@ Read [`away.md`](away.md): prepare (every question asked while they are still he
 - A task title is short and bold, then a colon and the detail. The formats of all notes: [`files.md`](files.md).
 - Numbers are measured. What was not measured says so.
 - `Desk.md` is what the user opens first: when a category, the goal or the status table changes, bring it up to date.
-- Before you end a session in which you worked: `desk.py check`. It finds tasks closed over open work, parents that can be
+- Before you end a session in which you worked: push if the project has a remote and the user lets you, then `desk.py check`. It finds tasks closed over open work, parents that can be
   closed and commits nobody wrote down.
 - An important bug (a security hole, silent corruption, one that hid itself) is also written down as a principle where the user
   keeps such notes, not as the story of that day.
 - Commits are the user's. Leave out the `Co-Authored-By` line, also where your tool adds it by default, unless the user wants it.
+- A project without a desk: write the short plan to the user first, then do it.
 - No tool, no Python? Then write the same things by hand, in the formats of `files.md`.
