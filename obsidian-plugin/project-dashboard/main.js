@@ -774,8 +774,8 @@ async function commitTimes(projects) {
 /* ---------------- Projects ---------------- */
 
 const FILES = {
-  en: { desk: "Desk.md", decisions: "Decisions.md", later: "Later.md", notes: "Notes.md", fence: "desk" },
-  tr: { desk: "Masa.md", decisions: "Kararlar.md", later: "Sonrası.md", notes: "Notlarım.md", fence: "pano" },
+  en: { desk: "Desk.md", worklog: "Worklog.md", decisions: "Decisions.md", later: "Later.md", notes: "Notes.md", fence: "desk" },
+  tr: { desk: "Masa.md", worklog: "İş Defteri.md", decisions: "Kararlar.md", later: "Sonrası.md", notes: "Notlarım.md", fence: "pano" },
 };
 
 /** The notes of a new project, as { file name: text }. Same shape as the desk the Claude skill sets up. */

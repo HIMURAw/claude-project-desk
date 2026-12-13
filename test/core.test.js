@@ -231,3 +231,7 @@ test("an entry with its own date belongs to that day", () => {
   const d = core.entriesByDay(parseWorklog("## 7 November 2026\n- a\n- 2026-11-09 · **b** done\n## 9 November 2026\n- c"));
   assert.deepEqual(d.map(([day, e]) => [day, e.map((x) => x.text)]), [["2026-11-09", ["b done", "c"]], ["2026-11-07", ["a"]]]);
 });
+
+test("a new project has every note", () => {
+  assert.deepEqual(Object.keys(core.deskFiles({ name: "A", goal: "g" })), ["Desk.md", "Kanban.md", "Worklog.md", "Decisions.md", "Later.md", "Notes.md"]);
+});
