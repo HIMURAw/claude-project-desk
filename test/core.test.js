@@ -10,7 +10,7 @@ const load = Module._load;
 Module._load = function (name, ...rest) {
   if (name !== "obsidian") return load.call(this, name, ...rest);
   const C = class {};
-  return { Plugin: C, ItemView: C, PluginSettingTab: C, Modal: C, TFile: C, Menu: C };
+  return { Plugin: C, ItemView: C, PluginSettingTab: C, Modal: C, FuzzySuggestModal: C, TFile: C, Menu: C };
 };
 const { core } = require("../obsidian-plugin/project-dashboard/main.js");
 const { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, parseWorklog, scanTranscripts, hoursPerDay } = core;
@@ -251,4 +251,82 @@ test("hours added by hand, and the size of the grid", () => {
   const tr = "```pano\nbaslik: A\n```\n";
   assert.equal(core.setDeskKey(tr, ["extra", "ekstra"], "40"), "```pano\nbaslik: A\nekstra: 40\n```\n");
   for (const [w, h] of [[300, 100], [700, 130], [1400, 300]]) { const g = core.gridSize(w, h, "2026-05-18"); assert.ok(40 + g.weeks * (g.cell + 3) <= w + 3 && g.weeks >= 8 && g.weeks <= 53, JSON.stringify([w, h, g])); }
+});
+
+test("today: a tag on the line, gone from the label and the details, first in line", () => {
+  const b = "## Doing\n\n- [ ] **A:** one\n- [ ] **B:** two #urgent\n\t- [ ] C\n";
+  const at = (s, l) => allNodes(parseBoard(s)).find((n) => n.label === l);
+  const on = core.setToday(b, at(b, "C"), true);
+  assert.match(on, /\t- \[ \] C #today\n/);
+  assert.equal(at(on, "C").today, true);
+  assert.equal(core.setToday(on, at(on, "C"), true), on); // twice is the same
+  assert.equal(core.setToday(on, at(on, "C"), false), b);
+  const a = core.setToday(b, at(b, "A"), true);
+  assert.equal(summarize(parseBoard(a)).ready[0].label, "A");
+  assert.equal(core.bodyText(at(a, "A")), "one");
+  assert.equal(at("## Doing\n- [ ] x #bugünkü\n", "x #bugünkü").today, false);
+});
+
+test("several tasks at once: subtasks before parents, all or nothing", () => {
+  const b = "## Doing\n\n- [ ] A\n\t- [ ] A1\n\t- [ ] A2\n- [ ] B\n\tnote\n- [ ] C\n";
+  const n = (s, ...l) => allNodes(parseBoard(s)).filter((x) => l.includes(x.label));
+  const all = core.editMany(b, n(b, "A", "A1", "A2"), (s, x) => setChecked(s, x, true));
+  assert.equal((all.match(/\[x\]/g) || []).length, 3);
+  assert.throws(() => core.editMany(b, n(b, "A", "A1"), (s, x) => setChecked(s, x, true)));
+  const gone = core.editMany(b, core.topOf(n(b, "A", "A1", "C")), core.removeTask);
+  assert.equal(gone, "## Doing\n\n- [ ] B\n\tnote\n");
+});
+
+test("decisions: found in lists and tables, not in quotes, and approving changes only those words", () => {
+  const tr = `# Kararlar
+| Tarih | Karar | Neden | Kim |
+|---|---|---|---|
+| 2026-12-13 | K1-K7: ağaç Kanban'da | Planda | Claude kararı, Ayşe onaylayacak |
+- Yolda çıkanlar "Claude kararı, Ayşe onaylayacak" diye yazılır.
+- **Claude kararı, Ayşe onaylayacak — teslim raporu:** ayrı belge açılmadı.
+- **2026-12-13 · Claude kararı, Ayşe onaylayacak** (kod yazılırken):
+	- Birinci madde.
+	- İkinci madde.
+- **K5 · Claude önerisi, Can Abi onaylayacak:** başkasının.
+- **2026-12-12 · Claude kararı, ✅ Ayşe onayladı:** bitti.
+`;
+  const d = core.parseDecisions(tr);
+  assert.deepEqual(d.map((x) => x.text), ["K1-K7: ağaç Kanban'da · Planda", "**teslim raporu:** ayrı belge açılmadı.", "Birinci madde."]);
+  assert.equal(d[2].more.length, 1);
+  assert.equal(d[0].date, "2026-12-13");
+  const after = core.approveDecision(tr, d[0]).split("\n"), before = tr.split("\n");
+  assert.deepEqual(after.filter((l, i) => l !== before[i]).map((l) => l.replace(/\d{4}-\d{2}-\d{2} \|$/, "D |")), ["| 2026-12-13 | K1-K7: ağaç Kanban'da | Planda | Claude kararı, Ayşe onayladı ✅ D |"]);
+  assert.equal(core.parseDecisions(after.join("\n")).length, 2);
+  const en = core.parseDecisions("- Links live 30 days. Claude's call, for the user to confirm\n- Say \"Claude's call, for the user to confirm\" there.\n");
+  assert.equal(en.length, 1);
+  assert.match(en[0].text, /^Links live 30 days/);
+  assert.match(core.approveDecision(en[0].raw, { ...en[0], line: 0 }), /confirmed by the user ✅ \d{4}/);
+});
+
+test("pace: a date only when open work shrinks and there is enough to go on", () => {
+  const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const p = core.pace({ [ago(20)]: [0, 30], [ago(14)]: [10, 40] }, 30, 46);
+  assert.deepEqual([p.days, p.finished, p.added], [14, 20, 6]);
+  assert.equal(p.date, ago(-16)); // 16 open, one less a day
+  assert.equal(core.pace({ [ago(14)]: [10, 20] }, 12, 30).date, null);
+  assert.equal(core.pace({ [ago(3)]: [10, 20] }, 12, 20), null);
+  assert.equal(core.pace({ [ago(14)]: [10, 20] }, 20, 20), null);
+});
+
+test("report and the message for several tasks", () => {
+  const lanes = parseBoard("## Doing\n\n- [x] A\n- [ ] **B:** second thing\n\tSee the plan.\n- [ ] 🔵 C\n"), nodes = allNodes(lanes);
+  const log = [{ entries: parseWorklog("## 2026-12-12\n- **Login works:** tested `abc1234`\n- Old style entry `abc1234`\n\n## 2026-11-01\n- Too old\n").flatMap((g) => g.entries) }];
+  const row = { title: "Box", sum: summarize(lanes), work: { "2026-12-12": 7200, "2026-11-01": 9999 }, commits: { "2026-12-12": 3 }, log, yours: nodes.filter((n) => n.label.includes("C")) };
+  const text = core.reportText([row], "2026-12-07", "2026-12-13");
+  assert.match(text, /^# Box, 7 Dec – 13 December 2026/);
+  assert.match(text, /about 2 h of work · 3 commits · 1 of 3 tasks done/);
+  assert.match(text, /- 12 Dec: Login works\n/);
+  assert.ok(text.includes("12 Dec: Old style entry\n") && !text.includes("abc1234") && !text.includes("Too old"));
+  assert.match(text, /## Next\n\n- B\n/);
+  const cfg = { title: "Box", repo: "/code/box", kanban: "Box/Kanban.md", worklog: "Box/Worklog.md", decisions: "Box/Decisions.md" };
+  const m = core.promptForMany(cfg, nodes.filter((n) => !n.done), "/vault", true);
+  assert.match(m, /do these 2 tasks in order/);
+  assert.match(m, /1\. B \(Doing\)\n   second thing\n   See the plan\./);
+  assert.ok(m.includes("/vault/Box/Decisions.md") && m.includes("I am away"));
+  assert.ok(!core.promptForMany(cfg, nodes, "", false).includes("away"));
 });

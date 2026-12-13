@@ -1,43 +1,43 @@
-# claude-project-desk
+<h1 align="center">claude-project-desk</h1>
 
-**Claude Code ile önce plan, sonra kod.** Claude tek satır kod yazmadan önce seni sorguya çeker, her projeyi düz
-Markdown dosyalarından oluşan bir masada tutar, her işten önce plan yapar, yapılan her işi deftere yazar ve sen yokken
-bütün bir listeyi kendi başına bitirebilir. Bir Obsidian eklentisi her projeyi iş ağacı olarak, yanında o
-projeye harcanan saatlerin yıllık ızgarasıyla gösterir.
+<p align="center"><b>Önce plan, sonra Claude Code yapsın.</b><br>
+Yazılı plana göre çalışan bir Claude Code skill'i ve her projenin ne durumda olduğunu gösteren bir Obsidian panosu.</p>
 
-[English](README.md)
+<p align="center">
+  <a href="https://github.com/HIMURAw/claude-project-desk/releases/latest"><img alt="Sürüm" src="https://img.shields.io/github/v/release/HIMURAw/claude-project-desk?color=7c5cd6"></a>
+  <a href="https://github.com/HIMURAw/claude-project-desk/actions/workflows/test.yml"><img alt="Testler" src="https://github.com/HIMURAw/claude-project-desk/actions/workflows/test.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/badge/license-MIT-7c5cd6"></a>
+</p>
 
-![Bir proje: ilerlemesi ve iş ağacı](docs/project.webp)
+<p align="center"><a href="#kurulum">Kurulum</a> · <a href="docs/dashboard.tr.md">Pano</a> · <a href="docs/method.tr.md">Yöntem</a> · <a href="README.md">English</a></p>
 
-## Neden
+![Projeyi açmak, işi taşımak ve bir kararı onaylamak](docs/demo.webp)
 
-Yapay zekâ kodlama ajanıyla çalışmak hep aynı yerlerde bozulur: kimse "bitti"nin ne demek olduğunu bilmeden yapmaya
-başlar, bir hafta sonra neyin neden değiştiği hatırlanmaz, "ne kadar iş yaptık?" sorusunun cevabı yoktur. Bu skill
-prompt'u değil süreci düzeltir:
+## Ne var
 
-- **Karar verilmeden hiçbir şey yapılmaz.** Sorgu kapısı 11 dalda, her turda tek soru ve her soruda bir öneriyle
-  sorar; ta ki projeyi hiç bilmeyen bir geliştirici yalnızca yazılı tutanakla v1'i yapabilecek hale gelene kadar.
-- **Her iş önce plana yazılır,** küçük düzeltmeler ve yolda bulunan hatalar dahil: kodda ne var → ne değişecek →
-  dosyalar → ne zaman bitmiş sayılır.
-- **İş bir ağaçtır, altı bitmeyen iş kapanmaz.** Bir işin altına istediğin derinlikte alt iş eklenir; biri açıkken üstteki iş
-  kilitlidir.
-- **Yapılan her iş** silinmeyen, yalnız eklenen bir deftere yazılır: ne, neden, nasıl doğrulandı, commit.
-- **Rakamlar ölçülür.** İş raporu commit, satır ve test sayısını git'ten sayar; Claude'un saati kendi oturum dosyalarından
-  gelir, yalnız tahmin edilebilenin tahmin olduğu yazar.
-- **"Ben yokken" modu:** Claude bütün sorularını baştan sorar, sen "yap" deyip çıkarsın, o soru sormadan listeyi
-  bitirir ve dönünce rapor verir.
+**Skill**, Claude Code'un seninle çalışma şeklini değiştirir:
 
-Bunu kendi projelerim için yaptım; Kasım 2026'dan beri her gün Claude Code ile bu şekilde çalışıyorum.
+- **Yapmadan önce sorar.** Her turda tek soru ve bir öneri; projeyi hiç bilmeyen bir geliştirici yazılı tutanakla yapabilecek
+  hale gelene kadar.
+- **Her işi planlar,** küçük düzeltmeler dahil: kodda ne var, ne değişecek, ne zaman bitmiş sayılır.
+- **Her şeyi yazar.** Ne yapıldı, neden, nasıl doğrulandı, hangi commit.
+- **Sen yokken çalışır.** Bütün sorular baştan; "yap" deyip çıkarsın. Açık iznin olmadan yayınlamaz, ödemez, silmez, kimseye
+  mesaj atmaz.
 
-## Depoda ne var
+**Pano** bunu Obsidian'da gösterir:
 
-| Yol | Ne |
+| | |
 |---|---|
-| [`skills/project-desk/SKILL.md`](skills/project-desk/SKILL.md) | Claude Code skill'i: masa, çalışma döngüsü, ben yokken turu, kurallar |
-| [`skills/project-desk/grill.md`](skills/project-desk/grill.md) | Sorgu kapısı: kurallar, 11 dallı karar ağacı, ayrıntı listesi, tutanak biçimi |
-| [`skills/project-desk/new_desk.py`](skills/project-desk/new_desk.py) | Masa kurar (Python 3, bağımlılık yok) |
-| [`obsidian-plugin/project-dashboard/`](obsidian-plugin/project-dashboard/) | Obsidian eklentisi: bütün projeler tek ekranda; her birinin iş ağacı, saatleri ve commit'leri |
-| [`examples/Desks/Recipe Box/`](examples/Desks/Recipe%20Box/) | Birkaç haftalık, doldurulmuş örnek bir masa |
+| **Her proje tek ekran** | İlerleme, saatler, sırada ne var, senden ne bekleniyor, son yapılanlar. Aşağı inilmez. |
+| **İş ağacı** | İstediğin derinlikte alt iş. Altı bitmeyen iş kilitlidir. Sürükleyip sırala. |
+| **Çalışma saati** | GitHub'daki gibi yıllık ızgara; Claude oturumlarından ve commit'lerinden okunur. Kalanı için sayaç. |
+| **Bugün ve Sende** | Bugünün listesi ve senden beklenen her şey, bütün projelerden. |
+| **Kararlar** | Claude'un sen yokken verdiği kararlar; tek tıkla onayla. |
+| **Claude'a ver** | Tek iş, birkaç iş ya da hazır olan her şey, ayrıntılarıyla bir mesaj olarak. |
+| **Rapor** | Bugün, bu hafta ya da bu ay yapılanlar, göndermeye hazır. |
+| **Düz Markdown** | Her şey kasandaki bir not. Sen, Claude ve Kanban eklentisi aynı dosyada çalışır. |
+
+![Bütün projeler tek ekranda](docs/projects.webp)
 
 ## Kurulum
 
@@ -70,115 +70,20 @@ skill).
 
 Obsidian şart değil: onsuz masa düz Markdown'dır ve yöntem aynı çalışır.
 
-## Nasıl çalışır
+## Gizlilik
 
-### 1. Sorgu kapısı
+Hiçbir şey bilgisayarından çıkmaz. Pano git'i ve Claude Code'un zaten tuttuğu oturum dosyalarını okur, yalnız başlangıç ve bitiş
+saatlerini saklar. Hesap, sunucu, izleme yok.
 
-*"grill me"* (ya da "beni sorgula") de veya yeni bir projeye başla. Claude 11 dalı sırayla, her turda tek soruyla kapatır:
+## Devamı
 
-dert · kullanan ve ödeyen · tek hedef · kapsam · akış · veri ve yetki · ekranlar ve metin · teknik · zaman ve bedel ·
-pre-mortem · yarın sabah
+- [Pano](docs/dashboard.tr.md): bütün özellikler, klavye, saatlerin nasıl hesaplandığı
+- [Yöntem](docs/method.tr.md): sorgu kapısı, masa, döngü, ben yokken turu
+- [Örnek masa](examples/Desks/Recipe%20Box/), projenin birkaç hafta sonrası
+- [Değişiklikler](CHANGELOG.md) · [Katkı](CONTRIBUTING.md) (İngilizce)
 
-Yedisi kritiktir (★). Belirsiz kelime kabul edilmez ("kullanıcılar" → kim, adı ne?), "bilmiyorum" son tarihli bir
-göreve dönüşür, kodda ya da webde bulunabilecek cevap sorulmaz, aranır. Cevaplar geldikçe `Grill.md`'ye yazılır.
-Kritik dallar kapanıp sen tutanağı okuyup "doğru" demeden repo, iskelet ya da kod yok.
-
-### 2. Masa
-
-Her projeye bir klasör: `Desk.md` (durum ve ` ```desk ` bloğu), `Kanban.md` (iş ağacı), `Worklog.md` (yalnız eklenen iş defteri),
-`Decisions.md`, `Later.md` (park edilen fikirler), `Notes.md` (senin notların), `Grill.md` (sorgu tutanağı).
-
-Her projenin ilk hedefi aynıdır: yeni özellik değil, var olanın çalışması. Bu yüzden yeni masa, her birinin ölçülebilir
-bir *bitti ölçüsü* olan yedi kategoriyle açılır: UI / UX · İşlev ve test · Güvenlik · Veri ve yedek · Performans ve yük ·
-Yayın ve izleme · Belgeler.
-
-### 3. Döngü
-
-Claude'a bir iş listesi verince: ham listeni kaydeder, kodu okuyup plan yazar (önce kararlar, sonra yapım sırası, sonra
-her madde için *kodda ne var → ne değişecek → dosyalar → bitti ölçüsü*), bütün kararları bir kerede önerisiyle sorar,
-sırayla yapar (her madde Kanban'da commit'iyle işaretlenir ve deftere yazılır), her maddeyi testle ya da betikle
-doğrular, kendi deneyemediğini "To test" şeridine koyar ve git'ten ölçülmüş bir **iş raporuyla** bitirir.
-
-### 4. Sen yokken
-
-Yapılacakları yaz. Claude her maddeyi `🟢 hazır`, `🟡 soru` ya da `🔵 sende` diye etiketler, bütün soruları bir kerede
-sorar ve gereken izinleri (yayın, canlı sunucu) yalnız bu tur için ister. **"yap"** deyip çıkarsın; o, hazır maddelerin
-hepsini sormadan yapar. Yolda geri alınabilir bir karar çıkarsa önerilen seçenekle devam edip onayına yazar, geri
-alınamaz olanı atlar. Yayın, canlı veritabanı, ödeme, başkalarına mesaj ve silme açık izin olmadan asla yapılmaz.
-Dönünce: neler bitti, neler sende, neler atlandı ve neden.
-
-## Pano
-
-Eklenti Obsidian temanın kendi renklerini ve yazı tiplerini kullanır; Türkçe ve İngilizcedir. Kasandaki ` ```desk ` bloğu olan
-her `Desk.md` bir projedir.
-
-**İş ağacı.** `Kanban.md`'de sıradan girintili maddeler olarak durur; sen, Claude ve
-[Kanban](https://github.com/mgmeyers/obsidian-kanban) eklentisi aynı dosyada çalışabilirsiniz:
-
-```markdown
-- [ ] **Paylaşım bağlantısı:** tarif hesapsız açılır, yalnız okunur
-	Telefondaki misafir tarifi görüp değiştiremeyince bitmiş sayılır.
-	- [x] **Bağlantı anahtarı:** her tarife rastgele, iptal edilebilir → ✅ `f2d90b4`
-	- [ ] **Misafir sayfası:** uygulama çerçevesi olmadan tarif
-		- [ ] **Sahip düğmelerini gizle:** düzenle yok, sil yok
-```
-
-- **Genel** tek ekrandır, aşağı inilmez: saatler, bölümlerin ilerlemesi, sırada ne var, senden ne bekleniyor, son yapılanlar.
-  Neye basarsan oraya gider. Dar panelde düz sayfaya döner.
-- Altında açık iş olan maddede onay kutusu yerine kilit durur ve neyi beklediği yazar.
-- Bitmiş işin altına iş eklenince ya da alt iş yeniden açılınca üstündekiler de açılır.
-- **Sırada** her zaman gerçekten başlanabilecek bir iştir: altında açık iş yok, senden beklenen bir şey yok.
-- Bir işe basınca ne olduğu görünür: ayrıntısı, önce bitmesi gerekenler, boyutuyla commit'leri ve defterdeki kaydı. Oradan
-  işaretler, düzenler, altına iş eklersin.
-- **İşi fareyle sürükle:** iki satırın arasına bırakırsan sırası değişir, bir işin üstüne bırakırsan onun altına girer, bölüm
-  başlığına bırakırsan o bölüme geçer. Altındaki işler de onunla gelir.
-- **Sağ tık:** acil işaretle, taşı, sil ya da *Claude'a ver*; işi, ayrıntısını ve dosyalarını Claude Code'a yapıştırılacak
-  bir mesaj olarak panoya koyar. Çift tıklayınca düzenlenir.
-- **Ctrl+Z** son değişikliği geri alır; dosyayı arada başkası değiştirdiyse dokunmaz.
-- Ok tuşları ağaçta gezer, Boşluk işaretler, Enter açar, Alt+↑/↓ işi taşır.
-
-![Bitmiş bir iş, commit'i ve defter kaydıyla](docs/task.webp)
-
-**Bütün projeler.** Sürükleyip istediğin sıraya koy; sağ tıkla hedef tarihini değiştir ya da projeyi rafa kaldır. *Projeye iş
-ekle* komutu her nottan çalışır, istersen kısayol ver.
-
-![Bütün projeler ve harcanan saatler](docs/hours.webp)
-
-**Saatler.** GitHub'daki gibi, en çok bir yıllık bir ızgara; proje proje ve hepsi birlikte. Bir güne basınca o gün ne
-yapıldığı görünür. Üç türlü okunur:
-
-- **Çalışma:** projeye harcanan zaman, sen ve Claude birlikte. Tahmindir; Claude oturumlarından, mesajlarından ve
-  commit'lerinden hesaplanır. İki iz arası 1,5 saatten kısaysa arada çalışıldığı sayılır (kodlama, deneme, test); o arada
-  başka projedeysen sayılmaz. Öncesinde iz olmayan commit'e bir saat eklenir. Ortak depoda yalnız senin commit'lerin sayılır.
-  Toplantı gibi iz bırakmayan saatler ⋯ menüsünden eklenir.
-- **Claude:** yalnız Claude'un çalıştığı süre.
-- **Commit:** sayısı.
-
-Claude'un süresi Claude Code'un `~/.claude/projects` içindeki oturum dosyalarından ölçülür:
-
-- mesajından Claude'un cevabının sonuna kadar geçen süre sayılır, arka planda koşan işini beklediği zaman da dahil; seni beklediği
-  zaman sayılmaz;
-- süre, o anda hangi projenin dosyalarına dokunuluyorsa ona yazılır; tek oturum birkaç projede çalışabilir;
-- aynı anda açık oturumlar bir kez sayılır.
-
-Hiçbir şey bilgisayarından çıkmaz. Yalnız başlangıç ve bitiş saatleri eklenti klasöründeki `hours.json`'da tutulur; Claude Code
-eski oturum dosyalarını silse de (varsayılan 30 gün) ızgara kalır. Ondan önceki günler mesajlarının
-(`history.jsonl`) ve commit'lerinin saatlerinden **tahmin edilir**, ölçülen günlerle ayarlanır; tahmin olduğu yazar, toplamın
-önüne "≈" gelir. Ayarlardan kapatabilirsin.
-
-**Projeyi tanıtan blok:** yalnız `title` şart. `repo` commit'leri ve saatleri, `end` hedef tarihi, `extra` elle eklediğin saati getirir. Herhangi bir nottaki
-` ```projects ` bloğu bütün projeleri gösterir.
-
-```desk
-title: Recipe Box v1
-subtitle: Ten home cooks save and share recipes every week
-repo: ~/code/recipe-box
-start: 2026-11-02
-end: 2026-12-14
-```
-
-Yöntem Türkçe başladı; eklenti Türkçe masaları da okur: `Masa.md`, `İş Defteri.md`, ` ```pano `, `Yapılıyor`,
-`Bitti`, `**Bitti ölçüsü:**`.
+Bunu kendi projelerim için yaptım, her gün kullanıyorum. Anlaşılmayan ya da bozuk bir şey varsa
+[bildir](https://github.com/HIMURAw/claude-project-desk/issues).
 
 ## Teşekkür
 

@@ -1,0 +1,23 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+      - name: The installer and a new desk
+        run: |
+          mkdir -p "$RUNNER_TEMP/vault/.obsidian"
+          ./install.sh --vault "$RUNNER_TEMP/vault"
+          test -f "$RUNNER_TEMP/vault/.obsidian/plugins/project-dashboard/main.js"
+          python3 ~/.claude/skills/project-desk/new_desk.py --name "Test" --goal "It works" --root "$RUNNER_TEMP/vault/Desks"
+          test -f "$RUNNER_TEMP/vault/Desks/Test/Desk.md"

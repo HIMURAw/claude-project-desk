@@ -1,0 +1,10 @@
+name: An idea
+description: Something that would make it more useful
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What are you trying to do?
+      description: The situation first, then the idea.
+    validations:
+      required: true

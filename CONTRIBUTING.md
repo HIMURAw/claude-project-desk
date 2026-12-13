@@ -1,0 +1,20 @@
+# Contributing
+
+Bug reports and ideas are welcome as [issues](https://github.com/HIMURAw/claude-project-desk/issues). For anything bigger than a
+small fix, open an issue first so we agree on it before you write it.
+
+**The dashboard** is `obsidian-plugin/project-dashboard/main.js`. There is no build step and there are no dependencies: what
+you read is what runs.
+
+```bash
+node --test                                  # Node 20 or newer
+./install.sh --vault ~/a-test-vault          # try it; use a vault you can lose
+```
+
+- Reload Obsidian after copying the files (Ctrl+P → *Reload app without saving*); it keeps the old code in memory.
+- Everything that changes a note is text in, text out, sits in the first half of `main.js` and has a test.
+- An edit must never lose a line it does not understand. When in doubt it refuses.
+- Every text on screen is in `TEXT`, in English and Turkish.
+- Colors and fonts come from the Obsidian theme.
+
+**The skill** is `skills/project-desk/`. Say in the pull request what Claude did before your change and what it does after.

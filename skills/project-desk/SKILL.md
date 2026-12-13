@@ -50,7 +50,7 @@ All rules, the decision tree, the detail checklist and the record format: [`gril
 ` ```desk ` block becomes a project: a ribbon icon opens **Projects**, a project opens its screen: what is next, a
 year grid of the hours Claude Code worked on it (measured from the session transcripts) and of its commits, the task
 tree, and for the chosen task its details, what it waits for, its commits and its worklog entries. The user can tick,
-add and edit tasks there, so **read `Kanban.md` again before you edit it**. A ` ```projects ` block in any note shows
+add and edit tasks and approve decisions there, so **read `Kanban.md` and `Decisions.md` again before you edit them**. A ` ```projects ` block in any note shows
 the project cards. Without Obsidian the desk is still plain Markdown and the method works the same.
 
 ```desk
@@ -107,6 +107,8 @@ without a checkbox, right under the task and above its subtasks:
 - **What turns up on the way goes where it belongs:** something the task cannot finish without becomes its subtask;
   anything else becomes a task of its own.
 - New work under a finished task reopens the task and everything above it.
+- `#today` at the end of a line is the user's choice for today: those tasks come first. `#urgent` comes next. Do not add or
+  remove either yourself unless asked.
 - Every task says enough for someone who was not there: a short bold title, then what and why. Progress is told by
   its subtasks, not by a growing line of text.
 
@@ -175,7 +177,8 @@ a one-screen summary: "N items ready, M are yours; say 'go' and I'll do them in 
 **C. "go" (while the user is away).** No questions; every `🟢` item, in order:
 - Each item: plan → build → verify (test, measurement, screenshot) → commit and push → Kanban `[x]` + Worklog + close the old item.
 - A new decision on the way does **not** stop you: if it can be undone, continue with the recommended option and write
-  "Claude's call, for the user to confirm" in `Decisions.md`; if it cannot be undone, turn the item back into `🟡`,
+  "Claude's call, for the user to confirm" in `Decisions.md`, in exactly those words and one row per decision: the dashboard
+  finds the row by them and the user approves it with a click; if it cannot be undone, turn the item back into `🟡`,
   skip it, move on.
 - Long runs go to the background; while waiting, take the next independent item. Use helper agents only on separate
   sets of files (and never two end-to-end test runs against the same dev server at once).

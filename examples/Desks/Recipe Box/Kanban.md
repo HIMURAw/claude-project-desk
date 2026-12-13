@@ -11,7 +11,7 @@ kanban-plugin: board
 	- [x] **Link token:** 128-bit random token per recipe, can be revoked → ✅ `f2d90b4`
 	- [ ] **Guest page:** the recipe without the app around it
 		- [x] **Layout:** ingredients and steps, phone first → ✅ `0c7be51`
-		- [ ] **Hide owner actions:** no edit, no delete, no "my recipes" 🟢 ready
+		- [ ] **Hide owner actions:** no edit, no delete, no "my recipes" 🟢 ready #today
 		- [ ] **Link preview:** title and photo when the link is pasted in a chat 🟢 ready
 	- [ ] **Revoke button:** the owner turns the link off, the old link says why 🟢 ready
 	- [ ] **How long does a link live?** forever or 30 days 🟡 question
@@ -48,7 +48,7 @@ kanban-plugin: board
 
 - [ ] **Done when:** Dependency audit clean · authorization and tenant checks on every endpoint · 0 known holes
 - [ ] **Edit another cook's recipe:** PATCH /recipes/:id does not check the owner #urgent
-	- [ ] **Failing test first:** cook B edits cook A's recipe, expects 403
+	- [ ] **Failing test first:** cook B edits cook A's recipe, expects 403 #today
 	- [ ] **Owner check:** in the query, not after it
 	- [ ] **Same check on DELETE and photo upload**
 
