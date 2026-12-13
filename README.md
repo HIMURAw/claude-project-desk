@@ -3,7 +3,7 @@
 **A plan-first way of working with Claude Code.** Claude grills you before a single line of code, keeps every
 project on a desk of plain Markdown files, plans before every task, logs every piece of work, and can work through a
 whole list on its own while you are away. An Obsidian plugin shows every project as a tree of tasks, next to a
-year grid of the hours Claude worked on it.
+year grid of the hours that went into it.
 
 [Türkçe](README.tr.md)
 
@@ -160,6 +160,8 @@ block in your vault is a project.
 		- [ ] **Hide owner actions:** no edit, no delete
 ```
 
+- **Overview** is one screen with nothing to scroll: the hours, the progress of every lane, what is next, what waits on you
+  and what was done lately. Click anything to get to it. In a narrow pane it becomes an ordinary page.
 - A task with open work under it shows a lock instead of a checkbox, and tells you what it waits for.
 - Adding or reopening work under a finished task reopens everything above it.
 - **Next** is always a task that can really be started: nothing open under it, nothing it waits on you for.
@@ -177,11 +179,19 @@ block in your vault is a project.
 **All projects.** Drag them into the order you want, right-click to change a target date or to put a project on the shelf.
 The command *Add a task to a project* works from any note; give it a hotkey.
 
-![The hours Claude worked on a project](docs/hours.webp)
+![Every project and the hours that went into them](docs/hours.webp)
 
-**Claude's hours.** A grid like the one on GitHub, up to a year long, per project and for all of them together; switch it to commits,
-or click a day to see what was done. The hours are measured from the session files Claude Code keeps in
-`~/.claude/projects`:
+**The hours.** A grid like the one on GitHub, up to a year long, per project and for all of them together. Click a day to
+see what was done. It has three readings:
+
+- **Work** is the time that went into the project, yours and Claude's together. It is an estimate, worked out from Claude's
+  sessions, your messages and your commits: two of them less than 1.5 hours apart count as work in between (coding, trying
+  out, testing), unless you were on another project then, and a commit with nothing before it brings one hour along. In a
+  shared repo only your own commits count. Hours that leave no trace, such as meetings, can be added from the ⋯ menu.
+- **Claude** is only the time Claude was working.
+- **Commits** counts them.
+
+Claude's time is measured from the session files Claude Code keeps in `~/.claude/projects`:
 
 - time counts from your message to the end of Claude's answer, its own background jobs included; the time Claude waits
   for you does not;
@@ -203,7 +213,7 @@ start: 2026-11-02
 end: 2026-12-14
 ```
 
-Only `title` is needed. `repo` brings the commits and the hours, `end` the schedule. A ` ```projects ` block shows all
+Only `title` is needed. `repo` brings the commits and the hours, `end` the target date, `extra` hours you add by hand. A ` ```projects ` block shows all
 projects in any note, a home page say. The plugin is desktop only, because it reads git and the session files.
 
 The method started in Turkish, so the plugin also reads Turkish desks: `Masa.md`, `İş Defteri.md`, ` ```pano `,

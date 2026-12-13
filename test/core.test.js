@@ -235,3 +235,20 @@ test("an entry with its own date belongs to that day", () => {
 test("a new project has every note", () => {
   assert.deepEqual(Object.keys(core.deskFiles({ name: "A", goal: "g" })), ["Desk.md", "Kanban.md", "Worklog.md", "Decisions.md", "Later.md", "Notes.md"]);
 });
+
+test("work: close traces join, another project in between keeps them apart, a lone commit brings an hour", () => {
+  const { workSpans } = core, h = 3600;
+  const total = (w, k) => w[k].reduce((a, [x, y]) => a + y - x, 0) / h;
+  assert.equal(total(workSpans({}, [{ at: 100 * h, key: "A" }]), "A"), 1);
+  assert.equal(total(workSpans({ A: [[100 * h, 101 * h]] }, [{ at: 102 * h, key: "A" }]), "A"), 2); // coding went on for an hour after Claude
+  const two = workSpans({ A: [[100 * h, 101 * h], [102 * h, 103 * h]], B: [[101.2 * h, 101.8 * h]] }, []);
+  assert.equal(total(two, "A"), 2); // the hour in between belonged to B
+  assert.equal(total(workSpans({ A: [[100 * h, 101 * h]] }, [{ at: 110 * h, key: "A" }]), "A"), 2);
+  assert.equal(total(workSpans({ B: [[100 * h, 101 * h]] }, [{ at: 101.5 * h, key: "A" }]), "A"), 0.5); // its hour cannot reach into work on B
+});
+
+test("hours added by hand, and the size of the grid", () => {
+  const tr = "```pano\nbaslik: A\n```\n";
+  assert.equal(core.setDeskKey(tr, ["extra", "ekstra"], "40"), "```pano\nbaslik: A\nekstra: 40\n```\n");
+  for (const [w, h] of [[300, 100], [700, 130], [1400, 300]]) { const g = core.gridSize(w, h, "2026-05-18"); assert.ok(40 + g.weeks * (g.cell + 3) <= w + 3 && g.weeks >= 8 && g.weeks <= 53, JSON.stringify([w, h, g])); }
+});

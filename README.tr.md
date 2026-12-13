@@ -2,8 +2,8 @@
 
 **Claude Code ile önce plan, sonra kod.** Claude tek satır kod yazmadan önce seni sorguya çeker, her projeyi düz
 Markdown dosyalarından oluşan bir masada tutar, her işten önce plan yapar, yapılan her işi deftere yazar ve sen yokken
-bütün bir listeyi kendi başına bitirebilir. Bir Obsidian eklentisi her projeyi iş ağacı olarak, yanında Claude'un o
-projede çalıştığı saatlerin yıllık ızgarasıyla gösterir.
+bütün bir listeyi kendi başına bitirebilir. Bir Obsidian eklentisi her projeyi iş ağacı olarak, yanında o
+projeye harcanan saatlerin yıllık ızgarasıyla gösterir.
 
 [English](README.md)
 
@@ -123,6 +123,8 @@ her `Desk.md` bir projedir.
 		- [ ] **Sahip düğmelerini gizle:** düzenle yok, sil yok
 ```
 
+- **Genel** tek ekrandır, aşağı inilmez: saatler, bölümlerin ilerlemesi, sırada ne var, senden ne bekleniyor, son yapılanlar.
+  Neye basarsan oraya gider. Dar panelde düz sayfaya döner.
 - Altında açık iş olan maddede onay kutusu yerine kilit durur ve neyi beklediği yazar.
 - Bitmiş işin altına iş eklenince ya da alt iş yeniden açılınca üstündekiler de açılır.
 - **Sırada** her zaman gerçekten başlanabilecek bir iştir: altında açık iş yok, senden beklenen bir şey yok.
@@ -140,10 +142,19 @@ her `Desk.md` bir projedir.
 **Bütün projeler.** Sürükleyip istediğin sıraya koy; sağ tıkla hedef tarihini değiştir ya da projeyi rafa kaldır. *Projeye iş
 ekle* komutu her nottan çalışır, istersen kısayol ver.
 
-![Claude'un bir projede çalıştığı saatler](docs/hours.webp)
+![Bütün projeler ve harcanan saatler](docs/hours.webp)
 
-**Claude saati.** GitHub'daki gibi, en çok bir yıllık bir ızgara; proje proje ve hepsi birlikte. Commit'lere çevrilebilir, bir güne basınca o
-gün ne yapıldığı görünür. Saatler Claude Code'un `~/.claude/projects` içindeki oturum dosyalarından ölçülür:
+**Saatler.** GitHub'daki gibi, en çok bir yıllık bir ızgara; proje proje ve hepsi birlikte. Bir güne basınca o gün ne
+yapıldığı görünür. Üç türlü okunur:
+
+- **Çalışma:** projeye harcanan zaman, sen ve Claude birlikte. Tahmindir; Claude oturumlarından, mesajlarından ve
+  commit'lerinden hesaplanır. İki iz arası 1,5 saatten kısaysa arada çalışıldığı sayılır (kodlama, deneme, test); o arada
+  başka projedeysen sayılmaz. Öncesinde iz olmayan commit'e bir saat eklenir. Ortak depoda yalnız senin commit'lerin sayılır.
+  Toplantı gibi iz bırakmayan saatler ⋯ menüsünden eklenir.
+- **Claude:** yalnız Claude'un çalıştığı süre.
+- **Commit:** sayısı.
+
+Claude'un süresi Claude Code'un `~/.claude/projects` içindeki oturum dosyalarından ölçülür:
 
 - mesajından Claude'un cevabının sonuna kadar geçen süre sayılır, arka planda koşan işini beklediği zaman da dahil; seni beklediği
   zaman sayılmaz;
@@ -155,7 +166,7 @@ eski oturum dosyalarını silse de (varsayılan 30 gün) ızgara kalır. Ondan �
 (`history.jsonl`) ve commit'lerinin saatlerinden **tahmin edilir**, ölçülen günlerle ayarlanır; tahmin olduğu yazar, toplamın
 önüne "≈" gelir. Ayarlardan kapatabilirsin.
 
-**Projeyi tanıtan blok:** yalnız `title` şart. `repo` commit'leri ve saatleri, `end` takvimi getirir. Herhangi bir nottaki
+**Projeyi tanıtan blok:** yalnız `title` şart. `repo` commit'leri ve saatleri, `end` hedef tarihi, `extra` elle eklediğin saati getirir. Herhangi bir nottaki
 ` ```projects ` bloğu bütün projeleri gösterir.
 
 ```desk
