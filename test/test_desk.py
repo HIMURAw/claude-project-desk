@@ -15,6 +15,11 @@ DESK = os.path.join(SKILL, "desk.py")
 TODAY = dt.date.today().isoformat()
 
 
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
 class Base(unittest.TestCase):
     turkish = False
 
@@ -245,7 +250,7 @@ class Guard(Base):
     def test_shell_changes_count_too(self):
         self.begin()
         self.run_desk("add", "Sed job", "--start")
-        self.assertEqual(self.bash("sed -i s/one/three/ a.txt; mkdir -p 'yeni klasör'; echo x > 'yeni klasör/ğ.txt'"), {})
+        self.assertEqual(self.bash("echo two > a.txt; mkdir -p 'yeni klasör'; echo x > 'yeni klasör/ğ.txt'"), {})
         self.assertIn("yeni klasör/ğ.txt", self.stop()["reason"])
         self.run_desk("done", text="ok")
         self.assertIn("\t- Files (2): `a.txt`, `yeni klasör/ğ.txt`", self.note("Worklog.md"))
@@ -463,21 +468,21 @@ class Guard(Base):
             json.dump(mine, f)
         self.run_desk("guard", "on")
         self.run_desk("guard", "on")
-        now = json.load(open(path))
+        now = json.loads(read(path))
         self.assertEqual([len(now["hooks"][e]) for e in ("SessionStart", "Stop", "PostToolUse")], [1, 2, 1])
         self.assertEqual(now["model"], "opus")
         command = now["hooks"]["SessionStart"][0]["hooks"][0]["command"]
         r = subprocess.run(command, shell=True, input=json.dumps({"hook_event_name": "SessionStart", "session_id": "x", "cwd": self.repo}), text=True, capture_output=True, env=self.env)
         self.assertIn("Recipe Box", r.stdout)
         self.assertIn("is off", self.run_desk("guard", "off"))
-        self.assertEqual(json.load(open(path)), mine)
+        self.assertEqual(json.loads(read(path)), mine)
         self.begin()
         self.edit("a.txt", "two\n")
         self.assertEqual(self.stop(), {})
         with open(path, "w") as f:
             f.write("{ // a comment\n}")
         self.assertIn("left alone", self.run_desk("guard", "on", ok=False))
-        self.assertEqual(open(path).read(), "{ // a comment\n}")
+        self.assertEqual(read(path), "{ // a comment\n}")
 
 
 class Turkish(Base):
