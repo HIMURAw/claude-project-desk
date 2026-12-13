@@ -169,7 +169,7 @@ block in your vault is a project.
 
 ![A finished task with its commit and its worklog entry](docs/task.webp)
 
-**Claude's hours.** A year grid like the one on GitHub, per project and for all of them together; switch it to commits,
+**Claude's hours.** A grid like the one on GitHub, up to a year long, per project and for all of them together; switch it to commits,
 or click a day to see what was done. The hours are measured from the session files Claude Code keeps in
 `~/.claude/projects`:
 

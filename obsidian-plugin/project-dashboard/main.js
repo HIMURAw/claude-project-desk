@@ -49,17 +49,17 @@ const TEXT = {
     tasksDone: "{a} of {b} tasks done", daysLeft: "{n} days left", dayLeft: "1 day left", dueToday: "due today", daysLate: "{n} days late", dayLate: "1 day late",
     quiet: "quiet for {n} days", next: "Next", nothingReady: "Nothing is ready to start.", allDone: "Every task is done.", more: "{n} more ready",
     hours: "Claude hours", commits: "Commits", today: "Today", last7: "Last 7 days", total: "Total", busiest: "Busiest day", since: "since {d}",
-    less: "Less", moreHeat: "More", none: "none", noHours: "No Claude Code sessions found for this project yet.", measuring: "Reading Claude Code sessions…",
+    none: "none", noHours: "No Claude Code sessions found for this project yet.", measuring: "Reading Claude Code sessions…",
     noHoursAll: "No Claude Code sessions found yet. Hours appear here after Claude works in a project's repo.", dayEmpty: "Nothing recorded on this day.",
     commitsN: "{n} commits", commit1: "1 commit", entriesN: "{n} worklog entries", entry1: "1 worklog entry",
-    tasks: "Tasks", open: "Open", yours: "Waiting on you", urgent: "Urgent", done: "Done", all: "All", search: "Search tasks",
+    tasks: "Tasks", open: "Open", yours: "Yours", urgent: "Urgent", done: "Done", all: "All", search: "Search tasks",
     noMatch: "No task matches.", addTask: "Add a task", addSub: "Add a subtask", addPlaceholder: "What needs to be done? Enter adds it, Esc closes",
     doneWhen: "Done when", locked: "Locked: {n} tasks under it are still open", locked1: "Locked: 1 task under it is still open",
     lockedNotice: "Finish what is under it first: {list}", waitingFor: "Finish these first", subtasks: "Subtasks", partOf: "Part of",
     brokenTick: "Ticked in the file, but there is open work under it, so it does not count as done.",
     markDone: "Mark as done", reopen: "Reopen", edit: "Edit", save: "Save", cancel: "Cancel", taskText: "Task", notes: "Notes", notesPlaceholder: "Details, links, what done looks like. Plain Markdown.",
     showInBoard: "Show in the board note", commitsFor: "Commits", fromWorklog: "From the worklog", noDetail: "No details written yet.", addDetail: "Write some",
-    ready: "ready", question: "has a question", you: "waiting on you", blocked: "blocked", pick: "Pick a task to see what it is.",
+    ready: "ready", question: "question", you: "yours", blocked: "blocked", pick: "Pick a task to see what it is.",
     measures: "Measures", lately: "Lately", allEntries: "All entries in the worklog", parked: "{n} ideas parked for later",
     changed: "The board changed in the meantime. Try again.", empty: "Write the task first.",
     name: "Name", goal: "Goal", goalHint: "One sentence: what does done look like?", repo: "Code folder", repoHint: "Optional. Commits and Claude hours come from here.",
@@ -77,17 +77,17 @@ const TEXT = {
     tasksDone: "{b} işin {a} tanesi bitti", daysLeft: "{n} gün kaldı", dayLeft: "1 gün kaldı", dueToday: "bugün bitiyor", daysLate: "{n} gün geçti", dayLate: "1 gün geçti",
     quiet: "{n} gündür hareket yok", next: "Sırada", nothingReady: "Başlanabilecek iş yok.", allDone: "Bütün işler bitti.", more: "{n} iş daha hazır",
     hours: "Claude saati", commits: "Commit", today: "Bugün", last7: "Son 7 gün", total: "Toplam", busiest: "En yoğun gün", since: "{d} tarihinden beri",
-    less: "Az", moreHeat: "Çok", none: "yok", noHours: "Bu proje için henüz Claude Code oturumu bulunamadı.", measuring: "Claude Code oturumları okunuyor…",
+    none: "yok", noHours: "Bu proje için henüz Claude Code oturumu bulunamadı.", measuring: "Claude Code oturumları okunuyor…",
     noHoursAll: "Henüz Claude Code oturumu bulunamadı. Claude bir projenin deposunda çalışınca saatler burada görünür.", dayEmpty: "Bu güne ait kayıt yok.",
     commitsN: "{n} commit", commit1: "1 commit", entriesN: "{n} defter kaydı", entry1: "1 defter kaydı",
-    tasks: "İşler", open: "Açık", yours: "Senden beklenen", urgent: "Acil", done: "Biten", all: "Hepsi", search: "İşlerde ara",
+    tasks: "İşler", open: "Açık", yours: "Sende", urgent: "Acil", done: "Biten", all: "Hepsi", search: "İşlerde ara",
     noMatch: "Eşleşen iş yok.", addTask: "İş ekle", addSub: "Altına iş ekle", addPlaceholder: "Ne yapılacak? Enter ekler, Esc kapatır",
     doneWhen: "Bitti ölçüsü", locked: "Kilitli: altında {n} açık iş var", locked1: "Kilitli: altında 1 açık iş var",
     lockedNotice: "Önce altındakiler bitmeli: {list}", waitingFor: "Önce bunlar bitmeli", subtasks: "Alt işler", partOf: "Üst iş",
     brokenTick: "Dosyada bitti işaretli ama altında açık iş var; bu yüzden bitmiş sayılmıyor.",
     markDone: "Bitti işaretle", reopen: "Yeniden aç", edit: "Düzenle", save: "Kaydet", cancel: "Vazgeç", taskText: "İş", notes: "Ayrıntı", notesPlaceholder: "Ayrıntı, bağlantı, ne olunca bitmiş sayılır. Düz Markdown.",
     showInBoard: "Kanban notunda göster", commitsFor: "Commit'ler", fromWorklog: "İş Defteri'nden", noDetail: "Henüz ayrıntı yazılmamış.", addDetail: "Yaz",
-    ready: "hazır", question: "sorusu var", you: "senden bekleniyor", blocked: "bekliyor", pick: "Ne olduğunu görmek için bir iş seç.",
+    ready: "hazır", question: "soru", you: "sende", blocked: "bekliyor", pick: "Ne olduğunu görmek için bir iş seç.",
     measures: "Ölçüler", lately: "Son yapılanlar", allEntries: "İş Defteri'nin tamamı", parked: "{n} fikir sonrası için park edildi",
     changed: "Kanban bu arada değişti. Yeniden dene.", empty: "Önce işi yaz.",
     name: "Ad", goal: "Hedef", goalHint: "Tek cümle: bitince ne olmuş olacak?", repo: "Kod klasörü", repoHint: "İsteğe bağlı. Commit'ler ve Claude saati buradan okunur.",
@@ -144,6 +144,10 @@ function taskLabel(raw) {
   const s = plain(raw).split(/ \(| — | → |; |(?<!\d)\. /)[0];
   return s.length > 90 ? s.slice(0, 88).trimEnd() + "…" : s;
 }
+
+/** What a row shows: the label without a long aside in parentheses; the full text is in the task's details. */
+const rowLabel = (label) => { const cut = label.replace(/\s*\([^)]*\)?\s*$/, ""); return cut.length >= 6 ? cut : label; };
+const calm = (s) => plain(s).replace(/[🟢🟡🔵⛔✅]\s*/gu, "");
 
 const isUrgent = (s) => /#urgent|#acil|⚠️|\burgent\b|\bacil\b/i.test(s || "");
 const DONE_WHEN = /^\*\*(?:Done when|Bitti ölçüsü):?\*\*:?/i;
@@ -620,8 +624,7 @@ function deadline(cfg) {
   if (!cfg.end || !/^\d{4}-\d{2}-\d{2}$/.test(cfg.end)) return null;
   const left = dayDiff(todayISO(), cfg.end);
   const text = left === 0 ? t("dueToday") : left === 1 ? t("dayLeft") : left > 1 ? t("daysLeft", { n: left }) : left === -1 ? t("dayLate") : t("daysLate", { n: -left });
-  const span = Math.max(1, dayDiff(cfg.start, cfg.end));
-  return { text, late: left < 0, soon: left >= 0 && left <= 5, timePct: Math.min(100, Math.max(0, percent(dayDiff(cfg.start, todayISO()), span))) };
+  return { text, late: left < 0, soon: left >= 0 && left <= 5 };
 }
 
 const sumSince = (days, from) => Object.keys(days).reduce((a, d) => (d >= from ? a + days[d] : a), 0);
@@ -635,13 +638,9 @@ function iconButton(parent, icon, label, onClick, cls) {
   return b;
 }
 
-function progressBar(parent, pct, timePct, label) {
+function progressBar(parent, pct, label) {
   const bar = parent.createDiv({ cls: "pdx-bar", attr: { role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": label } });
   bar.createDiv({ cls: "pdx-bar-fill" }).style.width = `${pct}%`;
-  if (timePct !== null && timePct !== undefined) {
-    const mark = bar.createDiv({ cls: "pdx-bar-today", attr: { "aria-label": t("today") } });
-    mark.style.left = `${timePct}%`;
-  }
   return bar;
 }
 
@@ -652,14 +651,14 @@ const HEAT = {
 const levelOf = (kind, v) => HEAT[kind].steps.filter((s) => v >= s).length;
 
 /** The year grid: one column per week, Monday first. `onPick(iso)` runs when a day is clicked. */
-function heatmap(parent, days, kind, { weeks, picked, onPick, small, px }) {
+function heatmap(parent, days, kind, { weeks, picked, onPick, px }) {
   const today = new Date();
   const monday = addDays(today, -((today.getDay() + 6) % 7));
   const first = addDays(monday, -7 * (weeks - 1));
-  const wrap = parent.createDiv({ cls: `pdx-heat ${small ? "is-small" : ""}` });
+  const wrap = parent.createDiv({ cls: "pdx-heat" });
   wrap.style.setProperty("--weeks", weeks);
-  if (!small) {
-    if (px) wrap.style.setProperty("--cell", `${Math.max(11, Math.min(17, Math.floor((px - 40) / weeks) - 3))}px`);
+  {
+    wrap.style.setProperty("--cell", `${Math.max(11, Math.min(17, Math.floor((px - 40) / weeks) - 3))}px`);
     const months = wrap.createDiv({ cls: "pdx-heat-months", attr: { "aria-hidden": "true" } });
     let last = null, lastCol = -9;
     for (let w = 0; w < weeks; w++) {
@@ -679,7 +678,8 @@ function heatmap(parent, days, kind, { weeks, picked, onPick, small, px }) {
     if (d > today) break;
     const iso = isoOf(d), v = days[iso] || 0;
     const cell = grid.createDiv({ cls: `pdx-cell is-l${levelOf(kind, v)}${iso === picked ? " is-picked" : ""}` });
-    if (!small) { cell.dataset.day = iso; cell.setAttribute("aria-label", `${longDate(iso)}: ${v ? HEAT[kind].text(v) : t("none")}`); }
+    cell.dataset.day = iso;
+    cell.setAttribute("aria-label", `${longDate(iso)}: ${v ? HEAT[kind].text(v) : t("none")}`);
   }
   if (onPick) grid.onclick = (e) => { const day = e.target.dataset && e.target.dataset.day; if (day) onPick(day); };
   return wrap;
@@ -687,19 +687,24 @@ function heatmap(parent, days, kind, { weeks, picked, onPick, small, px }) {
 
 function heatLegend(parent, kind) {
   const l = parent.createDiv({ cls: "pdx-legend" });
-  l.createSpan({ text: t("less") });
   HEAT[kind].names.forEach((n, i) => l.createDiv({ cls: `pdx-cell is-l${i}`, attr: { "aria-label": kind === "hours" ? `${n} ${t("h")}` : n } }));
-  l.createSpan({ text: t("moreHeat") });
 }
 
-function stat(parent, label, value) {
-  const s = parent.createDiv({ cls: "pdx-stat" });
+function stat(parent, label, value, hint) {
+  const s = parent.createDiv({ cls: "pdx-stat", attr: hint ? { "aria-label": hint } : {} });
   s.createDiv({ cls: "pdx-stat-value", text: value });
   s.createDiv({ cls: "pdx-stat-label", text: label });
 }
 
-/** Week columns that fit in `px`, between 12 weeks and a year. */
+/** Week columns that fit in `px`, at most a year. */
 const weeksFor = (px) => Math.max(12, Math.min(53, Math.floor((px - 40) / 14)));
+/** Half a year, or back to the first day with something on it. */
+function weeksOf(px, ...sets) {
+  const first = sets.flatMap((d) => Object.keys(d || {})).sort()[0] || todayISO();
+  return Math.min(weeksFor(px), Math.max(26, Math.ceil(dayDiff(first, todayISO()) / 7) + 2));
+}
+const PAGE = 920;
+const innerWidth = (el) => Math.min(el.clientWidth, PAGE) - 96;
 
 /** Heatmap with its numbers. `state` is { kind, day } and lives in the view. */
 function activityPanel(parent, { hours, commits, state, redraw, dayDetails, busy, noHoursText, px }) {
@@ -714,21 +719,21 @@ function activityPanel(parent, { hours, commits, state, redraw, dayDetails, busy
       b.onclick = () => { state.kind = k; redraw(); };
     }
   } else head.createDiv({ cls: "pdx-h", text: t("hours") });
+  heatLegend(head, kind);
   if (kind === "hours") setIcon(head.createSpan({ cls: "pdx-info", attr: { "aria-label": t("howHours") } }), "info");
   const keys = Object.keys(days).sort();
   const body = box.createDiv({ cls: "pdx-activity-body" });
-  heatmap(body, days, kind, { weeks: weeksFor(px), px, picked: state.day, onPick: (d) => { state.day = state.day === d ? null : d; redraw(); } });
+  const weeks = weeksOf(px, hours, commits);
+  heatmap(body, days, kind, { weeks, px: weeks > 34 ? px : px - 225, picked: state.day, onPick: (d) => { state.day = state.day === d ? null : d; redraw(); } });
   const text = HEAT[kind].text;
-  const foot = box.createDiv({ cls: "pdx-activity-foot" });
   if (keys.length) {
     const top = keys.reduce((a, d) => (days[d] > days[a] ? d : a), keys[0]);
-    const stats = foot.createDiv({ cls: "pdx-stats" });
+    const stats = body.createDiv({ cls: `pdx-stats ${weeks > 34 ? "is-row" : ""}` });
     stat(stats, t("today"), text(days[todayISO()] || 0));
     stat(stats, t("last7"), text(sumSince(days, isoOf(addDays(new Date(), -6)))));
-    stat(stats, `${t("total")}, ${t("since", { d: shortDate(keys[0]) })}`, text(sumSince(days, "")));
-    stat(stats, `${t("busiest")}, ${shortDate(top)}`, text(days[top]));
-  } else foot.createDiv({ cls: "pdx-muted", text: busy ? t("measuring") : kind === "hours" ? noHoursText : t("dayEmpty") });
-  heatLegend(foot, kind);
+    stat(stats, t("total"), text(sumSince(days, "")), t("since", { d: shortDate(keys[0]) }));
+    stat(stats, t("busiest"), text(days[top]), longDate(top));
+  } else box.createDiv({ cls: "pdx-muted", text: busy ? t("measuring") : kind === "hours" ? noHoursText : t("dayEmpty") });
   if (state.day && dayDetails) {
     const d = box.createDiv({ cls: "pdx-day" });
     const h = d.createDiv({ cls: "pdx-day-head" });
@@ -737,30 +742,28 @@ function activityPanel(parent, { hours, commits, state, redraw, dayDetails, busy
   }
 }
 
+function dueChip(parent, due) { if (due) parent.createSpan({ cls: `pdx-chip ${due.late ? "is-late" : due.soon ? "is-soon" : ""}`, text: due.text }); }
+
 function projectCard(parent, x, onOpen) {
   const { cfg, sum, hours } = x;
   const card = parent.createDiv({ cls: "pdx-card", attr: { role: "link", tabindex: "0" } });
   card.onclick = onOpen;
   card.onkeydown = (e) => { if (e.key === "Enter") onOpen(); };
+  const open = sum.done < sum.total;
   const main = card.createDiv({ cls: "pdx-card-main" });
   const head = main.createDiv({ cls: "pdx-card-head" });
   head.createDiv({ cls: "pdx-card-title", text: cfg.title });
-  const due = deadline(cfg);
-  if (x.idle !== null && x.idle >= QUIET_DAYS && sum.done < sum.total) head.createSpan({ cls: "pdx-chip", text: t("quiet", { n: x.idle }) });
-  if (due && sum.done < sum.total) head.createSpan({ cls: `pdx-chip ${due.late ? "is-late" : due.soon ? "is-soon" : ""}`, text: due.text });
-  if (cfg.subtitle) main.createDiv({ cls: "pdx-muted pdx-clamp", text: cfg.subtitle });
-  const pct = percent(sum.done, sum.total);
-  const row = main.createDiv({ cls: "pdx-card-progress" });
-  progressBar(row, pct, due ? due.timePct : null, t("tasksDone", { a: sum.done, b: sum.total }));
+  if (open) dueChip(head, deadline(cfg));
+  const next = main.createDiv({ cls: "pdx-card-next", attr: cfg.subtitle ? { "aria-label": cfg.subtitle } : {} });
+  if (sum.ready.length) next.setText(`${t("next")}: ${rowLabel(sum.ready[0].label)}`);
+  else next.setText(sum.total && !open ? t("allDone") : t("nothingReady"));
+  const side = card.createDiv({ cls: "pdx-card-side" });
+  const row = side.createDiv({ cls: "pdx-card-progress" });
+  progressBar(row, percent(sum.done, sum.total), t("tasksDone", { a: sum.done, b: sum.total }));
   row.createSpan({ cls: "pdx-num", text: `${sum.done}/${sum.total}` });
-  const next = main.createDiv({ cls: "pdx-card-next pdx-clamp" });
-  if (sum.ready.length) { next.createSpan({ cls: "pdx-muted", text: `${t("next")}: ` }); next.createSpan({ text: sum.ready[0].label }); }
-  else next.createSpan({ cls: "pdx-muted", text: sum.total && sum.done === sum.total ? t("allDone") : t("nothingReady") });
-  if (hours) {
-    const side = card.createDiv({ cls: "pdx-card-side" });
-    heatmap(side, hours, "hours", { weeks: 16, small: true });
-    side.createDiv({ cls: "pdx-muted", text: t("hoursThisWeek", { h: duration(sumSince(hours, isoOf(addDays(new Date(), -6)))) }) });
-  }
+  const week = hours ? sumSince(hours, isoOf(addDays(new Date(), -6))) : 0;
+  side.createDiv({ cls: "pdx-card-week", text: week ? t("hoursThisWeek", { h: duration(week) }) : x.idle >= QUIET_DAYS && open ? t("quiet", { n: x.idle }) : "\u00a0" });
+  setIcon(card.createSpan({ cls: "pdx-go" }), "chevron-right");
   return card;
 }
 
@@ -772,7 +775,7 @@ class ProjectListView extends ItemView {
   getDisplayText() { return t("projects"); }
   getIcon() { return "layout-dashboard"; }
   async onOpen() { await this.draw(); this.plugin.measure(); }
-  onResize() { const w = weeksFor(Math.min(this.contentEl.clientWidth, 1100) - 64); if (w !== this.weeks) this.draw(); }
+  onResize() { const w = weeksFor(innerWidth(this.contentEl)); if (w !== this.weeks) this.draw(); }
 
   async draw() {
     const turn = (this.turn = (this.turn || 0) + 1);
@@ -784,14 +787,14 @@ class ProjectListView extends ItemView {
     const page = root.createDiv({ cls: "pdx-page" });
     const top = page.createDiv({ cls: "pdx-top" });
     top.createEl("h1", { text: t("projects") });
-    const add = top.createEl("button", { text: t("newProject"), attr: { "aria-label": t("newProjectHint"), type: "button" } });
+    const add = top.createDiv({ cls: "pdx-actions" }).createEl("button", { text: t("newProject"), attr: { "aria-label": t("newProjectHint"), type: "button" } });
     add.onclick = () => new NewProjectModal(this.plugin).open();
     if (!items.length) {
       add.addClass("mod-cta");
       page.createDiv({ cls: "pdx-empty", text: t("noProjectsHint") });
       return;
     }
-    const px = Math.min(root.clientWidth, 1100) - 64;
+    const px = innerWidth(root);
     this.weeks = weeksFor(px);
     if (this.plugin.settings.hours) {
       activityPanel(page, {
@@ -817,7 +820,7 @@ class ProjectListView extends ItemView {
 
 /* ---------------- One project ---------------- */
 
-const WIDE = 860;
+const WIDE = 780;
 
 class ProjectView extends ItemView {
   constructor(leaf, plugin) {
@@ -845,7 +848,7 @@ class ProjectView extends ItemView {
   }
   onResize() {
     const w = this.contentEl.clientWidth;
-    if (this.drawnWidth && ((w >= WIDE) !== (this.drawnWidth >= WIDE) || weeksFor(w - 64) !== weeksFor(this.drawnWidth - 64)) && !this.editing) this.draw();
+    if (this.drawnWidth && ((w >= WIDE) !== (this.drawnWidth >= WIDE) || weeksFor(Math.min(w, PAGE) - 96) !== weeksFor(Math.min(this.drawnWidth, PAGE) - 96)) && !this.editing) this.draw();
   }
 
   openNote(p) { this.app.workspace.openLinkText(p, this.desk || "", "tab"); }
@@ -886,7 +889,7 @@ class ProjectView extends ItemView {
     if (this.plugin.settings.hours || commits) {
       activityPanel(page, {
         hours: this.plugin.settings.hours ? this.plugin.hours(cfg.folder) : {}, commits, state: this.heat, redraw: () => this.draw(),
-        busy: this.plugin.measuring, noHoursText: t("noHours"), px: Math.min(root.clientWidth, 1100) - 64, dayDetails: (b, h, d) => this.dayDetails(b, h, d),
+        busy: this.plugin.measuring, noHoursText: t("noHours"), px: innerWidth(root), dayDetails: (b, h, d) => this.dayDetails(b, h, d),
       });
     }
     this.drawTasks(page);
@@ -898,28 +901,33 @@ class ProjectView extends ItemView {
 
   drawTop(page) {
     const { cfg, sum } = this;
-    const crumb = page.createDiv({ cls: "pdx-crumb" });
-    const back = crumb.createEl("a", { text: t("allProjects") });
-    back.onclick = () => this.plugin.openList();
-    const links = crumb.createDiv({ cls: "pdx-links" });
+    const top = page.createDiv({ cls: "pdx-top" });
+    const name = top.createDiv({ cls: "pdx-name" });
+    name.createEl("h1", { text: cfg.title });
+    if (cfg.subtitle) name.createDiv({ cls: "pdx-goal", text: cfg.subtitle });
+    const links = top.createDiv({ cls: "pdx-links" });
+    iconButton(links, "layout-dashboard", t("allProjects"), () => this.plugin.openList());
     iconButton(links, "file-text", t("openDesk"), () => this.openNote(cfg.desk));
     iconButton(links, "square-kanban", t("openKanban"), () => this.openNote(cfg.kanban));
     iconButton(links, "book-open", t("openWorklog"), () => this.openNote(cfg.worklog));
-    page.createEl("h1", { text: cfg.title });
-    if (cfg.subtitle) page.createDiv({ cls: "pdx-goal", text: cfg.subtitle });
-    const due = deadline(cfg);
-    const row = page.createDiv({ cls: "pdx-progress" });
-    progressBar(row, percent(sum.done, sum.total), due ? due.timePct : null, t("tasksDone", { a: sum.done, b: sum.total }));
+
+    const due = deadline(cfg), open = sum.done < sum.total;
+    const box = page.createDiv({ cls: "pdx-group-box" });
+    const row = box.createDiv({ cls: "pdx-progress" });
     const line = row.createDiv({ cls: "pdx-progress-text" });
     line.createSpan({ text: t("tasksDone", { a: sum.done, b: sum.total }) });
-    if (due) line.createSpan({ cls: due.late ? "is-late" : "", text: `${due.text} · ${shortDate(cfg.end)}` });
-    const next = page.createDiv({ cls: "pdx-next" });
+    if (open) dueChip(line, due);
+    progressBar(row, percent(sum.done, sum.total), t("tasksDone", { a: sum.done, b: sum.total }));
+    const n = sum.ready[0];
+    const next = box.createDiv({ cls: `pdx-next ${n ? "is-link" : ""}`, attr: n ? { role: "button", tabindex: "0" } : {} });
     next.createSpan({ cls: "pdx-next-word", text: t("next") });
-    if (sum.ready.length) {
-      const a = next.createEl("a", { text: sum.ready[0].label });
-      a.onclick = () => this.select(sum.ready[0].key, true);
-      if (sum.ready.length > 1) next.createSpan({ cls: "pdx-muted", text: t("more", { n: sum.ready.length - 1 }) });
-    } else next.createSpan({ cls: "pdx-muted", text: sum.total && sum.done === sum.total ? t("allDone") : t("nothingReady") });
+    next.createSpan({ cls: "pdx-next-label", text: n ? rowLabel(n.label) : sum.total && !open ? t("allDone") : t("nothingReady") });
+    if (n) {
+      if (sum.ready.length > 1) next.createSpan({ cls: "pdx-num", text: t("more", { n: sum.ready.length - 1 }) });
+      setIcon(next.createSpan({ cls: "pdx-go" }), "chevron-right");
+      next.onclick = () => this.select(n.key, true);
+      next.onkeydown = (e) => { if (e.key === "Enter") this.select(n.key, true); };
+    }
   }
 
   dayDetails(box, head, day) {
@@ -937,7 +945,13 @@ class ProjectView extends ItemView {
 
   markdown(md, el) {
     el.addClass("pdx-md");
-    MarkdownRenderer.render(this.app, md, el, this.cfg.kanban, this);
+    // "✅ step" list items become quiet checked lines
+    Promise.resolve(MarkdownRenderer.render(this.app, md, el, this.cfg.kanban, this)).then(() => {
+      for (const li of el.querySelectorAll("li")) {
+        const first = li.firstChild;
+        if (first && first.nodeType === 3 && /^\s*✅\s*/u.test(first.data)) { first.data = first.data.replace(/^\s*✅\s*/u, ""); li.addClass("is-checked"); }
+      }
+    });
     if (el.dataset.links) return;
     el.dataset.links = "1";
     el.addEventListener("click", (e) => {
@@ -1007,7 +1021,7 @@ class ProjectView extends ItemView {
       const sec = tree.createDiv({ cls: `pdx-lane ${folded ? "is-folded" : ""}` });
       const head = sec.createDiv({ cls: "pdx-lane-head", attr: { role: "treeitem", tabindex: "0", "aria-expanded": String(!folded) } });
       setIcon(head.createSpan({ cls: "pdx-fold" }), "chevron-down");
-      head.createSpan({ cls: "pdx-lane-name", text: (lane.no ? `${lane.no}. ` : "") + lane.title });
+      head.createSpan({ cls: "pdx-lane-name", text: calm(lane.title) });
       if (lane.total) head.createSpan({ cls: "pdx-num", text: `${lane.done}/${lane.total}` });
       const fold = () => { this.folded.set(lane.name, !folded); this.drawTree(); };
       head.onclick = fold;
@@ -1015,9 +1029,8 @@ class ProjectView extends ItemView {
       iconButton(head, "plus", t("addTask"), () => { this.folded.set(lane.name, false); this.adding = { lane: lane.name, value: "" }; this.drawTree(); }, "pdx-add");
       if (folded) continue;
       if (lane.doneWhen) {
-        const d = sec.createDiv({ cls: "pdx-donewhen" });
-        d.createSpan({ cls: "pdx-muted", text: `${t("doneWhen")}: ` });
-        d.createSpan({ text: plain(lane.doneWhen) });
+        const full = `${t("doneWhen")}: ${calm(lane.doneWhen)}`;
+        sec.createDiv({ cls: "pdx-donewhen", text: full, attr: { "aria-label": full } });
       }
       const body = sec.createDiv({ cls: "pdx-branch is-root", attr: { role: "group" } });
       let group = null;
@@ -1053,7 +1066,7 @@ class ProjectView extends ItemView {
       cb.checked = n.done;
       cb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); this.toggle(n); };
     }
-    row.createSpan({ cls: "pdx-label", text: n.label });
+    row.createSpan({ cls: "pdx-label", text: rowLabel(n.label) });
     if (n.urgent && !n.done) row.createSpan({ cls: "pdx-chip is-late", text: t("urgent") });
     if (!n.done && n.owner && n.owner !== "ready") row.createSpan({ cls: "pdx-chip", text: t(n.owner) });
     if (n.children.length) row.createSpan({ cls: "pdx-num", text: `${n.children.length - n.openChildren.length}/${n.children.length}` });
@@ -1139,7 +1152,7 @@ class ProjectView extends ItemView {
     const path = [];
     for (let p = n.parent; p; p = p.parent) path.unshift(p);
     const crumb = el.createDiv({ cls: "pdx-path" });
-    crumb.createSpan({ text: n.lane.title });
+    crumb.createSpan({ text: calm(n.lane.title) });
     for (const p of path) { crumb.createSpan({ text: " › " }); const a = crumb.createEl("a", { text: p.label }); a.onclick = () => this.select(p.key, true); }
     if (wide) el.createDiv({ cls: "pdx-detail-title", text: n.label });
 
@@ -1159,7 +1172,7 @@ class ProjectView extends ItemView {
       const ul = el.createEl("ul", { cls: "pdx-plainlist" });
       for (const c of n.openChildren.length ? n.openChildren : n.children) {
         const li = ul.createEl("li");
-        li.createEl("a", { text: c.label }).onclick = () => this.select(c.key, true);
+        li.createEl("a", { text: rowLabel(c.label) }).onclick = () => this.select(c.key, true);
         if (c.children.length) li.createSpan({ cls: "pdx-num", text: `${c.children.length - c.openChildren.length}/${c.children.length}` });
       }
     }
@@ -1233,7 +1246,7 @@ class ProjectView extends ItemView {
   drawMeasures(page, rows) {
     if (rows.length < 2) return;
     page.createEl("h2", { text: t("measures") });
-    const table = page.createDiv({ cls: "pdx-tablewrap" }).createEl("table");
+    const table = page.createDiv({ cls: "pdx-group-box pdx-tablewrap" }).createEl("table");
     const tr = table.createEl("thead").createEl("tr");
     rows[0].forEach((c) => tr.createEl("th", { text: c }));
     const body = table.createEl("tbody");
@@ -1244,11 +1257,12 @@ class ProjectView extends ItemView {
     const days = this.log.filter((g) => g.entries.length).slice(-2).reverse();
     if (!days.length) return;
     page.createEl("h2", { text: t("lately") });
+    const box = page.createDiv({ cls: "pdx-group-box pdx-lately" });
     for (const g of days) {
-      page.createDiv({ cls: "pdx-h", text: g.heading });
-      this.entryList(page, g.entries.slice(-8).reverse());
+      box.createDiv({ cls: "pdx-h", text: g.heading });
+      this.entryList(box, g.entries.slice(-5).reverse());
     }
-    page.createEl("a", { cls: "pdx-all", text: t("allEntries") }).onclick = () => this.openNote(this.cfg.worklog);
+    box.createEl("a", { cls: "pdx-all", text: t("allEntries") }).onclick = () => this.openNote(this.cfg.worklog);
   }
 
   async onClose() { this.editing = false; }

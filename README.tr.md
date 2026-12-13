@@ -132,7 +132,7 @@ her `Desk.md` bir projedir.
 
 ![Bitmiş bir iş, commit'i ve defter kaydıyla](docs/task.webp)
 
-**Claude saati.** GitHub'daki gibi bir yıllık ızgara; proje proje ve hepsi birlikte. Commit'lere çevrilebilir, bir güne basınca o
+**Claude saati.** GitHub'daki gibi, en çok bir yıllık bir ızgara; proje proje ve hepsi birlikte. Commit'lere çevrilebilir, bir güne basınca o
 gün ne yapıldığı görünür. Saatler Claude Code'un `~/.claude/projects` içindeki oturum dosyalarından ölçülür:
 
 - mesajından Claude'un cevabının sonuna kadar geçen süre sayılır; uzun boşluklar ve Claude'un seni beklediği zaman sayılmaz;
