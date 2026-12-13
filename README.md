@@ -7,7 +7,7 @@ year grid of the hours Claude worked on it.
 
 [Türkçe](README.tr.md)
 
-![A project: what is next, the hours Claude worked on it, and the task tree](docs/project.webp)
+![A project: its progress and the task tree](docs/project.webp)
 
 ## Why
 
@@ -23,8 +23,8 @@ answer. This skill fixes the process rather than the prompts:
 - **Work is a tree, and nothing closes before what is under it.** A task can hold subtasks at any depth. While one of
   them is open, the task above is locked.
 - **Every piece of work is logged** in an append-only worklog: what, why, how it was verified, the commit.
-- **Numbers are measured, never estimated.** The work report counts commits, lines and tests from git; Claude's hours
-  come from its own session files.
+- **Numbers are measured.** The work report counts commits, lines and tests from git; Claude's hours come from its own
+  session files, and what can only be estimated says so.
 - **"While I'm away" mode:** Claude asks all its questions up front, you say "go" and leave, it works through the
   list without asking and reports when you are back.
 
@@ -165,21 +165,33 @@ block in your vault is a project.
 - **Next** is always a task that can really be started: nothing open under it, nothing it waits on you for.
 - Pick a task to read what it is: its details, what must finish first, its commits with their size, and what the
   worklog says about it. Tick it, edit it or add subtasks right there.
-- Arrow keys move through the tree, Space ticks, Enter opens.
+- **Drag a task** with the mouse: between two rows to reorder it, onto a row to put it under that task, onto a lane to
+  move it there. Everything under it comes along.
+- **Right-click** for the rest: mark as urgent, move, delete, or *Copy for Claude*, which puts the task, its details and
+  its files on the clipboard as a message for Claude Code. Double-click edits.
+- **Ctrl+Z** takes back the last change, as long as nobody else changed the file since.
+- Arrow keys move through the tree, Space ticks, Enter opens, Alt+↑/↓ moves the task.
 
 ![A finished task with its commit and its worklog entry](docs/task.webp)
+
+**All projects.** Drag them into the order you want, right-click to change a target date or to put a project on the shelf.
+The command *Add a task to a project* works from any note; give it a hotkey.
+
+![The hours Claude worked on a project](docs/hours.webp)
 
 **Claude's hours.** A grid like the one on GitHub, up to a year long, per project and for all of them together; switch it to commits,
 or click a day to see what was done. The hours are measured from the session files Claude Code keeps in
 `~/.claude/projects`:
 
-- time counts from your message to the end of Claude's answer; long breaks and the time Claude waits for you do not;
+- time counts from your message to the end of Claude's answer, its own background jobs included; the time Claude waits
+  for you does not;
 - each stretch goes to the project whose files Claude was touching, so one session can work on several projects;
 - sessions running side by side count once.
 
 Nothing leaves your computer. Only start and end times are kept, in `hours.json` in the plugin's folder, so the grid
-survives when Claude Code deletes its old session files (after 30 days by default). Days from before that are gone, so
-the grid starts from your oldest session file. You can turn this off in the settings.
+survives when Claude Code deletes its old session files (after 30 days by default). Days from before that are
+**estimated** from the times of your messages (`history.jsonl`) and commits, scaled by how the same estimate does on the
+days that were measured. They are marked as an estimate, and the total gets a "≈". You can turn this off in the settings.
 
 **The block that registers a project:**
 

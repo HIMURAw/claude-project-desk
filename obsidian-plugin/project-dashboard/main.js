@@ -12,7 +12,7 @@
    No build step: this file is the source. */
 
 const obsidian = require("obsidian");
-const { Plugin, ItemView, PluginSettingTab, Setting, TFile, Notice, Modal, MarkdownRenderer, setIcon, debounce } = obsidian;
+const { Plugin, ItemView, PluginSettingTab, Setting, TFile, Notice, Modal, MarkdownRenderer, Menu, setIcon, debounce } = obsidian;
 const os = require("os");
 const path = require("path");
 const fs = require("fs");
@@ -45,9 +45,9 @@ const TEXT = {
     projects: "Projects", project: "Project", newProject: "New project", newProjectHint: "Creates the project's folder and notes",
     noProjects: "No projects yet", noProjectsHint: "A project is a folder of plain notes: a desk, a task tree and a worklog. Create the first one here, or ask Claude to set up a desk.",
     notFound: "This project's desk note was not found.", noKanban: "There is no Kanban.md next to the desk note yet.", createKanban: "Create it",
-    allProjects: "All projects", desk: "Desk", kanban: "Board", worklog: "Worklog", openDesk: "Open the desk note", openKanban: "Open the board note", openWorklog: "Open the worklog",
+    allProjects: "All projects", desk: "Desk", openDesk: "Open the desk note", openKanban: "Open the board note", openWorklog: "Open the worklog",
     tasksDone: "{a} of {b} tasks done", daysLeft: "{n} days left", dayLeft: "1 day left", dueToday: "due today", daysLate: "{n} days late", dayLate: "1 day late",
-    quiet: "quiet for {n} days", next: "Next", nothingReady: "Nothing is ready to start.", allDone: "Every task is done.", more: "{n} more ready",
+    quiet: "quiet for {n} days", next: "Next", nothingReady: "Nothing is ready to start.", allDone: "Every task is done.", 
     hours: "Claude hours", commits: "Commits", today: "Today", last7: "Last 7 days", total: "Total", busiest: "Busiest day", since: "since {d}",
     none: "none", noHours: "No Claude Code sessions found for this project yet.", measuring: "Reading Claude Code sessions…",
     noHoursAll: "No Claude Code sessions found yet. Hours appear here after Claude works in a project's repo.", dayEmpty: "Nothing recorded on this day.",
@@ -55,27 +55,32 @@ const TEXT = {
     tasks: "Tasks", open: "Open", yours: "Yours", urgent: "Urgent", done: "Done", all: "All", search: "Search tasks",
     noMatch: "No task matches.", addTask: "Add a task", addSub: "Add a subtask", addPlaceholder: "What needs to be done? Enter adds it, Esc closes",
     doneWhen: "Done when", locked: "Locked: {n} tasks under it are still open", locked1: "Locked: 1 task under it is still open",
-    lockedNotice: "Finish what is under it first: {list}", waitingFor: "Finish these first", subtasks: "Subtasks", partOf: "Part of",
+    lockedNotice: "Finish what is under it first: {list}", waitingFor: "Finish these first", subtasks: "Subtasks", 
     brokenTick: "Ticked in the file, but there is open work under it, so it does not count as done.",
     markDone: "Mark as done", reopen: "Reopen", edit: "Edit", save: "Save", cancel: "Cancel", taskText: "Task", notes: "Notes", notesPlaceholder: "Details, links, what done looks like. Plain Markdown.",
     showInBoard: "Show in the board note", commitsFor: "Commits", fromWorklog: "From the worklog", noDetail: "No details written yet.", addDetail: "Write some",
-    ready: "ready", question: "question", you: "yours", blocked: "blocked", pick: "Pick a task to see what it is.",
-    measures: "Measures", lately: "Lately", allEntries: "All entries in the worklog", parked: "{n} ideas parked for later",
+    ready: "ready", question: "question", you: "yours", blocked: "blocked",
+    measures: "Measures", allEntries: "All entries in the worklog", parked: "{n} ideas parked for later",
     changed: "The board changed in the meantime. Try again.", empty: "Write the task first.",
     name: "Name", goal: "Goal", goalHint: "One sentence: what does done look like?", repo: "Code folder", repoHint: "Optional. Commits and Claude hours come from here.",
     target: "Target date", targetHint: "Optional.", where: "Folder", create: "Create project", exists: "{f} already has a desk.", needName: "Give the project a name.", noRepo: "That code folder does not exist.",
     language: "Language", auto: "Same as Obsidian", projectFolder: "Folder for new projects", measureHours: "Measure Claude hours",
     measureHint: "Reads Claude Code's session files on this computer. Nothing is sent anywhere; only start and end times are kept, in hours.json in the plugin folder.",
-    sessions: "Claude Code sessions", sessionsHint: "Leave empty for ~/.claude/projects", openDash: "Open", howHours: "Counts from your message to the end of Claude's answer. Long breaks and the time Claude waits for you are left out.",
-    h: "h", min: "min", hoursThisWeek: "{h} this week", first: "Start here",
+    sessions: "Claude Code sessions", sessionsHint: "Leave empty for ~/.claude/projects", openDash: "Open", howHours: "Counts from your message to the end of Claude's answer, and the time it waits for its own background jobs. The time it waits for you is left out.",
+    h: "h", min: "min", hoursThisWeek: "{h} this week", first: "No tasks yet. Use + next to a lane to add the first one.",
+    log: "Log", noLog: "Nothing in the worklog yet.", about: "about {v}", estimated: "Days before {d} are an estimate: Claude Code deletes old sessions, so they come from the times of your messages and commits.", measured: "{v} measured",
+    undo: "Undo", undone: "Undone.", undoStale: "The board changed since then, so it cannot be undone here.", nothingToUndo: "Nothing to undo.", moved: "Moved.", deleted: "Deleted: {name}", remove: "Delete",
+    moveUp: "Move up", moveDown: "Move down", makeUrgent: "Mark as urgent", notUrgent: "Not urgent any more", giveClaude: "Copy for Claude", copied: "Copied. Paste it into Claude Code.",
+    changeDate: "Change the target date", clearDate: "Remove the date", shelve: "Put on the shelf", unshelve: "Take off the shelf", shelf: "On the shelf", autoOrder: "Order by last activity", close: "Close", filter: "Filter", 
+    quickAdd: "Add a task to a project", lane: "Lane", options: "More", tooDeep: "A task cannot go under itself.",
   },
   tr: {
     projects: "Projeler", project: "Proje", newProject: "Yeni proje", newProjectHint: "Projenin klasörünü ve notlarını kurar",
     noProjects: "Henüz proje yok", noProjectsHint: "Proje, düz notlardan oluşan bir klasördür: masa, iş ağacı ve iş defteri. İlkini buradan kur ya da Claude'a \"masa kur\" de.",
     notFound: "Bu projenin masa notu bulunamadı.", noKanban: "Masanın yanında henüz Kanban.md yok.", createKanban: "Oluştur",
-    allProjects: "Bütün projeler", desk: "Masa", kanban: "Kanban", worklog: "İş Defteri", openDesk: "Masa notunu açar", openKanban: "Kanban notunu açar", openWorklog: "İş Defteri'ni açar",
+    allProjects: "Bütün projeler", desk: "Masa", openDesk: "Masa notunu açar", openKanban: "Kanban notunu açar", openWorklog: "İş Defteri'ni açar",
     tasksDone: "{b} işin {a} tanesi bitti", daysLeft: "{n} gün kaldı", dayLeft: "1 gün kaldı", dueToday: "bugün bitiyor", daysLate: "{n} gün geçti", dayLate: "1 gün geçti",
-    quiet: "{n} gündür hareket yok", next: "Sırada", nothingReady: "Başlanabilecek iş yok.", allDone: "Bütün işler bitti.", more: "{n} iş daha hazır",
+    quiet: "{n} gündür hareket yok", next: "Sırada", nothingReady: "Başlanabilecek iş yok.", allDone: "Bütün işler bitti.", 
     hours: "Claude saati", commits: "Commit", today: "Bugün", last7: "Son 7 gün", total: "Toplam", busiest: "En yoğun gün", since: "{d} tarihinden beri",
     none: "yok", noHours: "Bu proje için henüz Claude Code oturumu bulunamadı.", measuring: "Claude Code oturumları okunuyor…",
     noHoursAll: "Henüz Claude Code oturumu bulunamadı. Claude bir projenin deposunda çalışınca saatler burada görünür.", dayEmpty: "Bu güne ait kayıt yok.",
@@ -83,19 +88,24 @@ const TEXT = {
     tasks: "İşler", open: "Açık", yours: "Sende", urgent: "Acil", done: "Biten", all: "Hepsi", search: "İşlerde ara",
     noMatch: "Eşleşen iş yok.", addTask: "İş ekle", addSub: "Altına iş ekle", addPlaceholder: "Ne yapılacak? Enter ekler, Esc kapatır",
     doneWhen: "Bitti ölçüsü", locked: "Kilitli: altında {n} açık iş var", locked1: "Kilitli: altında 1 açık iş var",
-    lockedNotice: "Önce altındakiler bitmeli: {list}", waitingFor: "Önce bunlar bitmeli", subtasks: "Alt işler", partOf: "Üst iş",
+    lockedNotice: "Önce altındakiler bitmeli: {list}", waitingFor: "Önce bunlar bitmeli", subtasks: "Alt işler", 
     brokenTick: "Dosyada bitti işaretli ama altında açık iş var; bu yüzden bitmiş sayılmıyor.",
     markDone: "Bitti işaretle", reopen: "Yeniden aç", edit: "Düzenle", save: "Kaydet", cancel: "Vazgeç", taskText: "İş", notes: "Ayrıntı", notesPlaceholder: "Ayrıntı, bağlantı, ne olunca bitmiş sayılır. Düz Markdown.",
     showInBoard: "Kanban notunda göster", commitsFor: "Commit'ler", fromWorklog: "İş Defteri'nden", noDetail: "Henüz ayrıntı yazılmamış.", addDetail: "Yaz",
-    ready: "hazır", question: "soru", you: "sende", blocked: "bekliyor", pick: "Ne olduğunu görmek için bir iş seç.",
-    measures: "Ölçüler", lately: "Son yapılanlar", allEntries: "İş Defteri'nin tamamı", parked: "{n} fikir sonrası için park edildi",
+    ready: "hazır", question: "soru", you: "sende", blocked: "bekliyor",
+    measures: "Ölçüler", allEntries: "İş Defteri'nin tamamı", parked: "{n} fikir sonrası için park edildi",
     changed: "Kanban bu arada değişti. Yeniden dene.", empty: "Önce işi yaz.",
     name: "Ad", goal: "Hedef", goalHint: "Tek cümle: bitince ne olmuş olacak?", repo: "Kod klasörü", repoHint: "İsteğe bağlı. Commit'ler ve Claude saati buradan okunur.",
     target: "Hedef tarih", targetHint: "İsteğe bağlı.", where: "Klasör", create: "Projeyi kur", exists: "{f} içinde zaten masa var.", needName: "Projeye bir ad ver.", noRepo: "Bu kod klasörü yok.",
     language: "Dil", auto: "Obsidian ile aynı", projectFolder: "Yeni projelerin klasörü", measureHours: "Claude saatini ölç",
     measureHint: "Claude Code'un bu bilgisayardaki oturum dosyalarını okur. Hiçbir yere bir şey gönderilmez; yalnız başlangıç ve bitiş saatleri eklenti klasöründeki hours.json'da tutulur.",
-    sessions: "Claude Code oturumları", sessionsHint: "Boş bırakılırsa ~/.claude/projects", openDash: "Aç", howHours: "Mesajından Claude'un cevabının sonuna kadar geçen süre sayılır. Uzun boşluklar ve Claude'un seni beklediği zaman sayılmaz.",
-    h: "sa", min: "dk", hoursThisWeek: "bu hafta {h}", first: "Buradan başla",
+    sessions: "Claude Code oturumları", sessionsHint: "Boş bırakılırsa ~/.claude/projects", openDash: "Aç", howHours: "Mesajından Claude'un cevabının sonuna kadar geçen süre sayılır; arka planda koşan işini beklediği zaman da dahil. Seni beklediği zaman sayılmaz.",
+    h: "sa", min: "dk", hoursThisWeek: "bu hafta {h}", first: "Henüz iş yok. Bir bölümün yanındaki + ile ilk işi ekle.",
+    log: "Günlük", noLog: "İş Defteri henüz boş.", about: "yaklaşık {v}", estimated: "{d} öncesi tahmini: Claude Code eski oturumları sildiği için mesajlarının ve commit'lerin saatlerinden hesaplandı.", measured: "{v} ölçüldü",
+    undo: "Geri al", undone: "Geri alındı.", undoStale: "Kanban o zamandan beri değişti, buradan geri alınamıyor.", nothingToUndo: "Geri alınacak bir şey yok.", moved: "Taşındı.", deleted: "Silindi: {name}", remove: "Sil",
+    moveUp: "Yukarı taşı", moveDown: "Aşağı taşı", makeUrgent: "Acil işaretle", notUrgent: "Acil işaretini kaldır", giveClaude: "Claude'a ver (kopyala)", copied: "Kopyalandı. Claude Code'a yapıştır.",
+    changeDate: "Hedef tarihi değiştir", clearDate: "Tarihi kaldır", shelve: "Rafa kaldır", unshelve: "Raftan indir", shelf: "Raftakiler", autoOrder: "Son çalışılana göre sırala", close: "Kapat", filter: "Süzgeç", 
+    quickAdd: "Projeye iş ekle", lane: "Bölüm", options: "Diğer", tooDeep: "Bir iş kendi altına taşınamaz.",
   },
 };
 
@@ -139,6 +149,7 @@ function plain(s) {
 
 /** Short label of a task: its bold lead-in, else the text up to the first parenthesis or dash. */
 function taskLabel(raw) {
+  raw = raw.replace(/\s*#(?:urgent|acil)(?![\p{L}-])/giu, "");
   const bold = raw.match(/^\*\*(.+?)\*\*/);
   if (bold) return plain(bold[1]).replace(/[:.]$/, "");
   const s = plain(raw).split(/ \(| — | → |; |(?<!\d)\. /)[0];
@@ -331,6 +342,77 @@ function editTask(text, ref, title, notes) {
   return lines.join("\n");
 }
 
+/** Where a dragged task lands. target is a task (pos: before | after | inside | first) or { lane } for the top of a lane. */
+function moveTask(text, ref, target, pos) {
+  const node = locate(text, ref);
+  const lines = text.split("\n");
+  let at, ws, parent = null;
+  if (target.lane && !target.raw) {
+    const lane = parseBoard(text).find((l) => l.name === target.lane);
+    if (!lane) throw new BoardChanged(t("changed"));
+    const first = lane.roots[0];
+    at = first ? first.line : (lane.doneWhenLine ?? lane.line) + 1; ws = "";
+  } else {
+    const to = locate(text, target);
+    for (let p = to; p; p = p.parent) if (p.line === node.line) throw new Error(t("tooDeep"));
+    if (pos === "before" || pos === "after") { at = pos === "before" ? to.line : to.end; ws = to.ws; parent = to.parent; } else {
+      const kid = to.children[0];
+      at = pos === "first" && kid ? kid.line : to.end; ws = kid ? kid.ws : to.ws + "\t"; parent = to;
+    }
+  }
+  if (!node.done && parent) reopenUp(lines, parent);
+  const block = lines.slice(node.line, node.end).map((l) => (l.startsWith(node.ws) ? ws + l.slice(node.ws.length) : l));
+  lines.splice(node.line, node.end - node.line);
+  if (at > node.line) at -= node.end - node.line;
+  const needsGap = at > 0 && /^## /.test(lines[at - 1] || "");
+  lines.splice(at, 0, ...(needsGap ? [""] : []), ...block);
+  return lines.join("\n");
+}
+
+/** One step up or down among its siblings. */
+function nudgeTask(text, ref, step) {
+  const node = locate(text, ref);
+  const row = node.parent ? node.parent.children : node.lane.roots;
+  const to = row[row.indexOf(node) + step];
+  return to ? moveTask(text, node, to, step < 0 ? "before" : "after") : text;
+}
+
+function removeTask(text, ref) {
+  const node = locate(text, ref);
+  const lines = text.split("\n");
+  lines.splice(node.line, node.end - node.line);
+  return lines.join("\n");
+}
+
+const URGENT_MARK = /\s*(?:#urgent|#acil|⚠️)/gi;
+function setUrgent(text, ref, on) {
+  const node = locate(text, ref);
+  const lines = text.split("\n");
+  lines[node.line] = on ? `${lines[node.line]} ${LANG === "tr" ? "#acil" : "#urgent"}` : lines[node.line].replace(URGENT_MARK, "");
+  return lines.join("\n");
+}
+
+/** Sets or removes the target date in a desk note's block. */
+function setTargetDate(text, iso) {
+  return text.replace(new RegExp("(```(?:" + DESK_FENCES.join("|") + ")[ \\t]*\\n)([\\s\\S]*?)(```)"), (_, open, body, close) => {
+    const key = /^\s*(title|subtitle|start)\s*:/m.test(body) || (LANG === "en" && !/^\s*(baslik|alt|baslangic)\s*:/m.test(body)) ? "end" : "bitis";
+    const rest = body.split("\n").filter((l) => !/^\s*(end|bitis)\s*:/i.test(l)).join("\n");
+    return open + rest + (iso ? `${rest.endsWith("\n") || !rest ? "" : "\n"}${key}: ${iso}\n` : "") + close;
+  });
+}
+
+/** A task as a message for Claude Code. */
+function promptFor(cfg, node, base) {
+  const tr = LANG === "tr", out = [tr ? `"${cfg.title}" projesinde şu işi yap: ${node.label}` : `In the project "${cfg.title}", do this task: ${node.label}`];
+  const more = [bodyText(node), notesText(node)].filter(Boolean).join("\n");
+  if (more) out.push(more);
+  if (node.openChildren.length) out.push(`${tr ? "Önce altındaki işler bitmeli" : "The tasks under it come first"}:\n${node.openChildren.map((c) => `- ${c.label}`).join("\n")}`);
+  const at = (p) => (base ? path.join(base, p) : p);
+  out.push([cfg.repo && `${tr ? "Kod" : "Code"}: ${cfg.repo}`, `Kanban: ${at(cfg.kanban)} (${node.lane.title})`].filter(Boolean).join("\n"));
+  out.push(tr ? `Bitince işi Kanban'da işaretle ve ${at(cfg.worklog)} dosyasına yaz.` : `When it is done, tick it on the board and add an entry to ${at(cfg.worklog)}.`);
+  return out.join("\n\n");
+}
+
 /** Notes without the indentation that ties them to their task. */
 function notesText(node) {
   if (!node.notes.length) return "";
@@ -371,9 +453,19 @@ function parseWorklog(text) {
     const h = line.match(/^##\s+(.+)/);
     if (h) { day = { heading: h[1].trim(), date: headingDate(h[1]), entries: [] }; days.push(day); continue; }
     const m = day && line.match(/^- (.+)/);
-    if (m) day.entries.push({ raw: m[1], text: plain(m[1]), hashes: hashesOf(m[1]), date: day.date });
+    if (!m) continue;
+    const own = m[1].match(/^(\d{4}-\d{2}-\d{2})\s*[·:—-]?\s*(.+)/); // an entry that carries its own date was written then, wherever it stands
+    const raw = own ? own[2] : m[1];
+    day.entries.push({ raw, text: plain(raw), hashes: hashesOf(raw), date: own ? own[1] : day.date });
   }
   return days;
+}
+
+/** [[day, entries]], newest first. */
+function entriesByDay(log) {
+  const days = new Map();
+  for (const e of log.flatMap((g) => g.entries)) if (e.date) { if (!days.has(e.date)) days.set(e.date, []); days.get(e.date).push(e); }
+  return [...days].sort((a, b) => b[0].localeCompare(a[0]));
 }
 
 function parseMeasures(text, headings) {
@@ -445,6 +537,7 @@ async function commitDetails(repo, hashes) {
 
 const TOOL_BREAK = 615; // a tool runs for 10 minutes at most; longer means it waited for a permission
 const MODEL_BREAK = 2700; // one long answer can take this long to write; longer means the computer slept
+const RULES = 2; // goes up when the way of counting changes, so transcripts are read again
 const NOWHERE = "-"; // time in a repo that is not a project here
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -500,7 +593,8 @@ function feedLine(st, line, match) {
     if (!st.cur && st.sp["?"]) { for (const [a, b] of st.sp["?"]) pushSpan(st.sp, key, a, b); delete st.sp["?"]; }
     st.cur = key;
   }
-  const isPrompt = e.type === "user" && !isResult;
+  const said = e.type === "user" && !isResult ? (blocks.length ? blocks.map((b) => (b && b.text) || "").join(" ") : String((e.message && e.message.content) || "")) : "";
+  const isPrompt = e.type === "user" && !isResult && !said.trimStart().startsWith("<task-notification"); // its own background job came back: Claude was waiting for that, not for the person
   if (st.last && !isPrompt && at > st.last && at - st.last <= (isResult ? TOOL_BREAK : MODEL_BREAK)) pushSpan(st.sp, st.cur || "?", st.last, at);
   if (!st.last || at > st.last) st.last = at;
 }
@@ -544,7 +638,7 @@ async function listTranscripts(dir) {
 
 /** Reads what is new in the transcripts into `store` ({ v, roots, files }). Returns true when something changed. */
 async function scanTranscripts(dir, projects, vault, store) {
-  const roots = JSON.stringify(projects.map((p) => [p.key, p.repo || ""]).sort());
+  const roots = JSON.stringify([RULES, ...projects.map((p) => [p.key, p.repo || ""]).sort()]);
   const match = projectMatcher(projects, vault);
   const again = store.roots !== roots;
   let changed = again;
@@ -565,12 +659,8 @@ async function scanTranscripts(dir, projects, vault, store) {
   return changed;
 }
 
-/** Seconds per day for a project key, or for all projects with key null. Sessions running side by side count once. */
-function hoursPerDay(store, key) {
-  const spans = [];
-  for (const f of Object.values(store.files)) {
-    for (const k in f.sp) if (key === null ? k !== "?" && k !== NOWHERE : k === key) spans.push(...f.sp[k]);
-  }
+/** Seconds per day covered by [start, end] stretches; overlapping ones count once. */
+function perDay(spans) {
   spans.sort((a, b) => a[0] - b[0]);
   const days = {};
   let from = null, to = null;
@@ -591,11 +681,101 @@ function hoursPerDay(store, key) {
   return days;
 }
 
+/** Measured seconds per day for a project key, or for all projects with key null. */
+function hoursPerDay(store, key) {
+  const spans = [];
+  for (const f of Object.values(store.files)) {
+    for (const k in f.sp) if (key === null ? k !== "?" && k !== NOWHERE : k === key) spans.push(...f.sp[k]);
+  }
+  return perDay(spans);
+}
+
+/* ---------------- Older days: an estimate ----------------
+   Claude Code deletes a transcript after about a month, but keeps the list of your messages (history.jsonl) and git keeps
+   the commits. A message starts a stretch of work; it lasts for part of the time until the next message in that session,
+   and at least until the last commit made in between. The days that also have transcripts tell how far off this is,
+   and the result is scaled by that. */
+
+const GUESS = { cap: 1800, share: 0.5, tail: 300, commitGap: 3600, inherit: 7200, scale: 0.75 };
+
+/** prompts: [{ at, session, text, cwd }], commits: [{ at, key }] in seconds, projects: [{ key, names, since }]. Returns { key: spans }. */
+function guessSpans(prompts, commits, projects) {
+  const names = projects.map((p) => ({ key: p.key, since: p.since || 0, re: new RegExp(`(?<!\\p{L})(?:${p.names.filter((n) => n.length > 2).map((n) => escapeRe(n.toLowerCase())).join("|") || "(?!)"})`, "u") }));
+  const sorted = [...commits].sort((a, b) => a.at - b.at);
+  const sessions = new Map();
+  for (const p of prompts) { if (!sessions.has(p.session)) sessions.set(p.session, []); sessions.get(p.session).push(p); }
+  const out = {};
+  for (const list of sessions.values()) {
+    list.sort((a, b) => a.at - b.at);
+    const work = list.map((p, i) => {
+      const next = list[i + 1] ? list[i + 1].at : p.at + 6 * 3600;
+      const seen = {};
+      let last = p.at, lo = 0, hi = sorted.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid].at <= p.at) lo = mid + 1; else hi = mid; }
+      for (; lo < sorted.length && sorted[lo].at <= next && sorted[lo].at - last <= GUESS.commitGap; lo++) { last = sorted[lo].at; seen[sorted[lo].key] = (seen[sorted[lo].key] || 0) + 1; }
+      const long = list[i + 1] ? Math.min(next - p.at, GUESS.cap) * GUESS.share : GUESS.tail;
+      let key = Object.keys(seen).sort((a, b) => seen[b] - seen[a])[0] || null;
+      if (!key) {
+        const said = `${p.text || ""} ${path.basename(p.cwd || "")}`.toLowerCase();
+        const hit = names.filter((n) => p.at >= n.since && n.re.test(said));
+        if (hit.length === 1) key = hit[0].key;
+      }
+      return { from: p.at, to: Math.min(next, Math.max(p.at + long, last)), key };
+    });
+    for (let i = 1; i < work.length; i++) if (!work[i].key && work[i].from - work[i - 1].from < GUESS.inherit) work[i].key = work[i - 1].key;
+    for (let i = work.length - 2; i >= 0; i--) if (!work[i].key && work[i + 1].from - work[i].from < GUESS.inherit) work[i].key = work[i + 1].key;
+    for (const w of work) if (w.key) (out[w.key] || (out[w.key] = [])).push([w.from, w.to]);
+  }
+  return out;
+}
+
+/** The days before the first transcript: { before, scale, all: { day: sec }, keys: { key: { day: sec } } } or null. */
+function estimateOlder(prompts, commits, projects, store) {
+  let first = Infinity;
+  for (const f of Object.values(store.files)) for (const k in f.sp) for (const [a] of f.sp[k]) first = Math.min(first, a);
+  if (!isFinite(first)) return null;
+  const before = isoOf(new Date(first * 1000));
+  const spans = guessSpans(prompts, commits, projects);
+  delete spans[NOWHERE];
+  const all = perDay(Object.values(spans).flat().map((s) => [...s]));
+  const real = hoursPerDay(store, null);
+  const guessed = sumSince(all, before), known = sumSince(real, before);
+  const scale = guessed > 5 * 3600 && known > 5 * 3600 ? Math.max(0.3, Math.min(1.5, known / guessed)) : GUESS.scale;
+  const old = (days) => Object.fromEntries(Object.entries(days).filter(([d]) => d < before).map(([d, v]) => [d, Math.round(v * scale)]).filter(([, v]) => v >= 60));
+  return { before, scale: +scale.toFixed(3), all: old(all), keys: Object.fromEntries(projects.map((p) => [p.key, old(perDay(spans[p.key] || []))])) };
+}
+
+async function readHistory(file) {
+  let text;
+  try { text = await fs.promises.readFile(file, "utf8"); } catch (_) { return []; }
+  const out = [];
+  for (const line of text.split("\n")) {
+    if (!line) continue;
+    try { const e = JSON.parse(line); if (e.timestamp && e.sessionId) out.push({ at: Math.floor(e.timestamp / 1000), session: e.sessionId, text: String(e.display || "").slice(0, 2000), cwd: e.project || "" }); } catch (_) { /* a half written line */ }
+  }
+  return out;
+}
+
+/** Commit times of the projects' repos, and of their neighbours under NOWHERE, so work there is not counted here. */
+async function commitTimes(projects) {
+  const repos = new Map(projects.filter((p) => p.repo).map((p) => [p.repo, p.key]));
+  for (const dir of new Set([...repos.keys()].map((r) => path.dirname(r)))) {
+    if (dir === os.homedir() || dir === path.sep) continue;
+    let items = [];
+    try { items = await fs.promises.readdir(dir); } catch (_) { continue; }
+    for (const it of items) { const r = path.join(dir, it); if (!repos.has(r) && fs.existsSync(path.join(r, ".git"))) repos.set(r, NOWHERE); }
+  }
+  const out = [];
+  for (const [repo, key] of repos) for (const at of new Set(((await runGit(repo, ["log", "--pretty=%at"])) || "").split("\n"))) if (at) out.push({ at: +at, key });
+  const ours = new Set(out.filter((c) => c.key !== NOWHERE).map((c) => c.at)); // a worktree or copy of a project's repo has the same commits
+  return out.filter((c) => c.key !== NOWHERE || !ours.has(c.at));
+}
+
 /* ---------------- Projects ---------------- */
 
 const FILES = {
-  en: { desk: "Desk.md", worklog: "Worklog.md", decisions: "Decisions.md", later: "Later.md", notes: "Notes.md", fence: "desk" },
-  tr: { desk: "Masa.md", worklog: "İş Defteri.md", decisions: "Kararlar.md", later: "Sonrası.md", notes: "Notlarım.md", fence: "pano" },
+  en: { desk: "Desk.md", decisions: "Decisions.md", later: "Later.md", notes: "Notes.md", fence: "desk" },
+  tr: { desk: "Masa.md", decisions: "Kararlar.md", later: "Sonrası.md", notes: "Notlarım.md", fence: "pano" },
 };
 
 /** The notes of a new project, as { file name: text }. Same shape as the desk the Claude skill sets up. */
@@ -631,6 +811,18 @@ const sumSince = (days, from) => Object.keys(days).reduce((a, d) => (d >= from ?
 
 /* ---------------- Pieces of the screen ---------------- */
 
+/** A redraw replaces every element; this puts the keyboard back where it was. Returns the function that does it. */
+function keepFocus(root) {
+  const el = root.ownerDocument.activeElement;
+  if (!el || el === root || !root.contains(el)) return () => {};
+  const find = el.dataset.key !== undefined ? () => [...root.querySelectorAll("[data-key]")].find((x) => x.dataset.key === el.dataset.key)
+    : el.dataset.lane !== undefined ? () => [...root.querySelectorAll("[data-lane]")].find((x) => x.dataset.lane === el.dataset.lane)
+      : el.hasClass("pdx-search") ? () => root.querySelector(".pdx-search") : null;
+  if (!find) return () => {};
+  const caret = el.selectionStart;
+  return () => { const to = find(); if (!to) return; to.focus({ preventScroll: true }); if (caret != null && to.setSelectionRange) to.setSelectionRange(caret, caret); };
+}
+
 function iconButton(parent, icon, label, onClick, cls) {
   const b = parent.createEl("button", { cls: `clickable-icon pdx-icon ${cls || ""}`, attr: { "aria-label": label, type: "button" } });
   setIcon(b, icon);
@@ -651,7 +843,7 @@ const HEAT = {
 const levelOf = (kind, v) => HEAT[kind].steps.filter((s) => v >= s).length;
 
 /** The year grid: one column per week, Monday first. `onPick(iso)` runs when a day is clicked. */
-function heatmap(parent, days, kind, { weeks, picked, onPick, px }) {
+function heatmap(parent, days, kind, { weeks, picked, onPick, px, guessed }) {
   const today = new Date();
   const monday = addDays(today, -((today.getDay() + 6) % 7));
   const first = addDays(monday, -7 * (weeks - 1));
@@ -679,7 +871,7 @@ function heatmap(parent, days, kind, { weeks, picked, onPick, px }) {
     const iso = isoOf(d), v = days[iso] || 0;
     const cell = grid.createDiv({ cls: `pdx-cell is-l${levelOf(kind, v)}${iso === picked ? " is-picked" : ""}` });
     cell.dataset.day = iso;
-    cell.setAttribute("aria-label", `${longDate(iso)}: ${v ? HEAT[kind].text(v) : t("none")}`);
+    cell.setAttribute("aria-label", `${longDate(iso)}: ${!v ? t("none") : guessed && iso < guessed ? t("about", { v: HEAT[kind].text(v) }) : HEAT[kind].text(v)}`);
   }
   if (onPick) grid.onclick = (e) => { const day = e.target.dataset && e.target.dataset.day; if (day) onPick(day); };
   return wrap;
@@ -707,7 +899,7 @@ const PAGE = 920;
 const innerWidth = (el) => Math.min(el.clientWidth, PAGE) - 96;
 
 /** Heatmap with its numbers. `state` is { kind, day } and lives in the view. */
-function activityPanel(parent, { hours, commits, state, redraw, dayDetails, busy, noHoursText, px }) {
+function activityPanel(parent, { hours, guess, commits, state, redraw, dayDetails, busy, noHoursText, px }) {
   const box = parent.createDiv({ cls: "pdx-activity" });
   const kind = state.kind === "commits" && commits ? "commits" : "hours";
   const days = (kind === "commits" ? commits : hours) || {};
@@ -722,24 +914,96 @@ function activityPanel(parent, { hours, commits, state, redraw, dayDetails, busy
   heatLegend(head, kind);
   if (kind === "hours") setIcon(head.createSpan({ cls: "pdx-info", attr: { "aria-label": t("howHours") } }), "info");
   const keys = Object.keys(days).sort();
+  const guessed = kind === "hours" && guess && keys.length && keys[0] < guess ? guess : null; // days before this one are an estimate
   const body = box.createDiv({ cls: "pdx-activity-body" });
   const weeks = weeksOf(px, hours, commits);
-  heatmap(body, days, kind, { weeks, px: weeks > 34 ? px : px - 225, picked: state.day, onPick: (d) => { state.day = state.day === d ? null : d; redraw(); } });
+  heatmap(body, days, kind, { weeks, px: weeks > 34 ? px : px - 265, guessed, picked: state.day, onPick: (d) => { state.day = state.day === d ? null : d; redraw(); } });
   const text = HEAT[kind].text;
   if (keys.length) {
     const top = keys.reduce((a, d) => (days[d] > days[a] ? d : a), keys[0]);
     const stats = body.createDiv({ cls: `pdx-stats ${weeks > 34 ? "is-row" : ""}` });
     stat(stats, t("today"), text(days[todayISO()] || 0));
     stat(stats, t("last7"), text(sumSince(days, isoOf(addDays(new Date(), -6)))));
-    stat(stats, t("total"), text(sumSince(days, "")), t("since", { d: shortDate(keys[0]) }));
+    stat(stats, t("total"), (guessed ? "≈ " : "") + text(sumSince(days, "")), t("since", { d: shortDate(keys[0]) }) + (guessed ? `, ${t("measured", { v: text(sumSince(days, guessed)) })}` : ""));
     stat(stats, t("busiest"), text(days[top]), longDate(top));
   } else box.createDiv({ cls: "pdx-muted", text: busy ? t("measuring") : kind === "hours" ? noHoursText : t("dayEmpty") });
+  if (guessed) box.createDiv({ cls: "pdx-fine", text: t("estimated", { d: longDate(guessed) }) });
   if (state.day && dayDetails) {
     const d = box.createDiv({ cls: "pdx-day" });
     const h = d.createDiv({ cls: "pdx-day-head" });
     h.createEl("strong", { text: longDate(state.day) });
     dayDetails(d, h, state.day);
   }
+}
+
+/** Lets rows be picked up with the mouse. `spot(row, event)` says where a row would land, `drop(row, spot)` does it. */
+function draggable(view, root, selector, { spot, drop }) {
+  root.addEventListener("pointerdown", (down) => {
+    const row = down.target.closest && down.target.closest(selector);
+    if (!row || down.button || down.pointerType === "touch" || down.target.closest("button, input, textarea, a, .pdx-fold, .pdx-detail")) return;
+    const doc = row.ownerDocument, win = doc.defaultView, scroller = view.contentEl;
+    let ghost = null, mark = null, at = null, timer = 0, y = down.clientY, lit = null;
+    const aim = (e) => {
+      const rows = [...root.querySelectorAll(selector)].filter((r) => r.offsetParent !== null);
+      const near = rows.map((r) => [r, r.getBoundingClientRect()]).sort((a, b) => dist(a[1], e.clientY) - dist(b[1], e.clientY))[0];
+      at = near ? spot(row, near[0], (e.clientY - near[1].top) / near[1].height) : null;
+      if (lit) lit.removeClass("is-target");
+      lit = at && at.inside ? at.el : null;
+      if (lit) lit.addClass("is-target");
+      mark.toggle(!!at && !at.inside);
+      if (at && !at.inside) {
+        const box = root.getBoundingClientRect(), r = at.el.getBoundingClientRect();
+        mark.style.top = `${(at.below ? r.bottom : r.top) - box.top + root.scrollTop - 1}px`;
+        mark.style.left = `${(at.left || r.left) - box.left}px`;
+      }
+    };
+    const dist = (r, v) => (v < r.top ? r.top - v : v > r.bottom ? v - r.bottom : 0);
+    const move = (e) => {
+      if (!ghost) {
+        if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 6) return;
+        view.dragging = true;
+        row.addClass("is-dragged");
+        doc.body.addClass("pdx-grabbing");
+        ghost = doc.body.createDiv({ cls: "pdx-ghost", text: (row.querySelector(".pdx-label, .pdx-card-title") || row).textContent });
+        mark = root.createDiv({ cls: "pdx-mark" });
+        timer = win.setInterval(() => {
+          const r = scroller.getBoundingClientRect(), up = r.top + 48 - y, under = y - (r.bottom - 48);
+          if (up > 0) scroller.scrollTop -= up / 3; else if (under > 0) scroller.scrollTop += under / 3;
+        }, 16);
+      }
+      y = e.clientY;
+      ghost.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 8}px)`;
+      aim(e);
+    };
+    const end = (keep) => {
+      for (const [n, f] of Object.entries(on)) doc.removeEventListener(n, f, true);
+      if (!ghost) return;
+      win.clearInterval(timer);
+      ghost.remove(); mark.remove();
+      row.removeClass("is-dragged"); if (lit) lit.removeClass("is-target");
+      doc.body.removeClass("pdx-grabbing");
+      view.dragging = false;
+      const kill = (e) => { e.stopPropagation(); e.preventDefault(); };
+      doc.addEventListener("click", kill, { capture: true, once: true }); // the release is not a click on the row
+      win.setTimeout(() => doc.removeEventListener("click", kill, true), 30);
+      if (keep && at) drop(row, at); else if (view.missed) view.draw();
+      view.missed = false;
+    };
+    const on = {
+      pointermove: move, pointerup: () => end(true), pointercancel: () => end(false),
+      keydown: (e) => { if (e.key === "Escape" && ghost) { e.preventDefault(); e.stopPropagation(); end(false); } },
+    };
+    for (const [n, f] of Object.entries(on)) doc.addEventListener(n, f, true);
+  });
+}
+
+function menuAt(e, items) {
+  const menu = new Menu();
+  for (const it of items) {
+    if (!it) menu.addSeparator();
+    else menu.addItem((m) => { m.setTitle(it.title).setIcon(it.icon || null).onClick(it.run); if (it.checked !== undefined) m.setChecked(it.checked); if (it.warn && m.setWarning) m.setWarning(true); });
+  }
+  if (e.type === "contextmenu") { e.preventDefault(); menu.showAtMouseEvent(e); } else { const r = e.currentTarget.getBoundingClientRect(); menu.showAtPosition({ x: r.left, y: r.bottom + 4 }, e.currentTarget.ownerDocument); }
 }
 
 function dueChip(parent, due) { if (due) parent.createSpan({ cls: `pdx-chip ${due.late ? "is-late" : due.soon ? "is-soon" : ""}`, text: due.text }); }
@@ -778,10 +1042,12 @@ class ProjectListView extends ItemView {
   onResize() { const w = weeksFor(innerWidth(this.contentEl)); if (w !== this.weeks) this.draw(); }
 
   async draw() {
+    if (this.dragging) { this.missed = true; return; }
     const turn = (this.turn = (this.turn || 0) + 1);
-    const items = await this.plugin.overview();
-    if (turn !== this.turn) return;
+    const { items, shelf } = await this.plugin.overview();
+    if (turn !== this.turn || this.dragging) return;
     const root = this.contentEl, scroll = root.scrollTop;
+    const refocus = keepFocus(root);
     root.empty();
     root.addClass("pdx");
     const page = root.createDiv({ cls: "pdx-page" });
@@ -789,7 +1055,7 @@ class ProjectListView extends ItemView {
     top.createEl("h1", { text: t("projects") });
     const add = top.createDiv({ cls: "pdx-actions" }).createEl("button", { text: t("newProject"), attr: { "aria-label": t("newProjectHint"), type: "button" } });
     add.onclick = () => new NewProjectModal(this.plugin).open();
-    if (!items.length) {
+    if (!items.length && !shelf.length) {
       add.addClass("mod-cta");
       page.createDiv({ cls: "pdx-empty", text: t("noProjectsHint") });
       return;
@@ -798,9 +1064,9 @@ class ProjectListView extends ItemView {
     this.weeks = weeksFor(px);
     if (this.plugin.settings.hours) {
       activityPanel(page, {
-        hours: this.plugin.hours(null), commits: null, state: this.heat, redraw: () => this.draw(), busy: this.plugin.measuring, noHoursText: t("noHoursAll"), px,
+        hours: this.plugin.hours(null), guess: this.plugin.guessedBefore(), commits: null, state: this.heat, redraw: () => this.draw(), busy: this.plugin.measuring, noHoursText: t("noHoursAll"), px,
         dayDetails: (box, head, day) => {
-          const rows = items.map((x) => [x.cfg.title, (x.hours || {})[day] || 0, x]).filter((r) => r[1]).sort((a, b) => b[1] - a[1]);
+          const rows = [...items, ...shelf].map((x) => [x.cfg.title, (x.hours || {})[day] || 0, x]).filter((r) => r[1]).sort((a, b) => b[1] - a[1]);
           if (!rows.length) { box.createDiv({ cls: "pdx-muted", text: t("dayEmpty") }); return; }
           const ul = box.createEl("ul", { cls: "pdx-plainlist" });
           for (const [name, sec, x] of rows) {
@@ -813,8 +1079,59 @@ class ProjectListView extends ItemView {
       });
     }
     const list = page.createDiv({ cls: "pdx-cards" });
-    for (const x of items) projectCard(list, x, () => this.plugin.openProject(x.cfg.desk));
+    const card = (parent, x, shelved) => {
+      const el = projectCard(parent, x, () => this.plugin.openProject(x.cfg.desk));
+      el.dataset.key = x.cfg.folder;
+      el.oncontextmenu = (e) => this.menu(e, x.cfg, items, shelved);
+      if (!shelved) el.addEventListener("keydown", (e) => {
+        if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+        e.preventDefault();
+        const order = items.map((i) => i.cfg.folder), at = order.indexOf(x.cfg.folder), to = at + (e.key === "ArrowUp" ? -1 : 1);
+        if (to >= 0 && to < order.length) { order.splice(to, 0, ...order.splice(at, 1)); this.reorder(order, x.cfg.folder); }
+      });
+    };
+    for (const x of items) card(list, x, false);
+    if (!items.length) list.remove();
+    draggable(this, list, ".pdx-card", {
+      spot: (row, over, part) => (over === row ? null : { el: over, below: part > 0.5 }),
+      drop: (row, at) => {
+        const order = items.map((i) => i.cfg.folder).filter((k) => k !== row.dataset.key);
+        order.splice(order.indexOf(at.el.dataset.key) + (at.below ? 1 : 0), 0, row.dataset.key);
+        this.reorder(order);
+      },
+    });
+    if (shelf.length) {
+      const box = page.createDiv({ cls: "pdx-shelf" });
+      const head = box.createEl("button", { cls: "pdx-shelf-head", attr: { type: "button", "aria-expanded": String(!!this.shelfOpen) } });
+      setIcon(head.createSpan({ cls: `pdx-fold ${this.shelfOpen ? "" : "is-folded"}` }), "chevron-down");
+      head.createSpan({ text: t("shelf") });
+      head.createSpan({ cls: "pdx-num", text: String(shelf.length) });
+      head.onclick = () => { this.shelfOpen = !this.shelfOpen; this.draw(); };
+      if (this.shelfOpen) { const rest = box.createDiv({ cls: "pdx-cards" }); for (const x of shelf) card(rest, x, true); }
+    }
     root.scrollTop = scroll;
+    refocus();
+  }
+
+  async reorder(order, focus) {
+    this.plugin.settings.order = order;
+    await this.plugin.saveData(this.plugin.settings);
+    await this.draw();
+    if (focus) { const el = [...this.contentEl.querySelectorAll(".pdx-card")].find((c) => c.dataset.key === focus); if (el) el.focus(); }
+  }
+
+  menu(e, cfg, items, shelved) {
+    const s = this.plugin.settings;
+    const save = async () => { await this.plugin.saveData(s); this.plugin.refresh(); };
+    menuAt(e, [
+      { title: t("openDash"), icon: "arrow-right", run: () => this.plugin.openProject(cfg.desk) },
+      { title: t("addTask"), icon: "plus", run: () => new QuickAddModal(this.plugin, cfg.folder).open() },
+      { title: t("changeDate"), icon: "calendar", run: () => new DateModal(this.plugin, cfg).open() },
+      { title: t("openDesk"), icon: "file-text", run: () => this.app.workspace.openLinkText(cfg.desk, "", "tab") },
+      null,
+      s.order.length ? { title: t("autoOrder"), icon: "arrow-down-up", run: () => { s.order = []; save(); } } : false,
+      { title: shelved ? t("unshelve") : t("shelve"), icon: shelved ? "archive-restore" : "archive", run: () => { s.shelf = shelved ? s.shelf.filter((k) => k !== cfg.folder) : [...s.shelf, cfg.folder]; save(); } },
+    ].filter((x) => x !== false));
   }
 }
 
@@ -828,6 +1145,8 @@ class ProjectView extends ItemView {
     this.plugin = plugin;
     this.desk = null; this.cfg = null;
     this.heat = { kind: "hours", day: null };
+    this.tab = "tasks"; // tasks | hours | log
+    this.undos = []; // { path, before, after }
     this.filter = "open"; this.query = "";
     this.folded = new Map(); // lane name or task key -> true (folded) / false (unfolded)
     this.selected = null; // task key
@@ -837,9 +1156,10 @@ class ProjectView extends ItemView {
   getViewType() { return VIEW_PROJECT; }
   getDisplayText() { return this.cfg ? this.cfg.title : t("project"); }
   getIcon() { return "list-tree"; }
-  getState() { return { desk: this.desk }; }
+  getState() { return { desk: this.desk, tab: this.tab }; }
   async setState(state, result) {
     this.desk = (state && (state.desk || state.masa)) || this.desk;
+    if (state && ["tasks", "hours", "log"].includes(state.tab)) this.tab = state.tab;
     await super.setState(state, result);
     await this.draw();
     if (this.leaf.updateHeader) this.leaf.updateHeader(); // the tab; the bar above the view is separate
@@ -855,13 +1175,15 @@ class ProjectView extends ItemView {
 
   async draw() {
     if (this.editing) return;
+    if (this.dragging) { this.missed = true; return; }
     const turn = (this.turn = (this.turn || 0) + 1);
     const cfg = this.desk ? await this.plugin.projectConfig(this.desk) : null;
     const [board, worklog, deskText, commits] = cfg
       ? await Promise.all([this.plugin.read(cfg.kanban), this.plugin.read(cfg.worklog), this.plugin.read(cfg.desk), commitDays(cfg.repo)]) : [];
-    if (turn !== this.turn || this.editing) return;
+    if (turn !== this.turn || this.editing || this.dragging) return;
     this.cfg = cfg;
     const root = this.contentEl, scroll = root.scrollTop;
+    const refocus = keepFocus(root);
     root.empty();
     root.addClass("pdx");
     this.drawnWidth = root.clientWidth;
@@ -886,53 +1208,66 @@ class ProjectView extends ItemView {
       };
       return;
     }
-    if (this.plugin.settings.hours || commits) {
+    if (this.tab === "hours" && !this.hasHours()) this.tab = "tasks";
+    this.drawTabs(page);
+    if (this.tab === "tasks") this.drawTasks(page);
+    else if (this.tab === "hours") {
       activityPanel(page, {
-        hours: this.plugin.settings.hours ? this.plugin.hours(cfg.folder) : {}, commits, state: this.heat, redraw: () => this.draw(),
+        hours: this.plugin.settings.hours ? this.plugin.hours(cfg.folder) : {}, guess: this.plugin.guessedBefore(), commits, state: this.heat, redraw: () => this.draw(),
         busy: this.plugin.measuring, noHoursText: t("noHours"), px: innerWidth(root), dayDetails: (b, h, d) => this.dayDetails(b, h, d),
       });
-    }
-    this.drawTasks(page);
-    this.drawMeasures(page, parseMeasures(deskText, cfg.measures));
-    this.drawLately(page);
-    if (this.sum.parked) page.createDiv({ cls: "pdx-muted pdx-foot", text: t("parked", { n: this.sum.parked }) });
+    } else { this.drawLately(page); this.drawMeasures(page, parseMeasures(deskText, cfg.measures)); }
     root.scrollTop = scroll;
+    refocus();
   }
+  hasHours() { return this.plugin.settings.hours || !!this.commits; }
 
   drawTop(page) {
     const { cfg, sum } = this;
+    const back = page.createEl("button", { cls: "pdx-back", attr: { type: "button" } });
+    setIcon(back.createSpan(), "chevron-left");
+    back.createSpan({ text: t("projects") });
+    back.onclick = () => this.plugin.openList();
     const top = page.createDiv({ cls: "pdx-top" });
     const name = top.createDiv({ cls: "pdx-name" });
     name.createEl("h1", { text: cfg.title });
     if (cfg.subtitle) name.createDiv({ cls: "pdx-goal", text: cfg.subtitle });
-    const links = top.createDiv({ cls: "pdx-links" });
-    iconButton(links, "layout-dashboard", t("allProjects"), () => this.plugin.openList());
-    iconButton(links, "file-text", t("openDesk"), () => this.openNote(cfg.desk));
-    iconButton(links, "square-kanban", t("openKanban"), () => this.openNote(cfg.kanban));
-    iconButton(links, "book-open", t("openWorklog"), () => this.openNote(cfg.worklog));
+    iconButton(top, "more-horizontal", t("options"), (e) => menuAt(e, [
+      { title: t("openDesk"), icon: "file-text", run: () => this.openNote(cfg.desk) },
+      { title: t("openKanban"), icon: "square-kanban", run: () => this.openNote(cfg.kanban) },
+      { title: t("openWorklog"), icon: "book-open", run: () => this.openNote(cfg.worklog) },
+      null,
+      { title: t("changeDate"), icon: "calendar", run: () => new DateModal(this.plugin, cfg).open() },
+      { title: t("undo"), icon: "undo-2", run: () => this.undo() },
+    ]), "pdx-more");
 
     const due = deadline(cfg), open = sum.done < sum.total;
-    const box = page.createDiv({ cls: "pdx-group-box" });
-    const row = box.createDiv({ cls: "pdx-progress" });
-    const line = row.createDiv({ cls: "pdx-progress-text" });
+    const box = page.createDiv({ cls: "pdx-progress" });
+    progressBar(box, percent(sum.done, sum.total), t("tasksDone", { a: sum.done, b: sum.total }));
+    const line = box.createDiv({ cls: "pdx-progress-text" });
     line.createSpan({ text: t("tasksDone", { a: sum.done, b: sum.total }) });
-    if (open) dueChip(line, due);
-    progressBar(row, percent(sum.done, sum.total), t("tasksDone", { a: sum.done, b: sum.total }));
-    const n = sum.ready[0];
-    const next = box.createDiv({ cls: `pdx-next ${n ? "is-link" : ""}`, attr: n ? { role: "button", tabindex: "0" } : {} });
-    next.createSpan({ cls: "pdx-next-word", text: t("next") });
-    next.createSpan({ cls: "pdx-next-label", text: n ? rowLabel(n.label) : sum.total && !open ? t("allDone") : t("nothingReady") });
-    if (n) {
-      if (sum.ready.length > 1) next.createSpan({ cls: "pdx-num", text: t("more", { n: sum.ready.length - 1 }) });
-      setIcon(next.createSpan({ cls: "pdx-go" }), "chevron-right");
-      next.onclick = () => this.select(n.key, true);
-      next.onkeydown = (e) => { if (e.key === "Enter") this.select(n.key, true); };
+    if (open && due) {
+      const b = line.createEl("button", { cls: `pdx-due ${due.late ? "is-late" : due.soon ? "is-soon" : ""}`, text: due.text, attr: { type: "button", "aria-label": t("changeDate") } });
+      b.onclick = () => new DateModal(this.plugin, cfg).open();
+    }
+    const week = this.plugin.settings.hours ? sumSince(this.plugin.hours(cfg.folder), isoOf(addDays(new Date(), -6))) : 0;
+    if (week) line.createSpan({ text: t("hoursThisWeek", { h: duration(week) }) });
+  }
+
+  drawTabs(page) {
+    this.tabBar = page.createDiv({ cls: "pdx-tabs" });
+    const seg = this.tabBar.createDiv({ cls: "pdx-tablist", attr: { role: "tablist" } });
+    for (const [id, label] of [["tasks", t("tasks")], ["hours", t("hours")], ["log", t("log")]]) {
+      if (id === "hours" && !this.hasHours()) continue;
+      const b = seg.createEl("button", { cls: `pdx-tab ${this.tab === id ? "is-active" : ""}`, text: label, attr: { type: "button", role: "tab", "aria-selected": String(this.tab === id) } });
+      b.dataset.tab = id;
+      b.onclick = () => { this.tab = id; this.contentEl.scrollTop = 0; this.draw(); this.app.workspace.requestSaveLayout(); };
     }
   }
 
   dayDetails(box, head, day) {
     const sec = this.plugin.hours(this.cfg.folder)[day] || 0, n = (this.commits || {})[day] || 0;
-    const entries = this.log.filter((g) => g.date === day).flatMap((g) => g.entries);
+    const entries = this.log.flatMap((g) => g.entries).filter((e) => e.date === day);
     head.createSpan({ cls: "pdx-muted", text: [sec && duration(sec), n && HEAT.commits.text(n), entries.length && (entries.length === 1 ? t("entry1") : t("entriesN", { n: entries.length }))].filter(Boolean).join(" · ") || t("dayEmpty") });
     this.entryList(box, entries);
   }
@@ -971,45 +1306,97 @@ class ProjectView extends ItemView {
     return true;
   }
 
+  countOf(f) {
+    const was = [this.filter, this.query];
+    this.filter = f; this.query = "";
+    const n = this.nodes.filter((x) => x.lane.kind !== "parked" && this.matches(x)).length;
+    [this.filter, this.query] = was;
+    return n;
+  }
+
   drawTasks(page) {
-    const box = page.createDiv({ cls: "pdx-work" });
-    const left = box.createDiv({ cls: "pdx-treewrap" });
-    const bar = left.createDiv({ cls: "pdx-filters" });
-    const count = (f) => { const was = [this.filter, this.query]; this.filter = f; this.query = ""; const n = this.nodes.filter((x) => x.lane.kind !== "parked" && this.matches(x)).length; [this.filter, this.query] = was; return n; };
-    for (const f of ["open", "yours", "urgent", "done", "all"]) {
-      const n = count(f);
-      if (!n && (f === "yours" || f === "urgent") && this.filter !== f) continue;
-      const b = bar.createEl("button", { cls: "pdx-filter", attr: { type: "button" } });
-      b.dataset.filter = f;
-      b.createSpan({ text: t(f) });
-      b.createSpan({ cls: "pdx-num", text: String(n) });
-      b.onclick = () => { this.filter = f; this.draw(); };
-    }
-    const search = bar.createEl("input", { cls: "pdx-search", attr: { type: "search", placeholder: t("search"), "aria-label": t("search") } });
+    const tools = this.tabBar.createDiv({ cls: "pdx-tools" });
+    const search = tools.createEl("input", { cls: "pdx-search", attr: { type: "search", placeholder: t("search"), "aria-label": t("search") } });
     search.value = this.query;
     search.oninput = () => { this.query = search.value; this.drawTree(); };
+    this.filterButton = tools.createEl("button", { cls: "pdx-filter", attr: { type: "button", "aria-label": t("filter") } });
+    this.filterButton.onclick = (e) => menuAt(e, ["open", "yours", "urgent", "done", "all"]
+      .map((f) => [f, this.countOf(f)]).filter(([f, n]) => n || !["yours", "urgent"].includes(f) || f === this.filter)
+      .map(([f, n]) => ({ title: `${t(f)} (${n})`, checked: f === this.filter, run: () => { this.filter = f; this.drawTree(); } })));
 
-    this.treeEl = left.createDiv({ cls: "pdx-tree", attr: { role: "tree", "aria-label": t("tasks") } });
+    this.work = page.createDiv({ cls: "pdx-work" });
+    this.treeEl = this.work.createDiv({ cls: "pdx-tree", attr: { role: "tree", "aria-label": t("tasks") } });
     this.treeEl.onkeydown = (e) => this.treeKeys(e);
-    this.side = box.createDiv({ cls: "pdx-side" });
+    this.side = this.work.createDiv({ cls: "pdx-side" });
+    if (this.follow) { const n = this.nodes.find((x) => x.raw === this.follow); if (n && this.selected) this.selected = n.key; this.follow = null; }
     if (!this.nodes.some((n) => n.key === this.selected)) this.selected = null;
-    if (!this.selected && this.drawnWidth >= WIDE && this.sum.ready.length) this.selected = this.sum.ready[0].key;
+    draggable(this, this.treeEl, ".pdx-row, .pdx-lane-head", {
+      spot: (row, over, part) => this.dropSpot(row, over, part),
+      drop: (row, at) => this.dropTask(row, at),
+    });
+    if (this.sum.parked) page.createDiv({ cls: "pdx-fine", text: t("parked", { n: this.sum.parked }) });
     this.drawTree();
   }
 
+  /** The edges of a row mean before and after it, the middle means under it. */
+  dropSpot(row, over, part) {
+    const n = this.nodes.find((x) => x.key === row.dataset.key);
+    if (!n || over === row) return null;
+    if (over.dataset.lane !== undefined) return { el: over, inside: true, target: { lane: over.dataset.lane } };
+    const to = this.nodes.find((x) => x.key === over.dataset.key);
+    if (!to || ownTree(to, (x) => x === n)) return null;
+    const unfolded = over.getAttribute("aria-expanded") === "true";
+    if (part < 0.28) return { el: over, left: over.querySelector(".pdx-label").getBoundingClientRect().left - 24, target: to, pos: "before" };
+    if (part > 0.72) return { el: over, below: true, left: over.querySelector(".pdx-label").getBoundingClientRect().left - (unfolded ? 0 : 24), target: to, pos: unfolded ? "first" : "after" };
+    return { el: over, inside: true, target: to, pos: "inside" };
+  }
+  async dropTask(row, at) {
+    const n = this.nodes.find((x) => x.key === row.dataset.key);
+    if (at.pos === "inside" || at.pos === "first") this.folded.set(at.target.key, false);
+    if (at.target.lane && !at.target.raw) this.folded.set(at.target.lane, false);
+    this.follow = n.raw;
+    await this.change((s) => moveTask(s, n, at.target, at.pos), t("moved"));
+  }
+
+  taskMenu(e, n) {
+    const row = n.parent ? n.parent.children : n.lane.roots, at = row.indexOf(n);
+    const strippable = !isUrgent(n.raw.replace(URGENT_MARK, ""));
+    menuAt(e, [
+      n.openChildren.length && !n.done ? false : { title: n.done ? t("reopen") : t("markDone"), icon: n.done ? "rotate-ccw" : "check", run: () => this.toggle(n) },
+      { title: t("addSub"), icon: "plus", run: () => this.addUnder(n) },
+      { title: t("edit"), icon: "pencil", run: () => { this.select(n.key, true); this.editSelected(); } },
+      n.done ? false : { title: t("giveClaude"), icon: "clipboard-copy", run: () => this.copyForClaude(n) },
+      n.urgent && !strippable ? false : { title: n.urgent ? t("notUrgent") : t("makeUrgent"), icon: "flag", run: () => this.change((s) => setUrgent(s, n, !n.urgent)) },
+      null,
+      at > 0 ? { title: t("moveUp"), icon: "arrow-up", run: () => this.nudge(n, -1) } : false,
+      at < row.length - 1 ? { title: t("moveDown"), icon: "arrow-down", run: () => this.nudge(n, 1) } : false,
+      { title: t("showInBoard"), icon: "square-kanban", run: () => this.showInBoard(n) },
+      null,
+      { title: t("remove"), icon: "trash-2", warn: true, run: () => this.change((s) => removeTask(s, n), t("deleted", { name: rowLabel(n.label) })) },
+    ].filter((x) => x !== false));
+  }
+  addUnder(n) { this.folded.set(n.key, false); this.folded.set(n.lane.name, false); this.adding = { key: n.key, value: "" }; this.drawTree(); }
+  async nudge(n, step) { this.follow = n.raw; await this.change((s) => nudgeTask(s, n, step)); const now = this.nodes.find((x) => x.raw === n.raw); if (now) this.focusRow(now.key); }
+  async copyForClaude(n) {
+    await navigator.clipboard.writeText(promptFor(this.cfg, n, this.app.vault.adapter.getBasePath()));
+    new Notice(t("copied"));
+  }
+  showInBoard(n) { this.app.workspace.getLeaf("tab").openFile(this.app.vault.getAbstractFileByPath(this.cfg.kanban), { state: { mode: "source" }, eState: { line: n.line } }); }
+
   drawTree() {
+    if (this.editing) return;
     const tree = this.treeEl;
     tree.empty();
-    for (const b of this.contentEl.querySelectorAll(".pdx-filter")) {
-      b.toggleClass("is-active", b.dataset.filter === this.filter);
-      b.setAttribute("aria-pressed", String(b.dataset.filter === this.filter));
-    }
+    this.filterButton.empty();
+    this.filterButton.createSpan({ text: t(this.filter) });
+    this.filterButton.createSpan({ cls: "pdx-num", text: String(this.countOf(this.filter)) });
+    setIcon(this.filterButton.createSpan({ cls: "pdx-go" }), "chevron-down");
     let any = false, opened = false;
     for (const lane of this.lanes) {
       const keep = new Set();
       walk(lane.roots, (n) => { if (this.matches(n)) for (let p = n; p; p = p.parent) keep.add(p); });
       const addingHere = this.adding && this.adding.lane === lane.name;
-      if (!keep.size && !addingHere && (this.query || this.filter !== "all") && !(this.filter === "open" && !lane.roots.length && lane.kind !== "done" && lane.kind !== "parked")) continue;
+      if (!keep.size && !addingHere && (this.query || this.filter !== "all") && !(this.filter === "open" && !this.nodes.length && lane.kind !== "done" && lane.kind !== "parked")) continue;
       any = any || keep.size > 0 || addingHere;
       // first visit: the lanes with something to start are open, up to the first category
       let folded = this.folded.get(lane.name);
@@ -1020,6 +1407,8 @@ class ProjectView extends ItemView {
       if (this.query || (this.filter !== "open" && this.filter !== "all" && this.filter !== "done")) folded = false;
       const sec = tree.createDiv({ cls: `pdx-lane ${folded ? "is-folded" : ""}` });
       const head = sec.createDiv({ cls: "pdx-lane-head", attr: { role: "treeitem", tabindex: "0", "aria-expanded": String(!folded) } });
+      head.dataset.lane = lane.name;
+      if (lane.doneWhen) head.setAttribute("aria-label", `${t("doneWhen")}: ${calm(lane.doneWhen)}`);
       setIcon(head.createSpan({ cls: "pdx-fold" }), "chevron-down");
       head.createSpan({ cls: "pdx-lane-name", text: calm(lane.title) });
       if (lane.total) head.createSpan({ cls: "pdx-num", text: `${lane.done}/${lane.total}` });
@@ -1028,10 +1417,6 @@ class ProjectView extends ItemView {
       head.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fold(); } };
       iconButton(head, "plus", t("addTask"), () => { this.folded.set(lane.name, false); this.adding = { lane: lane.name, value: "" }; this.drawTree(); }, "pdx-add");
       if (folded) continue;
-      if (lane.doneWhen) {
-        const full = `${t("doneWhen")}: ${calm(lane.doneWhen)}`;
-        sec.createDiv({ cls: "pdx-donewhen", text: full, attr: { "aria-label": full } });
-      }
       const body = sec.createDiv({ cls: "pdx-branch is-root", attr: { role: "group" } });
       let group = null;
       for (const n of lane.roots) {
@@ -1042,7 +1427,8 @@ class ProjectView extends ItemView {
       }
       if (addingHere) this.addInput(body);
     }
-    if (!any && (this.query || !this.nodes.length || this.filter !== "open")) tree.createDiv({ cls: "pdx-muted pdx-nomatch", text: this.nodes.length ? t("noMatch") : t("first") });
+    if (!this.nodes.length && !any) tree.createDiv({ cls: "pdx-muted pdx-nomatch", text: t("first") });
+    else if (!any && (this.query || this.nodes.length || this.filter !== "open")) tree.createDiv({ cls: "pdx-muted pdx-nomatch", text: this.filter === "open" && !this.query ? t("allDone") : t("noMatch") });
     this.drawDetail();
   }
 
@@ -1057,7 +1443,12 @@ class ProjectView extends ItemView {
       attr: { role: "treeitem", tabindex: "0", "aria-selected": String(this.selected === n.key), ...(n.children.length ? { "aria-expanded": String(!folded) } : {}) },
     });
     row.dataset.key = n.key;
-    row.onclick = () => this.select(this.selected === n.key && this.drawnWidth < WIDE ? null : n.key);
+    row.onclick = () => { // a second click soon after the first one means edit; the row is redrawn in between, so "dblclick" never comes
+      const again = this.clicked && this.clicked.key === n.key && Date.now() - this.clicked.at < 400;
+      this.clicked = { key: n.key, at: Date.now() };
+      if (again) { this.select(n.key); this.editSelected(); } else this.select(this.selected === n.key ? null : n.key);
+    };
+    row.oncontextmenu = (e) => this.taskMenu(e, n);
     const fold = row.createSpan({ cls: `pdx-fold ${folded ? "is-folded" : ""}` });
     if (n.children.length) { setIcon(fold, "chevron-down"); fold.onclick = (e) => { e.stopPropagation(); this.folded.set(n.key, !folded); this.drawTree(); }; }
     if (lockedBy) iconButton(row, "lock", lockedBy === 1 ? t("locked1") : t("locked", { n: lockedBy }), () => this.toggle(n), "pdx-lock");
@@ -1070,7 +1461,7 @@ class ProjectView extends ItemView {
     if (n.urgent && !n.done) row.createSpan({ cls: "pdx-chip is-late", text: t("urgent") });
     if (!n.done && n.owner && n.owner !== "ready") row.createSpan({ cls: "pdx-chip", text: t(n.owner) });
     if (n.children.length) row.createSpan({ cls: "pdx-num", text: `${n.children.length - n.openChildren.length}/${n.children.length}` });
-    iconButton(row, "plus", t("addSub"), () => { this.folded.set(n.key, false); this.adding = { key: n.key, value: "" }; this.drawTree(); }, "pdx-add");
+    iconButton(row, "plus", t("addSub"), () => this.addUnder(n), "pdx-add");
     if (this.selected === n.key && this.drawnWidth < WIDE) this.inlineDetail = item.createDiv({ cls: "pdx-detail is-inline" });
     if (folded || (!kids.length && !adding)) return;
     const branch = item.createDiv({ cls: "pdx-branch", attr: { role: "group" } });
@@ -1102,7 +1493,10 @@ class ProjectView extends ItemView {
     const rows = [...this.treeEl.querySelectorAll("[role=treeitem]")];
     const at = rows.indexOf(row), key = row.dataset.key, n = key && this.nodes.find((x) => x.key === key);
     const go = (i) => { if (rows[i]) { e.preventDefault(); rows[i].focus(); } };
-    if (e.key === "ArrowDown") go(at + 1);
+    if (n && e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); this.nudge(n, e.key === "ArrowUp" ? -1 : 1); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.stopPropagation(); this.undo(); }
+    else if (e.key === "Escape" && this.selected) { e.preventDefault(); const k = this.selected; this.select(null); this.focusRow(k); }
+    else if (e.key === "ArrowDown") go(at + 1);
     else if (e.key === "ArrowUp") go(at - 1);
     else if (n && e.key === "Enter") { e.preventDefault(); this.select(n.key); }
     else if (n && e.key === " ") { e.preventDefault(); this.toggle(n); }
@@ -1129,12 +1523,32 @@ class ProjectView extends ItemView {
 
   toggle(n) { return this.change((s) => setChecked(s, n, !n.done)); }
 
-  /** Applies a text edit to the board file and redraws. */
-  async change(fn) {
+  /** Applies a text edit to the board file and redraws. With `say`, a notice offers to take it back. */
+  async change(fn, say) {
     const file = this.app.vault.getAbstractFileByPath(this.cfg.kanban);
     try {
-      await this.app.vault.process(file, fn);
+      let before, after;
+      await this.app.vault.process(file, (s) => { before = s; return (after = fn(s)); });
+      if (before !== after) {
+        this.undos.push({ path: file.path, before, after });
+        if (this.undos.length > 30) this.undos.shift();
+        if (say) {
+          const note = new Notice("", 6000), el = note.noticeEl || note.messageEl;
+          el.createSpan({ text: `${say} ` });
+          el.createEl("a", { cls: "pdx-undo", text: t("undo") }).onclick = () => { note.hide(); this.undo(); };
+        }
+      }
     } catch (err) { new Notice(err.message || String(err)); }
+    await this.draw();
+  }
+
+  async undo() {
+    const last = this.undos.pop();
+    if (!last) { new Notice(t("nothingToUndo")); return; }
+    try {
+      await this.app.vault.process(this.app.vault.getAbstractFileByPath(last.path), (s) => { if (s !== last.after) throw new BoardChanged(t("undoStale")); return last.before; });
+      new Notice(t("undone"));
+    } catch (err) { this.undos = []; new Notice(err.message || String(err)); }
     await this.draw();
   }
 
@@ -1142,15 +1556,17 @@ class ProjectView extends ItemView {
 
   drawDetail() {
     const wide = this.drawnWidth >= WIDE;
-    this.side.toggle(wide);
+    this.side.toggle(wide && !!this.selected);
+    this.work.toggleClass("has-side", wide && !!this.selected);
     this.side.empty();
     const n = this.selected && this.nodes.find((x) => x.key === this.selected);
-    const el = wide ? this.side.createDiv({ cls: "pdx-detail" }) : this.inlineDetail;
+    const el = !n ? null : wide ? this.side.createDiv({ cls: "pdx-detail" }) : this.inlineDetail;
     this.inlineDetail = null;
-    if (!n) { if (wide) el.createDiv({ cls: "pdx-muted", text: t("pick") }); return; }
     if (!el) return;
+    this.detailEl = el;
     const path = [];
     for (let p = n.parent; p; p = p.parent) path.unshift(p);
+    iconButton(el, "x", t("close"), () => { const k = this.selected; this.select(null); this.focusRow(k); }, "pdx-close");
     const crumb = el.createDiv({ cls: "pdx-path" });
     crumb.createSpan({ text: calm(n.lane.title) });
     for (const p of path) { crumb.createSpan({ text: " › " }); const a = crumb.createEl("a", { text: p.label }); a.onclick = () => this.select(p.key, true); }
@@ -1181,9 +1597,10 @@ class ProjectView extends ItemView {
     const act = (label, fn, cls) => { const b = actions.createEl("button", { text: label, cls: cls || "", attr: { type: "button" } }); b.onclick = fn; return b; };
     if (n.done) act(t("reopen"), () => this.toggle(n));
     else if (!n.openChildren.length) act(t("markDone"), () => this.toggle(n), "mod-cta");
-    act(t("addSub"), () => { this.folded.set(n.key, false); this.folded.set(n.lane.name, false); this.adding = { key: n.key, value: "" }; this.drawTree(); });
+    act(t("addSub"), () => this.addUnder(n));
     act(t("edit"), () => this.editDetail(el, n));
-    iconButton(actions, "square-kanban", t("showInBoard"), () => this.app.workspace.getLeaf("tab").openFile(this.app.vault.getAbstractFileByPath(this.cfg.kanban), { state: { mode: "source" }, eState: { line: n.line } }));
+    if (!n.done) iconButton(actions, "clipboard-copy", t("giveClaude"), () => this.copyForClaude(n));
+    iconButton(actions, "more-horizontal", t("options"), (e) => this.taskMenu(e, n));
 
     const hashes = hashesOf(n.raw + "\n" + n.notes.join("\n"));
     const entries = this.log.flatMap((g) => g.entries).filter((e) => e.hashes.some((h) => hashes.some((x) => x.startsWith(h) || h.startsWith(x))) || (n.label.length > 12 && e.text.includes(n.label)));
@@ -1214,8 +1631,11 @@ class ProjectView extends ItemView {
     }
   }
 
+  editSelected() { const n = this.nodes.find((x) => x.key === this.selected); if (n && this.detailEl) this.editDetail(this.detailEl, n); }
+
   editDetail(el, n) {
     this.editing = true;
+    this.contentEl.addClass("is-editing"); // the rest of the page rests until this is saved or cancelled
     el.empty();
     const field = (label, value, rows, placeholder) => {
       const l = el.createEl("label", { cls: "pdx-field" });
@@ -1226,7 +1646,7 @@ class ProjectView extends ItemView {
     };
     const title = field(t("taskText"), n.raw, 4), notes = field(t("notes"), notesText(n), 8, t("notesPlaceholder"));
     const actions = el.createDiv({ cls: "pdx-actions" });
-    const done = () => { this.editing = false; };
+    const done = () => { this.editing = false; this.contentEl.removeClass("is-editing"); };
     const save = async () => {
       if (!title.value.trim()) { new Notice(t("empty")); return; }
       done();
@@ -1254,18 +1674,78 @@ class ProjectView extends ItemView {
   }
 
   drawLately(page) {
-    const days = this.log.filter((g) => g.entries.length).slice(-2).reverse();
-    if (!days.length) return;
-    page.createEl("h2", { text: t("lately") });
+    const days = entriesByDay(this.log).slice(0, 5);
     const box = page.createDiv({ cls: "pdx-group-box pdx-lately" });
-    for (const g of days) {
-      box.createDiv({ cls: "pdx-h", text: g.heading });
-      this.entryList(box, g.entries.slice(-5).reverse());
+    if (!days.length) { box.createDiv({ cls: "pdx-muted", text: t("noLog") }); return; }
+    for (const [day, entries] of days) {
+      box.createDiv({ cls: "pdx-h", text: longDate(day) });
+      this.entryList(box, entries.slice(-8).reverse());
     }
     box.createEl("a", { cls: "pdx-all", text: t("allEntries") }).onclick = () => this.openNote(this.cfg.worklog);
   }
 
   async onClose() { this.editing = false; }
+}
+
+/* ---------------- Small windows ---------------- */
+
+class DateModal extends Modal {
+  constructor(plugin, cfg) { super(plugin.app); this.plugin = plugin; this.cfg = cfg; this.v = cfg.end || ""; }
+  onOpen() {
+    this.titleEl.setText(this.cfg.title);
+    const c = this.contentEl;
+    c.addClass("pdx-modal");
+    new Setting(c).setName(t("target")).addText((x) => { x.inputEl.type = "date"; x.setValue(this.v).onChange((v) => (this.v = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    const row = new Setting(c);
+    if (this.cfg.end) row.addButton((b) => b.setButtonText(t("clearDate")).onClick(() => this.save("")));
+    row.addButton((b) => b.setButtonText(t("save")).setCta().onClick(() => this.save(this.v)));
+    this.scope.register([], "Enter", () => { this.save(this.v); return false; });
+  }
+  async save(v) {
+    await this.app.vault.process(this.app.vault.getAbstractFileByPath(this.cfg.desk), (s) => setTargetDate(s, v));
+    this.close();
+    this.plugin.refresh();
+  }
+  onClose() { this.contentEl.empty(); }
+}
+
+class QuickAddModal extends Modal {
+  constructor(plugin, folder) { super(plugin.app); this.plugin = plugin; this.folder = folder || plugin.lastFolder; this.text = ""; }
+  async onOpen() {
+    this.titleEl.setText(t("quickAdd"));
+    const c = this.contentEl;
+    c.addClass("pdx-modal");
+    const { items } = await this.plugin.overview();
+    if (!items.length) { c.createDiv({ cls: "pdx-muted", text: t("noProjects") }); return; }
+    const cfgs = items.map((x) => x.cfg);
+    if (!cfgs.some((x) => x.folder === this.folder)) this.folder = cfgs[0].folder;
+    new Setting(c).setName(t("taskText")).addText((x) => { x.onChange((v) => (this.text = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    let lanes;
+    const fill = async () => {
+      this.cfg = cfgs.find((x) => x.folder === this.folder);
+      const all = parseBoard((await this.plugin.read(this.cfg.kanban)) || "").filter((l) => l.kind !== "done");
+      lanes.selectEl.empty();
+      for (const l of all) lanes.addOption(l.name, calm(l.title));
+      this.lane = (all[0] || {}).name;
+      if (this.lane) lanes.setValue(this.lane);
+    };
+    new Setting(c).setName(t("project")).addDropdown((d) => { for (const x of cfgs) d.addOption(x.folder, x.title); d.setValue(this.folder).onChange((v) => { this.folder = v; fill(); }); });
+    new Setting(c).setName(t("lane")).addDropdown((d) => { lanes = d; d.onChange((v) => (this.lane = v)); });
+    await fill();
+    new Setting(c).addButton((b) => b.setButtonText(t("addTask")).setCta().onClick(() => this.save()));
+    this.scope.register([], "Enter", () => { this.save(); return false; });
+  }
+  async save() {
+    const file = this.cfg && this.app.vault.getAbstractFileByPath(this.cfg.kanban);
+    if (!this.text.trim()) { new Notice(t("empty")); return; }
+    if (!file || !this.lane) { new Notice(t("noKanban")); return; }
+    try { await this.app.vault.process(file, (s) => addRoot(s, this.lane, this.text)); } catch (err) { new Notice(err.message || String(err)); return; }
+    this.plugin.lastFolder = this.folder;
+    new Notice(`${this.cfg.title}: ${oneLine(this.text)}`);
+    this.close();
+    this.plugin.refresh();
+  }
+  onClose() { this.contentEl.empty(); }
 }
 
 /* ---------------- New project ---------------- */
@@ -1304,7 +1784,7 @@ class NewProjectModal extends Modal {
 
 /* ---------------- Plugin ---------------- */
 
-const DEFAULT_SETTINGS = { language: "auto", root: "", hours: true, sessions: "" };
+const DEFAULT_SETTINGS = { language: "auto", root: "", hours: true, sessions: "", order: [], shelf: [] };
 
 class ProjectDashboardPlugin extends Plugin {
   async onload() {
@@ -1319,6 +1799,7 @@ class ProjectDashboardPlugin extends Plugin {
     this.addRibbonIcon("layout-dashboard", t("projects"), () => this.openList());
     this.addCommand({ id: "open-projects", name: t("projects"), callback: () => this.openList() });
     this.addCommand({ id: "new-project", name: t("newProject"), callback: () => new NewProjectModal(this).open() });
+    this.addCommand({ id: "add-task", name: t("quickAdd"), callback: () => new QuickAddModal(this).open() });
     this.addCommand({
       id: "open-current-project", name: LANG === "tr" ? "Bu notun projesini aç" : "Open the project of this note",
       callback: async () => {
@@ -1339,7 +1820,7 @@ class ProjectDashboardPlugin extends Plugin {
     for (const fence of LIST_FENCES) {
       this.registerMarkdownCodeBlockProcessor(fence, async (_src, el) => {
         el.addClass("pdx", "is-embedded");
-        for (const x of await this.overview()) projectCard(el, x, () => this.openProject(x.cfg.desk));
+        for (const x of (await this.overview()).items) projectCard(el, x, () => this.openProject(x.cfg.desk));
       });
     }
 
@@ -1398,13 +1879,16 @@ class ProjectDashboardPlugin extends Plugin {
   async cardData(cfg) {
     const [board, worklog, commits] = await Promise.all([this.read(cfg.kanban), this.read(cfg.worklog), commitDays(cfg.repo)]);
     const hours = this.settings.hours ? this.hours(cfg.folder) : null;
-    const last = [...Object.keys(commits || {}), ...Object.keys(hours || {}), ...parseWorklog(worklog).map((g) => g.date)].filter(Boolean).sort().pop();
+    const last = [...Object.keys(commits || {}), ...Object.keys(hours || {}), ...entriesByDay(parseWorklog(worklog)).map((d) => d[0])].filter(Boolean).sort().pop();
     return { cfg, sum: summarize(parseBoard(board || "")), hours, last: last || "", idle: last ? Math.max(0, dayDiff(last, todayISO())) : null };
   }
-  /** Every project, the one worked on last comes first. */
+  /** Projects in your order; without one, the one worked on last comes first. Returns { items, shelf }. */
   async overview() {
-    const items = await Promise.all((await this.projects()).map((p) => this.cardData(p)));
-    return items.sort((a, b) => b.last.localeCompare(a.last) || a.cfg.title.localeCompare(b.cfg.title, LANG));
+    const all = await Promise.all((await this.projects()).map((p) => this.cardData(p)));
+    const place = (x) => this.settings.order.indexOf(x.cfg.folder);
+    all.sort((a, b) => place(a) - place(b) || b.last.localeCompare(a.last) || a.cfg.title.localeCompare(b.cfg.title, LANG));
+    const away = (x) => this.settings.shelf.includes(x.cfg.folder);
+    return { items: all.filter((x) => !away(x)), shelf: all.filter(away) };
   }
 
   /* ---- Hours ---- */
@@ -1417,22 +1901,41 @@ class ProjectDashboardPlugin extends Plugin {
     } catch (_) { /* first run */ }
   }
   hours(key) {
-    if (!this.perDay.has(key)) this.perDay.set(key, hoursPerDay(this.store, key));
+    if (!this.perDay.has(key)) {
+      const est = this.store.est;
+      this.perDay.set(key, { ...(est ? (key === null ? est.all : est.keys[key]) : {}), ...hoursPerDay(this.store, key) });
+    }
     return this.perDay.get(key);
   }
+  /** Days before this one are an estimate. */
+  guessedBefore() { return this.store.est ? this.store.est.before : null; }
   async measure() {
     if (!this.settings.hours || this.measuring) return;
-    const projects = (await this.projects()).map((p) => ({ key: p.folder, folder: p.folder, repo: p.repo }));
+    const projects = (await this.projects()).map((p) => ({ key: p.folder, folder: p.folder, repo: p.repo, title: p.title, start: p.start }));
     if (!projects.length) return;
     this.measuring = true;
     try {
       const dir = expandHome(this.settings.sessions) || path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude"), "projects");
       if (await scanTranscripts(dir, projects, this.app.vault.adapter.getBasePath(), this.store)) {
+        if (this.store.estRoots !== this.store.roots) await this.estimate(path.join(path.dirname(dir), "history.jsonl"), projects);
         this.perDay.clear();
         await this.app.vault.adapter.write(this.hoursPath, JSON.stringify(this.store));
       }
     } catch (err) { console.error("Project Dashboard: hours", err); } finally { this.measuring = false; }
     this.refresh();
+  }
+
+  async estimate(historyFile, projects) {
+    const prompts = await readHistory(historyFile);
+    if (!prompts.length) return;
+    const commits = await commitTimes(projects);
+    const named = projects.map((p) => {
+      const first = commits.reduce((a, c) => (c.key === p.key && c.at < a ? c.at : a), Infinity);
+      const start = Date.parse(p.start) / 1000 || Infinity;
+      return { key: p.key, since: Math.min(first, start), names: [p.title.replace(/ v\d+$/, ""), path.basename(p.folder), p.repo ? path.basename(p.repo) : ""] };
+    });
+    this.store.est = estimateOlder(prompts, commits, named, this.store);
+    this.store.estRoots = this.store.roots;
   }
 
   /* ---- Windows ---- */
@@ -1446,6 +1949,7 @@ class ProjectDashboardPlugin extends Plugin {
     const ws = this.app.workspace;
     const leaf = ws.getLeavesOfType(VIEW_LIST)[0] || ws.getLeaf("tab");
     if (leaf.view.getViewType() !== VIEW_LIST) await leaf.setViewState({ type: VIEW_LIST, active: true });
+    ws.setActiveLeaf(leaf, { focus: true });
     ws.revealLeaf(leaf);
   }
   async openProject(desk) {
@@ -1453,6 +1957,7 @@ class ProjectDashboardPlugin extends Plugin {
     const open = [VIEW_PROJECT, LEGACY_PROJECT].flatMap((v) => ws.getLeavesOfType(v)).find((l) => l.view.desk === desk);
     const leaf = open || ws.getLeaf("tab");
     if (!open) await leaf.setViewState({ type: VIEW_PROJECT, active: true, state: { desk } });
+    ws.setActiveLeaf(leaf, { focus: true });
     ws.revealLeaf(leaf);
   }
 }
@@ -1475,4 +1980,4 @@ class ProjectDashboardSettings extends PluginSettingTab {
 }
 
 module.exports = ProjectDashboardPlugin;
-module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, deskFiles };
+module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setTargetDate, promptFor, deskFiles };

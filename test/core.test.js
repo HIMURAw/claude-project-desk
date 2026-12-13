@@ -10,7 +10,7 @@ const load = Module._load;
 Module._load = function (name, ...rest) {
   if (name !== "obsidian") return load.call(this, name, ...rest);
   const C = class {};
-  return { Plugin: C, ItemView: C, PluginSettingTab: C, Modal: C, TFile: C };
+  return { Plugin: C, ItemView: C, PluginSettingTab: C, Modal: C, TFile: C, Menu: C };
 };
 const { core } = require("../obsidian-plugin/project-dashboard/main.js");
 const { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, parseWorklog, scanTranscripts, hoursPerDay } = core;
@@ -143,4 +143,91 @@ test("hours: answers count, waiting for the person does not, side by side counts
   fs.rmSync(dir, { recursive: true });
   await scanTranscripts(dir, projects, "/v", store);
   assert.equal(sum("D/A"), 4);
+});
+
+const { moveTask, nudgeTask, removeTask, setUrgent, setTargetDate, promptFor, estimateOlder, guessSpans, feedLine } = core;
+const labels = (text) => parseBoard(text).map((l) => { const f = (ns) => ns.map((n) => (n.children.length ? [n.label, f(n.children)] : n.label)); return f(l.roots); });
+
+test("moving a task takes everything under it along", () => {
+  const b = moveTask(BOARD, find(BOARD, "Read-only page"), find(BOARD, "Meal plans"), "inside");
+  assert.deepEqual(labels(b), [[["Share link", ["Token in the URL", "Expiry"]]], ["Audit"], [["Meal plans", [["Read-only page", ["Hide the edit button"]]]]]]);
+  assert.equal(notesText(find(b, "Read-only page")), "Why: guests must not edit.");
+  assert.equal(moveTask(b, find(b, "Read-only page"), find(b, "Token in the URL"), "after"), BOARD);
+});
+
+test("moving before, first and to the top of a lane", () => {
+  let b = moveTask(BOARD, find(BOARD, "Expiry"), find(BOARD, "Token in the URL"), "before");
+  assert.deepEqual(find(b, "Share link").children.map((c) => c.label), ["Expiry", "Token in the URL", "Read-only page"]);
+  b = moveTask(BOARD, find(BOARD, "Meal plans"), find(BOARD, "Share link"), "first");
+  assert.equal(find(b, "Share link").children[0].label, "Meal plans");
+  b = moveTask(BOARD, find(BOARD, "Expiry"), { lane: "1. Security" });
+  assert.deepEqual(labels(b)[1], ["Expiry", "Audit"]);
+  assert.equal(parseBoard(b)[1].doneWhen, "0 known holes");
+  const empty = BOARD.replace("- [ ] Meal plans\n", "");
+  assert.deepEqual(labels(moveTask(empty, find(empty, "Expiry"), { lane: "Later" }))[2], ["Expiry"]);
+});
+
+test("a task cannot move under itself, and open work reopens its new parent", () => {
+  assert.throws(() => moveTask(BOARD, find(BOARD, "Share link"), find(BOARD, "Expiry"), "inside"));
+  const b = moveTask(BOARD, find(BOARD, "Expiry"), find(BOARD, "Audit"), "inside");
+  assert.equal(find(b, "Audit").checked, false);
+});
+
+test("no task is lost or changed whatever is moved wherever", () => {
+  const nodes = allNodes(parseBoard(BOARD)), words = (s) => s.split("\n").map((l) => l.trim().replace(/^- \[.\]/, "").replace(/ → ✅ \d{4}.*/, "")).filter(Boolean).sort().join("\n");
+  for (const a of nodes) for (const to of nodes) for (const pos of ["before", "after", "inside", "first"]) {
+    let b; try { b = moveTask(BOARD, a, to, pos); } catch (_) { continue; }
+    assert.equal(words(b), words(BOARD), `${a.label} ${pos} ${to.label}`);
+    assert.equal(allNodes(parseBoard(b)).length, nodes.length);
+  }
+});
+
+test("nudge, delete, urgent", () => {
+  const up = nudgeTask(BOARD, find(BOARD, "Expiry"), -1);
+  assert.deepEqual(find(up, "Share link").children.map((c) => c.label), ["Token in the URL", "Expiry", "Read-only page"]);
+  assert.equal(nudgeTask(up, find(up, "Expiry"), 1), BOARD);
+  assert.equal(nudgeTask(BOARD, find(BOARD, "Expiry"), 1), BOARD);
+  assert.equal(allNodes(parseBoard(removeTask(BOARD, find(BOARD, "Read-only page")))).length, 5);
+  const u = setUrgent(BOARD, find(BOARD, "Expiry"), true);
+  assert.ok(find(u, "Expiry").urgent);
+  assert.equal(setUrgent(u, find(u, "Expiry"), false), BOARD);
+});
+
+test("target date in both languages", () => {
+  const en = "# A\n\n```desk\ntitle: A\nend: 2026-01-01\n```\ntext\n", tr = "```pano\nbaslik: A\n```\n";
+  assert.equal(setTargetDate(en, "2026-02-03"), en.replace("2026-01-01", "2026-02-03"));
+  assert.equal(setTargetDate(en, ""), en.replace("end: 2026-01-01\n", ""));
+  assert.equal(setTargetDate(tr, "2026-02-03"), "```pano\nbaslik: A\nbitis: 2026-02-03\n```\n");
+});
+
+test("a task as a message for Claude", () => {
+  const p = promptFor({ title: "Box", repo: "/c/box", kanban: "P/Kanban.md", worklog: "P/Worklog.md" }, find(BOARD, "Read-only page"), "/v");
+  assert.match(p, /"Box".*Read-only page/); assert.match(p, /guests must not edit/); assert.match(p, /- Hide the edit button/); assert.match(p, /\/v\/P\/Kanban\.md/);
+});
+
+test("waiting for its own background job counts, waiting for the person does not", () => {
+  const at = (s) => new Date(1.8e12 + s * 1000).toISOString();
+  const run = (text) => { const st = { sp: {} }; for (const [s, type, content] of [[0, "user", "go"], [60, "assistant", []], [660, "user", text], [700, "assistant", []]]) feedLine(st, JSON.stringify({ type, timestamp: at(s), message: { content } }), () => null); return st.sp["?"].reduce((a, [x, y]) => a + y - x, 0); };
+  assert.equal(run("<task-notification>done"), 700);
+  assert.equal(run("thanks, next"), 100);
+});
+
+test("older days are estimated from messages and commits, scaled by the measured days", () => {
+  const day = (d, h) => Date.parse(`2026-03-0${d}T${String(h).padStart(2, "0")}:00`) / 1000;
+  const P = [{ key: "A", names: ["Alpha"], since: 0 }, { key: "B", names: ["Beta"], since: 0 }];
+  const prompts = [], commits = [], sp = [];
+  for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9]) for (let h = 9; h < 17; h++) { prompts.push({ at: day(d, h), session: `s${d}`, text: h === 9 ? "alpha: go" : "go on", cwd: "" }); if (d > 1) sp.push([day(d, h), day(d, h) + 450]); }
+  prompts.push({ at: day(1, 20), session: "x", text: "weather?", cwd: "" });
+  const est = estimateOlder(prompts, commits, P, { files: { f: { sp: { A: sp } } } });
+  assert.equal(est.before, "2026-03-02");
+  assert.deepEqual(Object.keys(est.keys.A), ["2026-03-01"]);
+  assert.deepEqual(est.keys.B, {});
+  // 7 stretches of 15 min and a last one of 5 min were guessed, the measured ones are half as long
+  assert.ok(Math.abs(est.keys.A["2026-03-01"] - 3600) < 120, String(est.keys.A["2026-03-01"]));
+  assert.deepEqual(guessSpans([{ at: 0, session: "q", text: "go", cwd: "" }], [{ at: 3000, key: "B" }], P), { B: [[0, 3000]] });
+});
+
+test("an entry with its own date belongs to that day", () => {
+  const d = core.entriesByDay(parseWorklog("## 7 November 2026\n- a\n- 2026-11-09 · **b** done\n## 9 November 2026\n- c"));
+  assert.deepEqual(d.map(([day, e]) => [day, e.map((x) => x.text)]), [["2026-11-09", ["b done", "c"]], ["2026-11-07", ["a"]]]);
 });

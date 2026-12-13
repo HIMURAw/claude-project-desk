@@ -7,7 +7,7 @@ projede çalıştığı saatlerin yıllık ızgarasıyla gösterir.
 
 [English](README.md)
 
-![Bir proje: sırada ne var, Claude'un çalıştığı saatler ve iş ağacı](docs/project.webp)
+![Bir proje: ilerlemesi ve iş ağacı](docs/project.webp)
 
 ## Neden
 
@@ -22,8 +22,8 @@ prompt'u değil süreci düzeltir:
 - **İş bir ağaçtır, altı bitmeyen iş kapanmaz.** Bir işin altına istediğin derinlikte alt iş eklenir; biri açıkken üstteki iş
   kilitlidir.
 - **Yapılan her iş** silinmeyen, yalnız eklenen bir deftere yazılır: ne, neden, nasıl doğrulandı, commit.
-- **Rakamlar ölçülür, tahmin edilmez.** İş raporu commit, satır ve test sayısını git'ten
-  sayar; Claude'un saati kendi oturum dosyalarından gelir.
+- **Rakamlar ölçülür.** İş raporu commit, satır ve test sayısını git'ten sayar; Claude'un saati kendi oturum dosyalarından
+  gelir, yalnız tahmin edilebilenin tahmin olduğu yazar.
 - **"Ben yokken" modu:** Claude bütün sorularını baştan sorar, sen "yap" deyip çıkarsın, o soru sormadan listeyi
   bitirir ve dönünce rapor verir.
 
@@ -128,20 +128,32 @@ her `Desk.md` bir projedir.
 - **Sırada** her zaman gerçekten başlanabilecek bir iştir: altında açık iş yok, senden beklenen bir şey yok.
 - Bir işe basınca ne olduğu görünür: ayrıntısı, önce bitmesi gerekenler, boyutuyla commit'leri ve defterdeki kaydı. Oradan
   işaretler, düzenler, altına iş eklersin.
-- Ok tuşları ağaçta gezer, Boşluk işaretler, Enter açar.
+- **İşi fareyle sürükle:** iki satırın arasına bırakırsan sırası değişir, bir işin üstüne bırakırsan onun altına girer, bölüm
+  başlığına bırakırsan o bölüme geçer. Altındaki işler de onunla gelir.
+- **Sağ tık:** acil işaretle, taşı, sil ya da *Claude'a ver*; işi, ayrıntısını ve dosyalarını Claude Code'a yapıştırılacak
+  bir mesaj olarak panoya koyar. Çift tıklayınca düzenlenir.
+- **Ctrl+Z** son değişikliği geri alır; dosyayı arada başkası değiştirdiyse dokunmaz.
+- Ok tuşları ağaçta gezer, Boşluk işaretler, Enter açar, Alt+↑/↓ işi taşır.
 
 ![Bitmiş bir iş, commit'i ve defter kaydıyla](docs/task.webp)
+
+**Bütün projeler.** Sürükleyip istediğin sıraya koy; sağ tıkla hedef tarihini değiştir ya da projeyi rafa kaldır. *Projeye iş
+ekle* komutu her nottan çalışır, istersen kısayol ver.
+
+![Claude'un bir projede çalıştığı saatler](docs/hours.webp)
 
 **Claude saati.** GitHub'daki gibi, en çok bir yıllık bir ızgara; proje proje ve hepsi birlikte. Commit'lere çevrilebilir, bir güne basınca o
 gün ne yapıldığı görünür. Saatler Claude Code'un `~/.claude/projects` içindeki oturum dosyalarından ölçülür:
 
-- mesajından Claude'un cevabının sonuna kadar geçen süre sayılır; uzun boşluklar ve Claude'un seni beklediği zaman sayılmaz;
+- mesajından Claude'un cevabının sonuna kadar geçen süre sayılır, arka planda koşan işini beklediği zaman da dahil; seni beklediği
+  zaman sayılmaz;
 - süre, o anda hangi projenin dosyalarına dokunuluyorsa ona yazılır; tek oturum birkaç projede çalışabilir;
 - aynı anda açık oturumlar bir kez sayılır.
 
 Hiçbir şey bilgisayarından çıkmaz. Yalnız başlangıç ve bitiş saatleri eklenti klasöründeki `hours.json`'da tutulur; Claude Code
-eski oturum dosyalarını silse de (varsayılan 30 gün) ızgara kalır. Ondan öncesi geri gelmez, ızgara en eski oturum dosyandan
-başlar. Ayarlardan kapatabilirsin.
+eski oturum dosyalarını silse de (varsayılan 30 gün) ızgara kalır. Ondan önceki günler mesajlarının
+(`history.jsonl`) ve commit'lerinin saatlerinden **tahmin edilir**, ölçülen günlerle ayarlanır; tahmin olduğu yazar, toplamın
+önüne "≈" gelir. Ayarlardan kapatabilirsin.
 
 **Projeyi tanıtan blok:** yalnız `title` şart. `repo` commit'leri ve saatleri, `end` takvimi getirir. Herhangi bir nottaki
 ` ```projects ` bloğu bütün projeleri gösterir.

@@ -1,7 +1,7 @@
 {
   "id": "project-dashboard",
   "name": "Project Dashboard",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "minAppVersion": "1.5.0",
   "description": "Your projects as a tree of tasks, with the hours Claude Code spent on each of them.",
   "author": "HIMURAw",
