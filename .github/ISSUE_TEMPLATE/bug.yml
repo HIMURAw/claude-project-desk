@@ -17,6 +17,6 @@ body:
   - type: input
     attributes:
       label: Versions
-      placeholder: Project Dashboard 2.3.0, Obsidian 1.15.1, Linux
+      placeholder: Project desk 3.3.1, Claude Code 2.1, Obsidian 1.15, Linux
     validations:
       required: true

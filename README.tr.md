@@ -13,33 +13,8 @@ Yazılı plana göre çalışan bir Claude Code skill'i ve her projenin ne durum
 
 ![Projeyi açmak, işi taşımak ve bir kararı onaylamak](docs/demo.webp)
 
-## Ne var
-
-**Skill**, Claude Code'un seninle çalışma şeklini değiştirir:
-
-- **Yapmadan önce sorar.** Her turda tek soru ve bir öneri; projeyi hiç bilmeyen bir geliştirici yazılı tutanakla yapabilecek
-  hale gelene kadar.
-- **Her işi planlar,** küçük düzeltmeler dahil: kodda ne var, ne değişecek, ne zaman bitmiş sayılır.
-- **Her şeyi yazar,** bir yazım hatasını bile: ne yapıldı, neden, nasıl doğrulandı, hangi dosyalar, hangi commit.
-- **Unutamaz.** Bir kanca projede neyin değiştiğini izler. Yazılmamış bir şey varken Claude cevabını bitiremez, geri gönderilir;
-  oturum yarıda kapanırsa eksiği sonraki oturum tamamlar.
-- **Sen yokken çalışır.** Bütün sorular baştan; "yap" deyip çıkarsın. Açık iznin olmadan yayınlamaz, ödemez, silmez, kimseye
-  mesaj atmaz.
-
-**Pano** bunu Obsidian'da gösterir:
-
-| | |
-|---|---|
-| **Her proje tek ekran** | İlerleme, saatler, sırada ne var, senden ne bekleniyor, son yapılanlar. Aşağı inilmez. |
-| **İş ağacı** | İstediğin derinlikte alt iş. Altı bitmeyen iş kilitlidir. Sürükleyip sırala. |
-| **Çalışma saati** | GitHub'daki gibi yıllık ızgara; Claude oturumlarından ve commit'lerinden okunur. Kalanı için sayaç. |
-| **Bugün ve Sende** | Bugünün listesi ve senden beklenen her şey, bütün projelerden. |
-| **Kararlar** | Claude'un sen yokken verdiği kararlar; tek tıkla onayla. |
-| **Claude'a ver** | Tek iş, birkaç iş ya da hazır olan her şey, ayrıntılarıyla bir mesaj olarak. |
-| **Rapor** | Bugün, bu hafta ya da bu ay yapılanlar, göndermeye hazır. |
-| **Düz Markdown** | Her şey kasandaki bir not. Sen, Claude ve Kanban eklentisi aynı dosyada çalışır. |
-
-![Bir proje tek ekranda](docs/project.webp)
+Claude Code hızlıdır, ama bir hafta sonra ne yapıldığını, neden yapıldığını ve ne kaldığını kimse bilmez. Bu sistem her projeye bir
+**masa** kurar: planı, açık işleri, kararları ve yapılan her şeyin kaydını tutan düz Markdown notlarından bir klasör. Claude yazar, sen okursun.
 
 ## Kurulum
 
@@ -47,52 +22,100 @@ Yazılı plana göre çalışan bir Claude Code skill'i ve her projenin ne durum
 curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash
 ```
 
-Skill'i ve bekçisini Claude Code'a kurar, Obsidian kasalarını listeler ve panoyu seçtiğin kasaya koyar. Obsidian'ı yeniden başlat, sol
-şeritteki pano simgesine bas. Güncellemek için aynı satırı yeniden çalıştır. `git` ve `python3` ister; Linux ve macOS.
+Linux ya da macOS, `git` ve `python3` ister. Panonun hangi Obsidian kasasına gideceğini sorar; sonra Obsidian'ı yeniden başlat. Aynı satır
+günceller. Sonra Claude Code'da:
 
-Sonra Claude Code'da *"grill me"* (beni sorgula) de ya da panoda **Yeni proje**'ye bas.
+| Sen dersin ki | Ne olur |
+|---|---|
+| *"masa kur"* | Var olan projen notlarını alır ve panoda görünür |
+| *"beni sorgula"* (grill me) | Yeni proje, plan netleşene kadar tek tek sorularla başlar |
+| *"hazırla, çıkacağım"*, sonra *"yap"* | Önce bütün sorular, sonra sen dönene kadar Claude tek başına çalışır |
 
 <details>
-<summary>Diğer kurulum yolları</summary>
+<summary>Diğer kurulum yolları ve kaldırma</summary>
 
-**Yalnız skill ve bekçisi, Claude Code eklentisi olarak:**
+**Yalnız skill, Claude Code eklentisi olarak:** `/plugin install project-desk --marketplace HIMURAw/claude-project-desk`
 
+**Yalnız pano, elle** (Windows'ta da): [son sürümdeki](https://github.com/HIMURAw/claude-project-desk/releases/latest) `main.js`,
+`manifest.json` ve `styles.css` dosyalarını `<kasan>/.obsidian/plugins/project-dashboard/` içine kopyala, Ayarlar → Topluluk
+eklentileri'nden **Project Dashboard**'u aç.
+
+**Klondan:** `./install.sh --vault ~/Notes` (sormadan), `--no-vault` (yalnız skill), `--project ~/code/my-app` (tek proje için skill),
+`--no-guard` (kancasız).
+
+**Kaldırma:** `./install.sh --uninstall --vault ~/Notes`, klon yoksa:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash -s -- --uninstall
 ```
-/plugin install project-desk --marketplace HIMURAw/claude-project-desk
-```
 
-**Yalnız pano, elle** (Windows'ta da): [`obsidian-plugin/project-dashboard/`](obsidian-plugin/project-dashboard/)
-içindeki `main.js`, `manifest.json` ve `styles.css` dosyalarını `<kasan>/.obsidian/plugins/project-dashboard/` içine kopyala,
-Ayarlar → Topluluk eklentileri'nden **Project Dashboard**'u aç.
-
-**Klondan:** `./install.sh --vault ~/Notes` (sormadan), `--no-vault` (yalnız skill), `--project ~/code/my-app` (tek proje için
-skill), `--no-guard` (kancasız; sonradan `desk.py guard off` ile de kapanır).
+Notların ve Claude Code'daki diğer ayarların yerinde kalır.
 
 </details>
 
-Obsidian şart değil: onsuz masa düz Markdown'dır ve yöntem aynı çalışır.
+## Nasıl görünür
 
-## Gizlilik
+Her zamanki gibi bir şey istersin:
 
-Hiçbir şey bilgisayarından çıkmaz. Pano git'i ve Claude Code'un zaten tuttuğu oturum dosyalarını okur, yalnız başlangıç ve bitiş
-saatlerini saklar. Bekçi yalnız değişen dosyaların adını `~/.claude/project-desk` içinde tutar, içeriğini asla; masası olmayan
-projede sessizdir. Hesap, sunucu, izleme yok.
+> total() adedi 0 olan ürünü bir sayıyor, düzelt. readme'de de yazım hatası var (recieve), sürümü de 1.2.1 yap
+
+Claude işi yapar ve cevap vermeden önce defterde şunlar yazar. Gerçek bir denemeden (masa İngilizceydi; Türkçe masada Türkçe yazar):
+
+```markdown
+- **Fix total() for quantity 0:** a zero quantity item now adds nothing; a missing quantity still counts as one. Checked: 2 tests pass. `c0bd659`
+	- Files (2): `src/cart.js`, `test/cart.test.js`
+- **Fix readme typo:** "recieve" is now "receive". Checked in the diff. `c0bd659`
+	- Files (1): `README.md`
+- **Bump version to 1.2.1:** version went from 1.2.0 to 1.2.1. Checked in the diff. `c0bd659`
+	- Files (1): `package.json`
+```
+
+Cümleyi Claude yazar; dosyalar ve commit git'ten gelir.
+
+## Skill
+
+- **Yapmadan önce sorar.** Her turda tek soru ve bir öneri; projeyi hiç bilmeyen biri tutanakla yapabilecek hale gelene kadar.
+- **Planı açıkta yapar.** Kodda ne var, ne değişecek, ne zaman bitmiş sayılır. Hızlı düzeltme plan istemez; istersen `plan: her zaman`.
+- **Yazmayı unutamaz.** Bir kanca projede neyin değiştiğini izler. Eksik varken Claude cevabını bitiremez, geri gönderilir. Oturum yarıda
+  kapanırsa eksiği sonraki oturum tamamlar.
+- **Sen yokken çalışır.** Açık iznin olmadan yayınlamaz, ödemez, silmez, kimseye mesaj atmaz.
+
+## Pano
+
+![Bir proje tek ekranda](docs/project.webp)
+
+- **Her proje tek ekran:** ilerleme, sırada ne var, senden ne bekleniyor, son yapılanlar
+- **Çalışma saati:** Claude oturumlarından ve commit'lerinden okunur, kalanı için sayaç
+- **Kararlar:** Claude'un sen yokken verdikleri, tek tıkla onay
+- **Canlı:** Claude'un eklediği iş yaklaşık 0,2 saniyede görünür
+- **Rapor:** bugün, bu hafta ya da bu ay yapılanlar, göndermeye hazır
+
+![İş ağacı ve açık bir iş](docs/task.webp)
+
+- **İş ağacı:** altı bitmeyen iş kilitlidir. Sürükleyip sırala
+- **Claude'a ver:** tek iş, birkaç iş ya da hazır olan her şey, tek mesaj olarak
+
+Obsidian şart değil. Onsuz masa düz Markdown'dır ve yöntem aynı çalışır.
+
+## Sorular
+
+**Çok token harcar mı?** Günlük işte az. İki küçük işte bir koşu skill'le 0,072, onsuz 0,064 dolar tuttu (Sonnet 5.5, 6 ve 4 koşunun
+ortalaması). Tek başına uzun çalışma daha pahalıdır, çünkü plan, kontrol ve rapor da yapar.
+
+**Bilgisayarımdan bir şey çıkar mı?** Bunun üzerinden çıkmaz. Hesap, sunucu, izleme yok. Pano git'i ve Claude Code'un zaten tuttuğu oturum
+dosyalarını okur, yalnız başlangıç ve bitiş saatlerini saklar. Kanca değişen dosyaların adını tutar, içeriğini asla.
+
+**Masası olmayan projelerde ne olur?** Kanca orada sessizdir.
+
+**Notları kendim düzenleyebilir miyim?** Evet. Sen, Claude ve Kanban eklentisi aynı dosyalarda çalışır.
 
 ## Devamı
 
-- [Pano](docs/dashboard.tr.md): bütün özellikler, klavye, saatlerin nasıl hesaplandığı
-- [Yöntem](docs/method.tr.md): sorgu kapısı, masa, bekçi, döngü, ben yokken turu
-- [Örnek masa](examples/Desks/Recipe%20Box/), projenin birkaç hafta sonrası
-- [Değişiklikler](CHANGELOG.md) · [Katkı](CONTRIBUTING.md) (İngilizce)
+[Pano](docs/dashboard.tr.md) · [Yöntem](docs/method.tr.md) · [Örnek masa](examples/Desks/Recipe%20Box/) ·
+[Değişiklikler](CHANGELOG.md) · [Katkı](CONTRIBUTING.md) · [Güvenlik](SECURITY.md) (son üçü İngilizce)
 
 Bunu kendi projelerim için yaptım, her gün kullanıyorum. Anlaşılmayan ya da bozuk bir şey varsa
 [bildir](https://github.com/HIMURAw/claude-project-desk/issues).
 
-## Teşekkür
-
-Sorgu kapısının disiplini (her turda tek soru, her soruda öneri, sormak yerine aramak, yazılı tutanak) Matt Pocock'un
-[grill-me](https://github.com/mattpocock/skills) skill'inden geliyor (MIT).
-
-## Lisans
-
-[MIT](LICENSE)
+Soru sorma biçimi (her turda tek soru, her soruda öneri, sormak yerine aramak) Matt Pocock'un
+[grill-me](https://github.com/mattpocock/skills) skill'inden geliyor (MIT). Bu proje de [MIT](LICENSE).

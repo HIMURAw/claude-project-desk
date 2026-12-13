@@ -13,34 +13,9 @@ A Claude Code skill that works from a written plan, and an Obsidian dashboard th
 
 ![Opening a project, moving a task and approving a decision](docs/demo.webp)
 
-## What you get
-
-**The skill** changes how Claude Code works with you:
-
-- **It asks before it builds.** One question at a time, each with a recommendation, until a developer who knows nothing
-  about the project could build it from the written record.
-- **It plans every task,** as small as the work: what the code has now, what will change, when it is done. A quick fix is only
-  written down, unless you want a plan for that too (`plan: always`).
-- **It writes everything down,** a typo included: what was done, why, how it was checked, which files, which commit.
-- **It cannot forget to.** A hook follows what changes in the project. While something is not written down, Claude is sent back
-  before it can finish its answer; and if a session dies halfway, the next one fills the gap.
-- **It works while you are away.** All questions up front, then you say "go" and leave. It never releases, pays, deletes
-  or messages anyone without your explicit permission.
-
-**The dashboard** shows it, in Obsidian:
-
-| | |
-|---|---|
-| **One screen per project** | Progress, hours, what is next, what waits on you, what was done lately. Nothing to scroll. |
-| **A tree of tasks** | Subtasks at any depth. A task stays locked until everything under it is done. Drag to reorder. |
-| **Work hours** | A year grid like the one on GitHub, read from Claude's sessions and your commits. A timer for the rest. |
-| **Today and Yours** | Today's list and everything that waits on you, across all projects. |
-| **Decisions** | The calls Claude made while you were away, approved with one click. |
-| **Copy for Claude** | One task, several, or everything that is ready, as a message with all the details. |
-| **Reports** | What was done today, this week or this month, ready to send. |
-| **Plain Markdown** | Everything is a note in your vault. You, Claude and the Kanban plugin edit the same files. |
-
-![A project on one screen](docs/project.webp)
+Claude Code is fast, and a week later nobody knows what was done, why, or what is left. This gives every project a **desk**: a
+folder of plain Markdown notes with the plan, the open work, the decisions and a log of everything that was done. Claude keeps it,
+you read it.
 
 ## Install
 
@@ -48,60 +23,104 @@ A Claude Code skill that works from a written plan, and an Obsidian dashboard th
 curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash
 ```
 
-It installs the skill and its guard for Claude Code, lists your Obsidian vaults and puts the dashboard in the one you pick. Restart
-Obsidian, and click the dashboard icon in the left ribbon. Run the same line again to update. It needs `git` and
-`python3`, on Linux or macOS.
+Linux or macOS, with `git` and `python3`. It asks which Obsidian vault gets the dashboard; restart Obsidian after it. The same line
+updates. Then, in Claude Code:
 
-Then either say *"grill me"* in Claude Code, or press **New project** in the dashboard.
+| You say | What happens |
+|---|---|
+| *"set up a desk"* | A project you already have gets its notes and shows up on the dashboard |
+| *"grill me"* | A new project starts with questions, one at a time, until the plan is clear |
+| *"prepare, I'm leaving soon"*, then *"go"* | All questions first, then Claude works alone until you are back |
 
 <details>
-<summary>Other ways to install</summary>
+<summary>Other ways to install, and how to remove it</summary>
 
-**Only the skill and its guard, as a Claude Code plugin:**
+**Only the skill, as a Claude Code plugin:** `/plugin install project-desk --marketplace HIMURAw/claude-project-desk`
 
-```
-/plugin install project-desk --marketplace HIMURAw/claude-project-desk
-```
-
-**Only the dashboard, by hand** (Windows too): copy `main.js`, `manifest.json` and `styles.css` from
-[`obsidian-plugin/project-dashboard/`](obsidian-plugin/project-dashboard/) to
+**Only the dashboard, by hand** (Windows too): copy `main.js`, `manifest.json` and `styles.css` from the
+[latest release](https://github.com/HIMURAw/claude-project-desk/releases/latest) to
 `<your vault>/.obsidian/plugins/project-dashboard/`, then turn on **Project Dashboard** in Settings → Community plugins.
 
 **From a clone:** `./install.sh --vault ~/Notes` (no questions), `--no-vault` (skill only), `--project ~/code/my-app`
-(skill for one project), `--no-guard` (without the hook; `desk.py guard off` switches it off later).
+(skill for one project), `--no-guard` (without the hook).
+
+**Remove it:** `./install.sh --uninstall --vault ~/Notes`, or without a clone:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash -s -- --uninstall
+```
+
+Your notes stay, and so does everything else in Claude Code's settings.
 
 </details>
 
-Obsidian is optional: without it the desk is plain Markdown and the method works the same.
+## What it looks like
 
-## Privacy
+You ask for something the way you always do:
 
-Nothing leaves your computer. The dashboard reads git and the session files Claude Code already keeps, and stores only start
-and end times. The guard keeps the names of changed files in `~/.claude/project-desk`, never their contents; it is silent in
-projects without a desk. There is no account, no server and no telemetry.
+> total() counts an item with quantity 0 as one, fix that. also theres a typo in the readme (recieve), and bump the version to 1.2.1
 
-## What it costs
+Claude does the work, and this is in the worklog before it answers. From a real run:
 
-Little, by design. A session in a project with a desk starts with about 300 words that cover everyday work, and the skill itself is only
-loaded for big things. Measured with Sonnet 5.5 on two small jobs, as an average: $0.072 with the skill (6 runs), $0.064 without it
-(4 runs). Before 3.3 it was $0.095. A long run on its own costs more, because it also plans, checks and reports. In projects
-without a desk the guard says nothing; only the short description of the skill is there, as with any skill.
+```markdown
+- **Fix total() for quantity 0:** a zero quantity item now adds nothing; a missing quantity still counts as one. Checked: 2 tests pass. `c0bd659`
+	- Files (2): `src/cart.js`, `test/cart.test.js`
+- **Fix readme typo:** "recieve" is now "receive". Checked in the diff. `c0bd659`
+	- Files (1): `README.md`
+- **Bump version to 1.2.1:** version went from 1.2.0 to 1.2.1. Checked in the diff. `c0bd659`
+	- Files (1): `package.json`
+```
+
+Claude writes the sentence; the files and the commit come from git.
+
+## The skill
+
+- **Asks before it builds.** One question at a time, each with a recommendation, until someone who knows nothing about the project
+  could build it from the record.
+- **Plans in the open.** What the code has now, what will change, when it is done. A quick fix needs no plan, unless you want one
+  (`plan: always`).
+- **Cannot forget to write it down.** A hook follows what changes in the project. While something is missing, Claude is sent back
+  before it can finish its answer. If a session dies halfway, the next one fills the gap.
+- **Works while you are away.** It never releases, pays, deletes or messages anyone without your explicit permission.
+
+## The dashboard
+
+![A project on one screen](docs/project.webp)
+
+- **One screen per project:** progress, what is next, what waits on you, what was done lately
+- **Work hours,** read from Claude's sessions and your commits, with a timer for the rest
+- **Decisions** Claude made while you were away, approved with one click
+- **Live:** a task Claude adds shows up in about 0.2 seconds
+- **Reports** of today, this week or this month, ready to send
+
+![The task tree with a task open](docs/task.webp)
+
+- **A tree of tasks:** a task stays locked until everything under it is done. Drag to reorder
+- **Copy for Claude:** one task, several, or everything that is ready, as one message
+
+Obsidian is optional. Without it the desk is plain Markdown and the method works the same.
+
+## Questions
+
+**Does it cost many tokens?** Little for everyday work. On two small jobs a run took $0.072 with the skill and $0.064 without it (Sonnet
+5.5, averages of 6 and 4 runs). A long run on its own costs more, because it also plans, checks and reports.
+
+**Does anything leave my computer?** Not through this. No account, no server, no telemetry. The dashboard reads git and the session files
+Claude Code already keeps, and stores only start and end times. The hook keeps the names of changed files, never their contents.
+
+**What about projects without a desk?** The hook stays silent there.
+
+**Can I edit the notes myself?** Yes. You, Claude and the Kanban plugin work in the same files.
+
+**Is it only in English?** Desks and the dashboard work in English and Turkish.
 
 ## More
 
-- [The dashboard](docs/dashboard.md): every feature, the keyboard, how the hours are counted
-- [The method](docs/method.md): the grill gate, the desk, the guard, the loop, the "while I'm away" run
-- [An example desk](examples/Desks/Recipe%20Box/), a few weeks into a project
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[The dashboard](docs/dashboard.md) · [The method](docs/method.md) · [An example desk](examples/Desks/Recipe%20Box/) ·
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 I built this for my own projects and use it every day. If something is unclear or broken,
 [open an issue](https://github.com/HIMURAw/claude-project-desk/issues).
 
-## Credits
-
-The grill gate's discipline (one question per turn, a recommendation with each, look things up instead of asking, a
-written record) comes from Matt Pocock's [grill-me](https://github.com/mattpocock/skills) skill (MIT).
-
-## License
-
-[MIT](LICENSE)
+The way it asks questions (one per turn, a recommendation with each, look things up instead of asking) comes from Matt Pocock's
+[grill-me](https://github.com/mattpocock/skills) (MIT). This project is [MIT](LICENSE) too.

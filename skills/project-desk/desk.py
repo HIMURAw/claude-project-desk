@@ -327,6 +327,9 @@ def bold_title(s):
     """'Title: detail' gets its title in bold, which is what the dashboard shows as the name."""
     if s.startswith("**"):
         return s
+    when = re.match(r"^([^:*]{3,100}?)[.,;]? +((?:done when|bitti ölçüsü):? .*)$", s, re.I)
+    if when:
+        return f"**{when.group(1)}:** {when.group(2)[0].upper()}{when.group(2)[1:]}"
     m = re.match(r"^([^:`*\[]{3,70}): +(\S.*)$", s)
     return f"**{m.group(1)}:** {m.group(2)}" if m else s
 

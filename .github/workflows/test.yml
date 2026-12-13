@@ -25,3 +25,9 @@ jobs:
           test -f "$RUNNER_TEMP/vault/.obsidian/plugins/project-dashboard/main.js"
           python3 ~/.claude/skills/project-desk/new_desk.py --name "Test" --goal "It works" --root "$RUNNER_TEMP/vault/Desks"
           test -f "$RUNNER_TEMP/vault/Desks/Test/Desk.md"
+      - name: And out again
+        run: |
+          ./install.sh --uninstall --vault "$RUNNER_TEMP/vault"
+          test ! -e ~/.claude/skills/project-desk
+          ! grep -q desk.py ~/.claude/settings.json
+          test -f "$RUNNER_TEMP/vault/Desks/Test/Desk.md"

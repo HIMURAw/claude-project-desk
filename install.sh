@@ -6,6 +6,7 @@
 #   ./install.sh --no-vault       the skill only
 #   ./install.sh --project <dir>  the skill for one project (<dir>/.claude/skills) instead of every project
 #   ./install.sh --no-guard       without the hook that asks Claude to write down what it changed
+#   ./install.sh --uninstall      takes all of it out again; your notes and measured hours stay
 #
 # Also works without cloning first:
 #   curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash
@@ -17,6 +18,7 @@ SKILLS="$HOME/.claude/skills"
 VAULT=
 ASK=1
 GUARD=1
+UNINSTALL=0
 
 while (($#)); do
     case "$1" in
@@ -24,10 +26,33 @@ while (($#)); do
     --vault) VAULT="${2:?--vault needs a folder}"; ASK=0; shift 2 ;;
     --no-vault) ASK=0; shift ;;
     --no-guard) GUARD=0; shift ;;
+    --uninstall) UNINSTALL=1; ASK=0; shift ;;
     -h|--help) echo "See the top of install.sh or $REPO#install"; exit 0 ;;
     *) echo "Unknown option: $1 (see --help)" >&2; exit 1 ;;
     esac
 done
+
+if ((UNINSTALL)); then
+    if [[ -f "$SKILLS/project-desk/desk.py" ]]; then
+        python3 "$SKILLS/project-desk/desk.py" guard off >/dev/null || echo "The hooks are still in ~/.claude/settings.json; take out the ones with desk.py by hand." >&2
+        for f in SKILL.md projects.md grill.md away.md files.md new_desk.py desk.py; do rm -f "$SKILLS/project-desk/$f"; done
+        rm -rf "$SKILLS/project-desk/__pycache__"
+        rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/project-desk/guard-off"      # or a later install as a plugin would stay silent
+        rmdir "$SKILLS/project-desk" 2>/dev/null || echo "Left alone, it holds files of yours: $SKILLS/project-desk"
+        echo "Removed: the skill and its guard"
+    else
+        echo "No skill in $SKILLS"
+    fi
+    if [[ -n $VAULT ]]; then
+        dest="$VAULT/.obsidian/plugins/project-dashboard"
+        rm -f "$dest"/{main.js,manifest.json,styles.css}
+        echo "Removed: the dashboard in $VAULT. Its settings and measured hours are still in $dest."
+    else
+        echo "The dashboard: in Obsidian, Settings → Community plugins → Project Dashboard → Uninstall."
+    fi
+    echo "Your desks are plain notes and were not touched."
+    exit 0
+fi
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" && pwd)
 if [[ ! -f "$HERE/skills/project-desk/SKILL.md" ]]; then

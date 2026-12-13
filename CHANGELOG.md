@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.1 (2026-12-13)
+
+- `install.sh --uninstall` takes everything out again. Your notes, your measured hours and your other settings stay.
+- "Done when" no longer ends up in the title of a task.
+- A shorter README with an example, new pictures, an icon, and a security policy.
+
 ## 3.3.0 (2026-12-13)
 
 **Cheaper.** On two small jobs the skill added 3.2 cents to a run; now it adds 0.8 (Sonnet 5.5, averages of 4 to 6 runs), with the same records.

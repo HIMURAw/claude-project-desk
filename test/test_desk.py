@@ -250,6 +250,10 @@ class Guard(Base):
         self.assertIn("- **Guest page:** opens now. Checked: 3 tests.\n\t- Files (1): `a.txt`\n- **Typo (the small one):** gone. Checked in the diff.\n\t- Files (1): `docs/b.txt`\n", log)
         self.assertEqual(self.hook("Stop"), {})
 
+    def test_done_when_is_not_part_of_the_title(self):
+        self.run_desk("add", text="- Count zero in total(). Done when: it adds nothing\n- Codes: x. Done when: y\n")
+        self.assertIn("- [ ] **Count zero in total():** Done when: it adds nothing\n- [ ] **Codes:** x. Done when: y\n", self.note("Kanban.md"))
+
     def test_a_parent_closes_as_the_last_line(self):
         self.begin()
         self.run_desk("add", "--start", text="- Codes: x\n  - Function\n  - Tests\n")
