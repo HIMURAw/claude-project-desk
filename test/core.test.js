@@ -367,4 +367,6 @@ test("work from before the worklog is counted once", () => {
   const log = parseWorklog("## 2026-05-20\n\n- same day\n\n## 2026-05-21\n\n- new\n");
   assert.deepEqual(core.workDone(log, old, { done: 9 }), { n: 4, old: 3, now: 1 });
   assert.deepEqual(core.workDone(log, [], { done: 9 }), { n: 9 });
+  assert.deepEqual(core.counted({ done: 9, total: 12 }, { n: 4, old: 3 }), { done: 4, total: 7 });
+  assert.deepEqual(core.counted({ done: 9, total: 12 }, { n: 9 }), { done: 9, total: 12 });
 });

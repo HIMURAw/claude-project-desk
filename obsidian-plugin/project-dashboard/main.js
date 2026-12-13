@@ -585,6 +585,13 @@ function workDone(log, earlier, sum) {
   return old.length ? { n: old.length + now, old: old.length, now } : { n: sum.done };
 }
 
+/** What "a of b" says everywhere: the board, and what was done before it. */
+function counted(sum, tally) {
+  const done = tally && tally.old ? tally.n : sum.done;
+  return { done, total: done + sum.total - sum.done };
+}
+const doneText = (c) => t("tasksDone", { a: num(c.done), b: num(c.total) });
+
 const firstDayOf = (...logs) => logs.flat().flatMap((g) => g.entries.map((e) => e.date)).filter(Boolean).sort()[0] || "";
 
 /** [[day, entries]], newest first. */
@@ -994,7 +1001,7 @@ function reportText(rows, from, to) {
     const days = entriesByDay(x.log).filter(([d]) => d >= from && d <= to), hours = within(x.work), commits = within(x.commits);
     if (many && !days.length && !hours && !commits) continue;
     if (many) out.push(`## ${x.title}`);
-    out.push([hours && t("ofWork", { v: duration(hours) }), commits && HEAT.commits.text(commits), t("tasksDone", { a: x.sum.done, b: x.sum.total })].filter(Boolean).join(" · "));
+    out.push([hours && t("ofWork", { v: duration(hours) }), commits && HEAT.commits.text(commits), doneText(counted(x.sum, x.tally))].filter(Boolean).join(" · "));
     out.push(`${sub} ${t("didWhat")}\n\n${days.length ? days.flatMap(([d, list]) => [...list].reverse().map((e) => {
       const bold = e.raw.match(/^\*\*(.+?)\*\*/), text = excerpt(bold ? bold[1] : e.raw);
       return `- ${from === to ? "" : `${shortDate(d)}: `}${text.length > 160 ? `${text.slice(0, 158).trimEnd()}…` : text}`;
@@ -1326,8 +1333,9 @@ function projectCard(parent, x, onOpen) {
   else next.setText(sum.total && !open ? t("allDone") : t("nothingReady"));
   const side = card.createDiv({ cls: "pdx-card-side" });
   const row = side.createDiv({ cls: "pdx-card-progress" });
-  progressBar(row, percent(sum.done, sum.total), t("tasksDone", { a: sum.done, b: sum.total }));
-  row.createSpan({ cls: "pdx-num", text: `${sum.done}/${sum.total}` });
+  const c = counted(sum, x.tally);
+  progressBar(row, percent(c.done, c.total), doneText(c));
+  row.createSpan({ cls: "pdx-num", text: `${num(c.done)}/${num(c.total)}` });
   const week = hours ? sumSince(hours, isoOf(addDays(new Date(), -6))) : 0;
   side.createDiv({ cls: "pdx-card-week", text: week ? t("hoursThisWeek", { h: duration(week) }) : x.idle >= QUIET_DAYS && open ? t("quiet", { n: x.idle }) : "\u00a0" });
   setIcon(card.createSpan({ cls: "pdx-go" }), "chevron-right");
@@ -1615,9 +1623,10 @@ class ProjectView extends ItemView {
 
     const due = deadline(cfg), open = sum.done < sum.total;
     const box = page.createDiv({ cls: "pdx-progress" });
-    progressBar(box, percent(sum.done, sum.total), t("tasksDone", { a: sum.done, b: sum.total }));
+    const c = counted(sum, this.tally);
+    progressBar(box, percent(c.done, c.total), doneText(c));
     const line = box.createDiv({ cls: "pdx-progress-text" });
-    line.createSpan({ text: t("tasksDone", { a: sum.done, b: sum.total }) });
+    line.createSpan({ text: doneText(c) });
     if (open && due) {
       const b = line.createEl("button", { cls: `pdx-due ${due.late ? "is-late" : due.soon ? "is-soon" : ""}`, text: due.text, attr: { type: "button", "aria-label": t("changeDate") } });
       b.onclick = () => new DateModal(this.plugin, cfg).open();
@@ -2777,4 +2786,4 @@ class ProjectDashboardSettings extends PluginSettingTab {
 }
 
 module.exports = ProjectDashboardPlugin;
-module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, brief, entryTitle, workDone, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };
+module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, brief, entryTitle, workDone, counted, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };

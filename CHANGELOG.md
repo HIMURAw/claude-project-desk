@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1 (2026-12-13)
+
+- The progress line, the project card and the report count the work in `Earlier Work.md` too.
+
 ## 3.2.0 (2026-12-13)
 
 **The dashboard**
