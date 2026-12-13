@@ -225,7 +225,7 @@ class Guard(Base):
         return self.hook("Stop", stop_hook_active=False, **kw)
 
     def test_nothing_changed_nothing_said(self):
-        self.assertIn('This project has a desk: "Recipe Box"', self.begin()["hookSpecificOutput"]["additionalContext"])
+        self.assertIn('Project desk "Recipe Box"', self.begin()["hookSpecificOutput"]["additionalContext"])
         self.assertEqual(self.bash("ls; git status"), {})
         self.assertEqual(self.stop(), {})
 
@@ -236,10 +236,46 @@ class Guard(Base):
         self.assertEqual(self.edit("x.txt", "x", root=other, cwd=other), {})
         self.assertEqual(self.stop(cwd=other), {})
 
+    def test_a_list_in_one_go(self):
+        self.begin()
+        self.run_desk("add", text="- Guest page: opens without an account\n- Other: x\n")
+        self.edit("a.txt", "two\n")
+        self.edit("docs/b.txt", "two\n")
+        self.assertIn("which files belong to which", self.run_desk("did", text="- One: x\n- Two: y\n", ok=False))
+        self.assertIn("no text after its title", self.run_desk("did", text="- One\n", ok=False))
+        self.run_desk("did", text="- Guest page (a.txt): opens now. Checked: 3 tests.\n- **Typo (the small one):** gone.\n  Checked in the diff.\n")
+        board, log = self.note("Kanban.md"), self.note("Worklog.md")
+        self.assertIn(f"- [x] **Guest page:** opens without an account → ✅ {TODAY}", board)
+        self.assertIn("- [x] **Typo (the small one):** gone.", board)
+        self.assertIn("- **Guest page:** opens now. Checked: 3 tests.\n\t- Files (1): `a.txt`\n- **Typo (the small one):** gone. Checked in the diff.\n\t- Files (1): `docs/b.txt`\n", log)
+        self.assertEqual(self.hook("Stop"), {})
+
+    def test_a_parent_closes_as_the_last_line(self):
+        self.begin()
+        self.run_desk("add", "--start", text="- Codes: x\n  - Function\n  - Tests\n")
+        self.edit("a.txt", "two\n")
+        self.edit("docs/b.txt", "two\n")
+        self.run_desk("did", text="- Function (a.txt): works.\n- Tests (docs/b.txt): 3 pass.\n- Codes: done when holds.\n")
+        self.assertIn(f"- [x] **Codes:** x → ✅ {TODAY}", self.note("Kanban.md"))
+        self.assertEqual(self.note("Kanban.md").count("Codes"), 1)
+        self.assertEqual(self.hook("Stop"), {})
+
+    def test_a_quick_fix_needs_no_plan(self):
+        self.assertIn("A quick fix needs no plan", self.begin()["hookSpecificOutput"]["additionalContext"])
+        for i in range(4):
+            self.assertEqual(self.edit(f"n{i}.txt", "x\n"), {})
+        self.assertIn("more than a quick fix", self.edit("n4.txt", "x\n")["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(self.edit("n5.txt", "x\n"), {})
+
+    def test_plan_always(self):
+        self.sub("Desk.md", "```desk\n", "```desk\nplan: always\n")
+        self.assertNotIn("quick fix", self.begin()["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("without a started task", self.edit("a.txt", "two\n")["hookSpecificOutput"]["additionalContext"])
+
     def test_edit_must_be_written_down(self):
         self.begin()
-        self.assertIn("without a started task", self.edit("a.txt", "two\n")["hookSpecificOutput"]["additionalContext"])
-        self.assertEqual(self.edit("b.txt", "two\n"), {})       # said once per turn
+        self.edit("a.txt", "two\n")
+        self.edit("b.txt", "two\n")
         out = self.stop()
         self.assertEqual(out["decision"], "block")
         self.assertIn("a.txt", out["reason"])

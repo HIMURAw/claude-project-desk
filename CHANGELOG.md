@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.0 (2026-12-13)
+
+**Cheaper.** On two small jobs the skill added 3.2 cents to a run; now it adds 0.8 (Sonnet 5.5, averages of 4 to 6 runs), with the same records.
+
+- What everyday work needs comes at the start of the session, with where the project stands. The skill is only loaded for big work, and is half as long; `projects.md` holds lists of work and new projects.
+- `desk.py did` without a title takes a list on stdin: several pieces of work in one call, each with its files. A title that is on the board closes that task.
+- A quick fix (up to four files) no longer needs a plan. `plan: always` in the desk block brings the old rule back.
+- `add --start` no longer repeats the plan that was just written, `status` is shorter, and `check` leaves the first commit of a repo alone.
+
 ## 3.2.1 (2026-12-13)
 
 - The progress line, the project card and the report count the work in `Earlier Work.md` too.

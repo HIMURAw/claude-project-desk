@@ -37,7 +37,7 @@ if [[ ! -f "$HERE/skills/project-desk/SKILL.md" ]]; then
 fi
 
 mkdir -p "$SKILLS/project-desk"
-cp "$HERE"/skills/project-desk/{SKILL.md,grill.md,away.md,files.md,new_desk.py,desk.py} "$SKILLS/project-desk/"
+cp "$HERE"/skills/project-desk/{SKILL.md,projects.md,grill.md,away.md,files.md,new_desk.py,desk.py} "$SKILLS/project-desk/"
 chmod +x "$SKILLS/project-desk"/{new_desk,desk}.py
 echo "Skill:     $SKILLS/project-desk"
 # settings.json is backed up first and nothing else in it is touched; "desk.py guard off" takes it out again

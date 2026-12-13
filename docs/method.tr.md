@@ -30,7 +30,8 @@ Claude'a "deftere yaz" demek, unuttuğu güne kadar işe yarar. Bu yüzden kayı
   commit'lerle deftere ekler. Altı açık işi kapatmaz. `desk.py did` panoda olmayan küçük işler için aynısını yapar.
 - **Bir bekçi projeyi izler.** Claude Code'un kancaları hangi dosyaların düzenlendiğini, komutların neyi değiştirdiğini söyler. İki
   mesaj arasında senin yaptığın değişiklikler ve çekilen commit'ler sayılmaz.
-- **Önce plan.** Başlatılmış iş yokken koda dokunulursa Claude'a hemen söylenir.
+- **Önce plan.** Başlatılmış iş yokken dörtten çok dosya değişirse Claude'a hemen söylenir. Masa bloğunda `plan: her zaman`
+  yazıyorsa ilk dosyada söylenir.
 - **Kayıt yoksa cevap bitmez.** Yazılmamış iş varken bitirmek isterse listeyle geri gönderilir. İki hatırlatmadan sonra da anlatmazsa
   masa, kaydı dosya ve commit listesinden kendisi yazar. Oturum kapanır ya da çökerse de aynısı olur.
 - **`desk.py check`** altı açıkken kapatılmış işleri ve kimsenin yazmadığı commit'leri bulur.

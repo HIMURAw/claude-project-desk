@@ -1,6 +1,6 @@
 {
   "name": "project-desk",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "description": "Plan-first work with Claude Code: a grill gate before any code, a desk of plain notes per project, a tree of tasks where nothing closes before what is under it, and a worklog that cannot be forgotten.",
   "author": { "name": "HIMURAw", "url": "https://github.com/HIMURAw" },
   "homepage": "https://github.com/HIMURAw/claude-project-desk",

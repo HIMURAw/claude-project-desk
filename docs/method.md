@@ -55,11 +55,12 @@ Claude runs this itself; the desk root comes from a `Desk root: <path>` line in 
 Telling Claude to keep a log works until the day it forgets. So the record does not depend on its memory:
 
 - **One tool writes the notes.** `desk.py done "Task"` ticks the task, dates it, adds a worklog entry with the words Claude wrote
-  and the files and commits as git saw them. It refuses to close a task while something under it is open. `desk.py did` does the
-  same for small things that were never on the board.
+  and the files and commits as git saw them. It refuses to close a task while something under it is open. `desk.py did` takes a list:
+  several finished pieces of work in one go, on the board or not.
 - **A guard watches the project.** Claude Code's hooks tell it which files Claude edited and what its commands changed. Your own
   edits between two messages and pulled commits do not count.
-- **Plan first.** If Claude changes code without a started task, it is told so at once.
+- **Plan first.** When Claude changes more than four files without a started task, it is told so at once. With `plan: always` in
+  the desk block that happens at the first file.
 - **No answer before the record.** When Claude wants to finish and something is not written down, it is sent back with the list. If it
   still does not describe the work after two reminders, the desk writes the entry itself from the list of files and commits. The same
   happens when a session ends or crashes halfway.

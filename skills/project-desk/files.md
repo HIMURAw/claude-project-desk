@@ -30,7 +30,8 @@ user: Sam
 ````
 
 Only `title` is needed. `repo` is what the guard and the dashboard follow. `user` is the name in decisions that wait for an OK
-(without it: "the user"). The table of categories is `| 1 | Name | 🟢 open |`.
+(without it: "the user"). `plan: always`
+asks for a plan before a quick fix too. The table of categories is `| 1 | Name | 🟢 open |`.
 
 The first goal of every project is that what exists works, not new features. So a new desk has seven categories, each with a
 measurable *done when*: UI / UX · Function and tests · Security · Data and backups · Performance and load · Release and

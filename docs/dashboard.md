@@ -105,7 +105,7 @@ start: 2026-11-02
 end: 2026-12-14
 ```
 
-Only `title` is needed. `repo` brings the commits and the hours, `end` the target date, `extra` hours you add by hand. A ` ```projects ` block shows all
+Only `title` is needed. `repo` brings the commits and the hours, `end` the target date, `extra` hours you add by hand. `plan: always` makes Claude plan quick fixes too. A ` ```projects ` block shows all
 projects in any note, a home page say. The plugin is desktop only, because it reads git and the session files.
 
 The method started in Turkish, so the plugin also reads Turkish desks: `Masa.md`, `İş Defteri.md`, ` ```pano `,

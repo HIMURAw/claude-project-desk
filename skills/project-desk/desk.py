@@ -6,7 +6,8 @@
   desk.py start TASK                     the task you work on now; prints its plan
   desk.py note TASK                      text from stdin goes into the task's details
   desk.py done [TASK]                    ticks it, with commit and worklog entry; text from stdin: what, why, how checked
-  desk.py did TITLE [--under TASK]       a small thing that was not on the board: adds it done, with a worklog entry
+  desk.py did [TITLE] [--under TASK]     finished work, on the board or not. Without TITLE: a list on stdin, one line per piece of
+                                         work, "- Title (file1, file2): what changed, how it was checked"
   desk.py log [TITLE]                    only a worklog entry (a release, a finding, a correction)
   desk.py reopen TASK
   desk.py decide DECISION [--by user]    the reason from stdin; without --by user it waits for the user's OK
@@ -23,8 +24,8 @@ or the project you worked on last. Text comes from stdin, so quotes and backtick
   A guest opens a recipe without an account. Checked: share.spec.ts 4/4, and by hand on a phone-sized screen.
   EOF
 
-The changed files and new commits are added to the entry. When several pieces of work are written down together, say which
-files belong to which: --files a.js b.js (after the title).
+The changed files and new commits are added to the entry. --files a.js b.js (after the title) names them when several pieces
+of work are written down one by one.
 
 `desk.py hook` is what Claude Code calls (see hooks/hooks.json). It never blocks a tool, and it is silent in projects
 without a desk.
@@ -51,6 +52,7 @@ MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "Au
 MAX_ASKS = 2          # how often the Stop hook sends Claude back before it writes the entry itself
 STALE = 12 * 3600     # unrecorded work of a session that was silent for this long is written down by the next one
 FORGET = 30 * 86400
+QUICK = 4            # up to this many changed files count as a quick fix, which needs no plan
 TITLE, ENTRY = 60, 400  # longest title the dashboard shows whole, longest comfortable entry
 SKIP_DIRS = {"node_modules", "__pycache__", "dist", "build", "target", "vendor"}
 
@@ -845,7 +847,8 @@ def choose_desk(a, session):
 
 
 def tell_covered(s, files):
-    print(f"Files in this entry: {', '.join(sorted(files)[:8])}" if files else "No changed files in this entry.")
+    if files:
+        print(f"Files: {', '.join(sorted(files)[:8])}" + (f" +{len(files) - 8}" if len(files) > 8 else ""))
     if s["files"]:
         print(f"Still to write down: {', '.join(sorted(s['files'])[:8])}")
 
@@ -886,6 +889,21 @@ def is_waiting(line):
     return re.search(r"(?:for|by) (?:the user|[^\W\d_]+) to confirm(?![\"”'\w])|(?:[^\W\d_]+) onaylayacak(?![\"”'\w])", line)
 
 
+def rank(x):
+    """What comes first: chosen for today, urgent, under way, the rest."""
+    return (0 if x.own_tree(lambda p: re.search(r"#(?:today|bugün)\b", p.raw, re.I)) else 1 if x.own_tree(lambda p: re.search(r"#(?:urgent|acil)\b|⚠️", p.raw, re.I))
+            else 2 if x.lane.kind == "doing" else 3)
+
+
+def in_a_line(d):
+    """Where the project stands, for the start of a session."""
+    tasks = [x for lane in d.board() if lane.kind != "parked" for x in all_tasks([lane])]
+    ready = [x.path for x in sorted((x for x in tasks if x.mine), key=rank)[:3]]
+    path = d.note("decisions", must=False)
+    waits = sum(not x.done and bool(re.search("[🔵🟡]", x.raw)) for x in tasks) + (sum(bool(is_waiting(x)) for x in read(path).split("\n")) if path else 0)
+    return f"{sum(x.done for x in tasks)} of {len(tasks)} tasks done" + (f"; next: {' | '.join(ready)}" if ready else "") + (f"; {waits} wait for the user" if waits else "")
+
+
 def cmd_status(a, d, session):
     lanes = d.board()
     counted = [x for lane in lanes if lane.kind != "parked" for x in all_tasks([lane])]
@@ -894,7 +912,6 @@ def cmd_status(a, d, session):
     s = session.of(d)
     if s["task"]:
         print(f"Started: {s['task']}")
-    rank = lambda x: (0 if x.own_tree(lambda p: re.search(r"#(?:today|bugün)\b", p.raw, re.I)) else 1 if x.own_tree(lambda p: re.search(r"#(?:urgent|acil)\b|⚠️", p.raw, re.I)) else 2 if x.lane.kind == "doing" else 3)
     ready = sorted((x for x in counted if x.mine), key=rank)
     words = ["  [today]", "  [urgent]", "", ""]
     print("\nNext:" if ready else "\nNothing is ready to start.")
@@ -910,8 +927,9 @@ def cmd_status(a, d, session):
     if waiting:
         print(f"{len(waiting)} decision(s) wait for the user's OK")
     with contextlib.suppress(DeskError):
-        last = [x[2:] for x in read(d.note("worklog")).replace("\r\n", "\n").split("\n") if x.startswith("- ")][-3:]
-        print("Last entries:\n" + "\n".join(f"  {plain(x)[:150]}" for x in last))
+        log = re.split(r"(?m)^(?=## )", read(d.note("worklog")).replace("\r\n", "\n"), maxsplit=1)[-1]     # above the first day stand the rules
+        last = [label_of(x[2:]) for x in log.split("\n") if x.startswith("- ")][-3:]
+        print("Last entries: " + " · ".join(x[:80] for x in last))
     if s["files"] or s["commits"]:
         print("\nNOT WRITTEN DOWN YET:\n" + pending_text(s))
 
@@ -940,18 +958,19 @@ def cmd_add(a, d, session):
     print(f"Added {n} task{'s' if n > 1 else ''}: {first}")
     too_long([label_of(TASK.match(x).group(3)) for x in made if TASK.match(x)])
     if a.start:
-        cmd_start(argparse.Namespace(task=f"{a.under} > {first}" if a.under else first), d, session)
+        cmd_start(argparse.Namespace(task=f"{a.under} > {first}" if a.under else first), d, session, fresh=True)
 
 
-def cmd_start(a, d, session):
+def cmd_start(a, d, session, fresh=False):
     lanes = d.board()
     x = find_task(lanes, a.task)
     if x.done:
         raise DeskError(f'"{x.path}" is already done; "reopen" it first, or add a task for the new work')
     session.of(d)["task"] = x.path
     print(f"Started: {x.path}")
-    lines = read(d.note("kanban")).replace("\r\n", "\n").split("\n")
-    print("\n".join(lines[x.line:x.end]))
+    if not fresh:        # what was written a moment ago need not be read again
+        lines = read(d.note("kanban")).replace("\r\n", "\n").split("\n")
+        print("\n".join(lines[x.line:x.end]))
     if x.open_children:
         print(f"Work from the leaves up; first: {next((c.label for c in all_tasks([x.lane]) if c.mine and c.own_tree(lambda p: p is x)), x.open_children[0].label)}")
     elif not x.notes and len(x.raw) < 120:
@@ -1010,6 +1029,9 @@ def close_task(d, session, query, text, files, commits):
 WORDS = "nothing was written. Say in a line or two what was done, why, and how it was checked, on stdin: … <<'EOF'"
 
 
+LINES = "On stdin, one line per piece of work: - Title (file1, file2): what changed, how it was checked"
+
+
 def cmd_done(a, d, session):
     s = session.of(d)
     task = a.task or s["task"]
@@ -1021,7 +1043,14 @@ def cmd_done(a, d, session):
 
 
 def cmd_did(a, d, session):
-    text, s = stdin_text(WORDS), session.of(d)
+    if not a.title:
+        return did_list(a, d, session)
+    finished(a, d, session, stdin_text(WORDS))
+
+
+def finished(a, d, session, text):
+    """Work that was not on the board goes on it as done."""
+    s = session.of(d)
     files, commits = covered(s, a)
     title = re.sub(r"\s+", " ", a.title).strip().rstrip(":")
     mark = " ".join(f"`{h}`" for h in commits) or dt.date.today().isoformat()
@@ -1036,6 +1065,41 @@ def cmd_did(a, d, session):
     print(f"On the board and logged: {title}")
     too_long([title], text)
     tell_covered(s, files)
+
+
+def did_list(a, d, session):
+    """Several finished pieces of work in one go. A title that is on the board closes that task."""
+    s, items = session.of(d), []
+    for line in stdin_text(LINES).split("\n"):
+        m = re.match(r"^[-*+]\s+(?:\[.\]\s+)?(.+)$", line)
+        if m:
+            items.append(m.group(1))
+        elif line.strip() and items:
+            items[-1] += " " + line.strip()
+    known = {f for e in s["recorded"] for f in e["files"]} | set(s["files"])
+    parsed = []
+    for x in items:
+        m = re.match(r"^(?:\*\*)?(.{3,}?)(?:\s+\(([^()]+)\))?:(?:\*\*)?\s+(\S.*)$", x)
+        if not m:
+            raise DeskError(f'"{x[:60]}" has no text after its title. {LINES}')
+        title, names, text = m.groups()
+        files = [f.strip(" `") for f in re.split(r"[,\s]+", names or "") if f.strip(" `")]
+        if files and not any(f == q or f.endswith("/" + q) or f.startswith(q.rstrip("/") + "/") for f in known for q in files):
+            title, files = f"{title} ({names})", []       # an ordinary remark in brackets
+        parsed.append((title.strip(), files, text))
+    if not parsed:
+        raise DeskError(LINES)
+    bare = [p for p in parsed if not p[1]]
+    if len(bare) > 1 and s["files"] and len(parsed) > 1:
+        raise DeskError("which files belong to which? Name them in brackets: - Title (file1, file2): …\nChanged:\n" + pending_text(s))
+    for title, files, text in sorted(parsed, key=lambda p: not p[1]):       # what is left over goes to the one without names
+        one = argparse.Namespace(title=title, task=title, under=a.under, lane=a.lane, commit=a.commit, files=files or None)
+        on_board = [x for x in all_tasks(d.board()) if not x.done and not x.open_children and fold(x.label) == fold(title)]
+        if len(on_board) == 1:
+            close_task(d, session, on_board[0].path, text, *covered(s, one))
+            too_long([], text)
+        else:
+            finished(one, d, session, text)
 
 
 def cmd_log(a, d, session):
@@ -1122,7 +1186,7 @@ def cmd_check(a, d, session):
         known = " ".join(re.findall(r"\b[0-9a-f]{7,40}\b", read(d.note("worklog")) + read(d.note("kanban")))) if not wrong or d.note("worklog", must=False) else ""
         since = a.since or (dt.date.today() - dt.timedelta(days=7)).isoformat()
         me = (git(d.repo, "config", "user.email") or "").strip()
-        log = git(d.repo, "log", "--no-merges", f"--since={since} 00:00", *([f"--author={me}"] if me else []), "--format=%h%x1f%ad%x1f%s", "--date=short") or ""
+        log = git(d.repo, "log", "--no-merges", f"--since={since} 00:00", *([f"--author={me}"] if me else []), "--min-parents=1", "--format=%h%x1f%ad%x1f%s", "--date=short") or ""
         for row in log.splitlines():
             h, day, subject = row.split("\x1f", 2)
             if h[:7] not in known:
@@ -1258,6 +1322,27 @@ def look_at_all(desks, session):
                 session.of(d)["base"][root] = snap
 
 
+def plan_always(d):
+    return bool(re.match(r"always|her zaman", (d.cfg.get("plan") or "").lower()))
+
+
+def essentials(d, tool, several=()):
+    """All that everyday work needs, so that the skill itself is only loaded for the big things."""
+    name = f'"{d.name}"' if d else "NAME"
+    strict = [x for x in ([d] if d else several) if plan_always(x)]
+    small = " A quick fix needs no plan." if not strict else "" if d or len(strict) == len(several) else f" A quick fix needs no plan, except in {', '.join(x.name for x in strict)}."
+    return f"""The user follows the work on a board and in a worklog. All you change in the code goes there, a typo too. Two things asked for are two tasks and two entries, also when they share a file or a commit.
+Before: {tool} add --start --desk {name} <<'EOF', one line per task, subtasks indented:
+- Revoke button: the owner can turn a share link off. Done when: a guest sees why, with a test
+If it is on the board already: start "TASK". That prints its plan, so there is no need to read the notes.{small}
+After, together with the commit: {tool} did --desk {name} <<'EOF', one line per piece of work, with its files:
+- Revoke button (share.ts, share.spec.ts): an old link now says why it stopped. Checked: 6 tests.
+- Typo in the readme (README.md): "recieve" is now "receive". Checked in the diff.
+A title that is on the board closes that task; a parent can be the last line, once its "done when" is checked. Also: status, note "TASK", decide "WHAT" (a choice you made; reason on stdin), later "IDEA".
+Titles: a few plain words, at most {TITLE} characters. Texts: one or two short sentences{", in Turkish" if d and d.tr else ", in the language of the desk" if not d else ""}. No Co-Authored-By line in commits.
+Do this in the same calls as the work itself. The project-desk skill (or the user's own version of it) has the rest; load it only for a list of work, a new project or module, or when the user leaves you to work alone."""
+
+
 def on_start(data, desks, session):
     sweep(desks, session)
     if data.get("source") in (None, "startup", "clear") or not session.data["desks"]:
@@ -1268,16 +1353,16 @@ def on_start(data, desks, session):
     tool = tool_command()
     errors = os.path.join(home_dir(), "errors.log")
     note = f"\nThe desk hook failed recently; tell the user and look at {errors}." if os.path.exists(errors) and time.time() - os.path.getmtime(errors) < 86400 else ""
-    rule = "Every change you make in its code, however small, is planned on the board before and written down after, one entry per piece of work. " \
-           "Load the project-desk skill (or the user's own version of it) before you start work."
     if d:
         started = session.of(d)["task"]
-        rule += d.say("", " The desk is in Turkish; write in Turkish.")
-        emit("SessionStart", f'This project has a desk: "{d.title}" in {d.folder}. {rule} See where it stands: {tool} status --desk "{d.name}"'
-             + (f"\nStarted task: {started}" if started else "") + note)
+        try:
+            stands = in_a_line(d)
+        except (DeskError, OSError, ValueError):
+            stands = "the board cannot be read"
+        emit("SessionStart", f'Project desk "{d.title}" ({d.folder}): {stands}.' + (f"\nStarted task: {started}" if started else "") + f"\n{essentials(d, tool)}" + note)
     elif any(inside(x.folder, here) for x in desks):
         names = " · ".join(f"{x.name}" + (f" ({x.repo})" if x.repo else "") for x in desks if inside(x.folder, here))
-        emit("SessionStart", f"Project desks here: {names}. When you work on one of these projects: {rule} Tool: {tool} --help" + note)
+        emit("SessionStart", f"Project desks here: {names}.\n{essentials(None, tool, [x for x in desks if inside(x.folder, here)])}" + note)
     elif note:
         emit("SessionStart", note.strip())
 
@@ -1342,10 +1427,10 @@ def on_tool(data, desks, session):
         if s and len(s.get("files", {})) > before[d.folder]:
             s["used"] = int(time.time())
             turn = session.data.get("turn", 0)
-            if not s.get("task") and s.get("hinted") != turn:
+            if not s.get("task") and s.get("hinted") != turn and (plan_always(d) or len(s["files"]) > QUICK):
                 s["hinted"] = turn
-                hint.append(f'You changed code of "{d.title}" without a started task. Plan first, also for small things: put it on the board now '
-                            f'({tool_command()} add --desk "{d.name}" --start, the plan on stdin) or start the task it belongs to, then go on.')
+                hint.append(f'This is more than a quick fix and "{d.title}" has no started task: put the plan on the board now (desk.py add --start) or start its task, then go on.'
+                            if not plan_always(d) else f'You changed code of "{d.title}" without a started task. Put the plan on the board now (desk.py add --start) or start its task, then go on.')
     session.save()
     if hint:
         emit(data.get("hook_event_name"), "\n".join(hint))
@@ -1388,15 +1473,12 @@ def on_stop(data, desks, session):
         session.save()
         tool, parts = tool_command(), []
         for d, s in waiting:
-            parts.append(f'"{d.title}" has work that is not written down yet:\n{pending_text(s)}\n'
-                         + (f'Started task: {s["task"]}\n' if s.get("task") else "")
-                         + f"Write it down now, then give the user your answer about the work itself:\n"
-                         f'- a task is finished: {tool} done "TASK" --desk "{d.name}"\n'
-                         f'- something small that was not on the board: {tool} did "SHORT TITLE" --desk "{d.name}"\n'
-                         f'- a task is under way, or the change was not yours: {tool} log "SHORT TITLE" --desk "{d.name}"\n'
-                         "On stdin (<<'EOF'): what was done, why, and how it was checked; say it if it was not checked. "
-                         "Separate pieces of work get separate entries, however small; name the files of each (--files a.js b.js). "
-                         + d.say("", "Write in Turkish, like the rest of this desk. ") + "Hashes are added for you.")
+            parts.append(f'"{d.title}" has work that is not written down yet:\n{pending_text(s)}\n' + (f'Started task: {s["task"]}\n' if s.get("task") else "")
+                         + f"""Write it down now, then give the user your answer about the work itself:
+{tool} did --desk "{d.name}" <<'EOF'
+- Typo in the readme (README.md): "recieve" is now "receive". Checked in the diff.
+EOF
+One line like this per piece of work{d.say("", ", in Turkish")}: what changed and how it was checked, or that it was not; the title of a task on the board closes it. For a task still under way, or a change that was not yours: log "TITLE" instead. Hashes are added for you.""")
         emit("Stop", decision="block", reason="\n\n".join(parts))
         return
     for d, _ in waiting:
@@ -1494,7 +1576,7 @@ def main():
     command("start", cmd_start, arg("task"))
     command("note", cmd_note, arg("task"))
     command("done", cmd_done, arg("task", nargs="?"), commit, which)
-    command("did", cmd_did, arg("title"), arg("--under"), arg("--lane"), commit, which)
+    command("did", cmd_did, arg("title", nargs="?"), arg("--under"), arg("--lane"), commit, which)
     command("log", cmd_log, arg("title", nargs="?", default=""), commit, which)
     command("reopen", cmd_reopen, arg("task"))
     command("decide", cmd_decide, arg("decision"), arg("--by", choices=["claude", "user"], default="claude"))
