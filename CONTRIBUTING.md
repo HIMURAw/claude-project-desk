@@ -8,6 +8,7 @@ you read is what runs.
 
 ```bash
 node --test                                  # Node 20 or newer
+python3 -m unittest discover test            # the desk tool and its guard
 ./install.sh --vault ~/a-test-vault          # try it; use a vault you can lose
 ```
 
@@ -16,5 +17,9 @@ node --test                                  # Node 20 or newer
 - An edit must never lose a line it does not understand. When in doubt it refuses.
 - Every text on screen is in `TEXT`, in English and Turkish.
 - Colors and fonts come from the Obsidian theme.
+
+**The desk tool** is `skills/project-desk/desk.py`: Python 3.9, standard library only. It reads a board exactly like the dashboard
+does, and `test/same-board.test.js` holds them to it (`DESKS=<folder>` compares your own boards). A hook must never stop Claude
+because of its own mistake: it logs the error and stays quiet.
 
 **The skill** is `skills/project-desk/`. Say in the pull request what Claude did before your change and what it does after.

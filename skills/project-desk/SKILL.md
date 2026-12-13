@@ -1,207 +1,134 @@
 ---
 name: project-desk
-description: A plan-first way of working on a project with Claude. First a grill gate (nothing is built until every critical question is answered), then a project desk of plain Markdown files (Desk, Kanban, Worklog, Decisions, Later, Notes, Grill) that an Obsidian dashboard turns into progress charts, and a fixed loop of list → plan → decisions → build → verify → log → report. Includes the "while I'm away" run (prepare: question every task until it can be done alone → the user says "go" → work through all of it without asking → report). Use when the user starts a new project, says "set up a desk", "plan this", "grill me", "track this project", gives a list of work for a project, says "while I'm away", "go", "I'm heading out", "prepare / ask your questions", when a new module, platform or release is being planned, or whenever work is done in a project that has a desk.
+description: Plan-first project work with a written record of everything, kept in plain Markdown that an Obsidian dashboard shows. Use it whenever you change anything in a project that has a desk (a Desk.md next to a Kanban.md and Worklog.md), even a one-line fix, a config change or a typo, and whenever a message from the desk hook says so. Also use it when the user starts a new project or says "set up a desk", "plan this", "grill me", "track this project", "what did we do", "what is next", gives a list of work, plans a new module, platform or release, or leaves you to work alone ("while I'm away", "go", "I'm heading out", "prepare, ask your questions").
+allowed-tools: Bash(python3 "${CLAUDE_SKILL_DIR}/desk.py" *), Bash(python3 "${CLAUDE_SKILL_DIR}/new_desk.py" *)
 ---
 
 # Project Desk
 
-A way of working that makes every project answer three questions at any moment: **what state is it in, what
-was done, and how much work was it?** The answers live in plain Markdown files (the *desk*) that you, Claude,
-keep up to date, and that the user can open in Obsidian as a dashboard.
+The user opens the desk to see three things: **what state is the project in, what was done, and how much work was it?**
+They were not there while you worked, and you will not remember it in the next session. So what is not on the desk did not
+happen, as far as anyone can tell. That is why everything goes on it, the one-line fix included.
 
-The rules below are the method. Follow them in every project that has a desk.
+The desk is a folder of Markdown notes, one per project. You write to it with one tool:
 
-## Where desks live
-
-One folder per project: `<desk root>/<Project>/`. The desk root is the first of:
-
-1. a line `Desk root: <path>` in the project's or the user's `CLAUDE.md`,
-2. the `DESK_ROOT` environment variable,
-3. `Desks/` in the current Obsidian vault (the folder that holds `.obsidian/`), or `docs/desk/` inside the code repo
-   when there is no vault.
-
-Mention the path you chose once, the first time you create a desk.
-
-## 0. The grill gate (before anything else)
-
-On a new project, and on any big piece of work in an existing one (a new module, a new platform, a new release
-target, a work list longer than a day), **the first thing is the grill**. Ask one question per turn, always with
-your recommendation; never ask what the code, the notes or the web can answer; close 11 branches in order
-(problem · users and payers · one goal · scope · flow · data and access · screens and copy · tech · time and cost ·
-pre-mortem · tomorrow morning). Answers go into the `Grill.md` record as they come. **No repo, no scaffold, no code
-until the ★ branches are closed and the user has read the record and said "correct".** The finish test: *could a
-developer who knows nothing about this project build v1 from the record alone, without asking a single question?*
-All rules, the decision tree, the detail checklist and the record format: [`grill.md`](grill.md).
-
-## The desk
-
-| File (`<Project>/`) | What it is for | Who writes it |
-|---|---|---|
-| `Desk.md` | The status page: goal, category order, decisions waiting on the user, status table. Its ` ```desk ` block registers the project with the dashboard | You, in every meaningful session |
-| `Kanban.md` | The task tree: lanes Doing · To test · `1.`..`N.` categories (each with a **Done when**) · work lists · Done · Later, and under every task its subtasks. Also opens as an Obsidian Kanban board | You; the user from the dashboard |
-| `Worklog.md` | The permanent record of every piece of work. **Append only: never delete or edit a line.** One `## 2026-11-07` heading per day | You, every time something is finished |
-| `Decisions.md` | Decision · why · who · date | You |
-| `Later.md` | Ideas that do not go into the code until the current goal is done | You |
-| `Notes.md` | The user's free notes. Read them; when one becomes work, move it to the Kanban and mark it "→ Kanban" | The user |
-| `Grill.md` | The grill gate's record: 11 branches, decisions, gate state ([`grill.md`](grill.md)) | You, during the grill |
-| `<Topic> Plan.md` | The detailed plan of one big work list, and at the end its work report | You |
-
-**Dashboard.** With the *Project Dashboard* Obsidian plugin (in this repo), every note named `Desk.md` that holds a
-` ```desk ` block becomes a project: a ribbon icon opens **Projects**, a project opens its screen: what is next, a
-year grid of the hours Claude Code worked on it (measured from the session transcripts) and of its commits, the task
-tree, and for the chosen task its details, what it waits for, its commits and its worklog entries. The user can tick,
-add and edit tasks and approve decisions there, so **read `Kanban.md` and `Decisions.md` again before you edit them**. A ` ```projects ` block in any note shows
-the project cards. Without Obsidian the desk is still plain Markdown and the method works the same.
-
-```desk
-title: Example App v1
-subtitle: One sentence: what "done" means
-tag: EXAMPLE
-repo: ~/code/example-app
-start: 2026-11-08
-end: 2026-12-01
-measure: Status
-note: v1 rule: no new features; what exists works flawlessly first.
+```bash
+python3 "${CLAUDE_SKILL_DIR}/desk.py" status        # below: desk.py
 ```
 
-## Setting up a desk
+The tool keeps the board and the worklog in step, dates the entries, adds the changed files and commits by itself, and refuses
+to close a task while something under it is open. Use it instead of editing those two notes by hand. `desk.py --help` lists
+everything; `--desk NAME` picks a project when you are not in its folder.
 
-1. After the grill gate opens on a new project (and the repo exists), or when the user says "set up a desk for this".
-2. Take the values from `Grill.md`, or from the conversation: folder name, title, one-sentence goal, repo path,
-   start and target date, categories. If something is missing, **do not ask; use the defaults**: the seven v1
-   categories below, no target date (no timeline bar). Ask a single question only if the goal itself is unclear.
-3. Run:
-   ```bash
-   python3 <this skill's folder>/new_desk.py --name "<Project>" --title "<Project> v1" --goal "<goal>" \
-     --tag "<TAG>" --repo "<local repo>" --start YYYY-MM-DD --end YYYY-MM-DD \
-     [--category "Name|done when" ...] [--root <desk root>]
-   ```
-   The script never overwrites an existing file. If `Desk.md` already exists without a ` ```desk ` block, add the
-   block by hand.
-4. Tell the user where it is and what the first task is (the Kanban's Doing lane).
+## Every piece of work, large or small
 
-**Default v1 categories** (the first goal of any project is not new features but that what exists works):
-UI / UX · Function and tests · Security · Data and backups · Performance and load · Release and monitoring · Docs.
-Each has a measurable *Done when* (see `new_desk.py`).
+**1. Look.** `desk.py status` at the start: what is next, what waits for the user, what is not written down yet. What the user
+tagged `#today` comes first, then `#urgent`. Do not set or remove those tags yourself unless asked.
 
-## The task tree
+**2. Plan, before you touch a file.** Read the code first, then put the task on the board with its plan:
 
-Work is a tree. A subtask is an indented task, with one tab per level, at any depth. Details go on indented lines
-without a checkbox, right under the task and above its subtasks:
-
-```markdown
-- [ ] **Share link:** a recipe opens without an account, read only
-	Done when a guest on a phone sees the recipe and cannot change it. [[Share Link Plan]]
-	- [x] **Link token:** random per recipe, can be revoked → ✅ `f2d90b4`
-	- [ ] **Guest page:** the recipe without the app around it
-		- [ ] **Hide owner actions:** no edit, no delete
-	- [ ] **Revoke button:** the old link says why
+```bash
+desk.py add --start --lane "Doing" <<'EOF'
+- Revoke button: the owner can turn a share link off
+  Now: a link works forever, `share.ts` has no check.
+  Change: `revoked_at` on the link, a button on the recipe page, the old link says why.
+  Files: `share.ts`, `recipe-page.tsx`, one migration.
+  Done when: a revoked link shows the reason to a guest, and a test proves it.
+  - Migration and check
+  - Button on the recipe page
+  - Test as a guest
+EOF
 ```
 
-- **Nothing closes before what is under it.** Never tick a task that still has an open task below it. The dashboard
-  locks it, and counts a hand-made tick like that as not done.
-- **Work from the leaves up.** The next task is always one with nothing open under it. Finish the subtasks, verify the
-  parent's own "done when", then tick the parent.
-- **Split before you start.** A task that takes more than about half a day, or has parts that are verified separately,
-  gets subtasks first. Three to seven per task; a subtask that is one line of code is too small.
-- **What turns up on the way goes where it belongs:** something the task cannot finish without becomes its subtask;
-  anything else becomes a task of its own.
-- New work under a finished task reopens the task and everything above it.
-- `#today` at the end of a line is the user's choice for today: those tasks come first. `#urgent` comes next. Do not add or
-  remove either yourself unless asked.
-- Every task says enough for someone who was not there: a short bold title, then what and why. Progress is told by
-  its subtasks, not by a growing line of text.
+List items become tasks and subtasks; lines without a dash are the plan of the task above them. If the task is on the board
+already: `desk.py start "Revoke button"`, and add its plan with `desk.py note` if it has none. For a typo, one line of plan
+is enough. A bug you meet on the way gets its own task *before* you fix it: under the current task if that cannot be finished
+without it (`--under`), in a lane of its own otherwise.
 
-## The loop (every project with a desk)
+**3. Do it, leaves first.** The next task is always one with nothing open under it. Split a task that takes more than half a day
+or whose parts are checked separately, into three to seven. If the plan turns out wrong, write that into the task (`note`)
+and go on from there.
 
-**0. Grill.** A big piece of work or a new goal goes through the grill gate first. No step 1 before it opens.
+**4. Check it.** A test, a script that proves it, a screenshot you looked at. "It should work" is not a check.
 
-**Plan before every task, no exceptions.** Before touching code, files or a release, the task is written into the
-plan (`<Topic> Plan.md`, or as a Kanban item): *what the code has now → what will change → files → done when*.
-Small fixes, the user's "do this too" and side bugs found on the way included: a new bug gets its item first, then
-the fix. When the task is done, the same item gets the commit and how it was verified; a one-line summary is not
-enough, the detail stays in the plan. In work without a desk, write the short plan to the user first, then do it.
+**5. Write it down, right away, not at the end of the session.**
 
-**1. List → plan.** When the user gives a list of work, save the raw text as it is (e.g. `raw/YYYY-MM-DD-<project>-<topic>.md`
-or at the bottom of the plan). Read the code, then write `<Topic> Plan.md`: first the **decisions** (D1, D2… table:
-question · recommendation · why), then the **build order**, then for every item *what the code has now → what will
-change → files → done when*. Open a lane for the list on the Kanban (one `- [ ]` per item, its build steps as subtasks). Do not invent what you
-do not know: write "unclear".
+```bash
+desk.py done "Migration and check" <<'EOF'
+A revoked link now answers 410 with the reason, so a guest knows it is not a broken link. Checked: share.spec.ts 6/6, and
+the migration up and down on a copy of the data.
+EOF
+```
 
-**2. Decisions first.** Before building, ask all the decisions at once (recommended option first, marked
-"(Recommended)"). Write the answers into the plan and `Decisions.md`.
+What was done, why, how it was checked; in plain words, for someone who was not there. Say what you did not check or what
+failed; a wrong "done" costs the user more than an open task. Write in the language of the desk (a desk with `Masa.md` is
+Turkish), because the user reads it, not you. Parents do not close by themselves: check their own *done when*,
+then `done`.
 
-**3. Build, in order, leaves first.** When a task is done: on the Kanban `- [x] … → ✅ \`commit\``, and a Worklog entry in plain
-words (what, why, how it was verified, commit, whether it is live).
+Which command:
 
-**4. Verify.** Every item gets an automated test or a scripted proof; check screens with a screenshot. After a big
-round, a **security pass** (two or three independent reviews: the changes · authorization and tenant checks on
-every endpoint · identity and infrastructure); confirm each finding in the code, fix it, list it in the report.
+| What happened | Command |
+|---|---|
+| A task on the board is finished | `done "Task"` |
+| Something small that was not on the board (a typo, a config value, a version bump) | `did "Short title"`: adds it finished, and logs it |
+| Worth knowing, but no task: a release, a finding, a failed attempt, a correction of an earlier entry | `log "Short title"` |
+| You chose between ways to do it | `decide "What"`, the reason on stdin; `--by user` if the user chose |
+| An idea that does not belong to the current goal | `later "Idea"` |
 
-**5. To test.** Everything you cannot try yourself (live accounts, a phone, a printer, real e-mail) goes to the
-Kanban's "To test" lane. When the user tries it: `[x]` + "tried by <user>, works (date)".
+Count the pieces of work the way the user would: "fix the total, there is a typo in the readme, and bump the version" is three
+tasks and three entries, even if it took one minute and one commit. When you write down several in a row, say which files
+belong to which (`did "Typo in the readme" --files README.md`); a file that two of them share may be named twice. Commit as you normally would; the hash finds its way to the entry and the task, whether you
+commit before or after.
 
-**6. Report.** At the end of a round, a **work report** at the top of the plan: *In numbers* (commits · files · lines
-· migrations · tests · releases; measure with `git diff --shortstat <start>..HEAD` and `git log --oneline | wc -l`,
-never estimate) · *What changed, section by section* · *Full breakdown* (table: item · what was done · commit ·
-files; every test file and result, every test run, small tasks and tooling too, so no work goes unseen) ·
-*Security* (severity · finding · status) · *Tests* · *To test* · *deliberately left open*. When the user asks "what
-did you do, how much did we get done", this is the answer.
+**A guard watches this.** A hook follows which files and commits change in the project. If you finish your answer while some of
+it is not written down, you get the list and write it down before you go on. Do not write an empty sentence to get past it: the
+entry is for the user. If a change on the list is not yours, say that in a `log` entry.
 
-**7. Mistakes.** An important bug (a security hole, silent corruption, a bug that hides itself) is written down as a
-**principle** in the user's notes (e.g. a `mistakes/` folder), not as the story of the incident.
+## A list of work
 
-**8. Closing.** `Desk.md`'s "Now" and status table are current, everything is committed and pushed. The dashboard
-reads the files, so nothing else is needed.
+1. Keep the user's text as they wrote it, at the bottom of a new note `<Topic> Plan.md` in the desk's folder.
+2. Read the code. Then write the plan above it: the **decisions** first (a table: question · your recommendation · why), then the
+   **order**, then for every item *now → change → files → done when*. Write "unclear" where you do not know.
+3. Put every item on the board, its steps as subtasks, with a link to the plan (`[[<Topic> Plan]]`).
+4. Ask all decisions at once, the recommended option first. Record the answers (`decide --by user`).
+5. Work through it as above. What you cannot try yourself (a phone, a live account, a printer, real e-mail) goes to the lane
+   "To test" with `🔵 yours` at its end.
+6. After a big round look at security: the changes themselves, permissions on every endpoint, identity and infrastructure.
+   Confirm each finding in the code before you fix or report it.
+7. Finish with a **work report** at the top of the plan, see [`files.md`](files.md). `desk.py report --since DATE` measures the numbers.
 
-## "While I'm away": prepare → "go" → report
+## Starting a project or a big piece of it
 
-The user writes down what they want done; you ask your questions until every task can be done alone; when they
-leave they say "go", and you work until they are back. This is the default way of working in a project with a desk.
+A new project, module, platform or release starts with the grill: one question per turn, each with your recommendation, until a
+developer who knows nothing about it could build it from the record. No repo, no scaffold and no code before the user has read
+the record and said "correct". Read [`grill.md`](grill.md) before the first question.
 
-**A. Collect.** When the user writes work: the raw text is saved, every task becomes a Kanban `- [ ]` item (or goes
-into a plan). If an older item already describes the same work, update it instead of adding a new one.
+Then set up the desk (also when the user just says "set up a desk"). Take what you need from the record or the conversation and
+use the defaults for the rest; ask only if the goal itself is unclear.
 
-**B. Prepare (while the user is here).** Sort every open item (in a tree: every leaf) and tag the end of it:
-- `🟢 ready`: code, docs, tests, measurements; no decision needed, or it has been made. Can be done alone.
-- `🟡 question`: needs the user's decision (product behaviour, money, copy, scope, anything hard to undo). Write the question.
-- `🔵 yours`: only the user can do it (try on a phone or camera, log in to an account or a payment panel, talk to
-  another person). It goes to "To test" or to the "From you" list on the desk.
+```bash
+python3 "${CLAUDE_SKILL_DIR}/new_desk.py" --name "Recipe Box" --title "Recipe Box v1" --goal "What done means, in one sentence" \
+  --repo ~/code/recipe-box --start 2026-11-02 --end 2026-12-14 --root "<desk root>"
+```
 
-Then ask **all** the `🟡` questions together (batches of at most four, recommendation first, each question
-understandable on its own). Answers go to `Decisions.md` and the item, which becomes `🟢`. The goal: before the user
-leaves, **every `🟡` → `🟢`**. If an item needs a permission (a production server, a release), ask for it explicitly
-in this round and record it in `Decisions.md` as "for this round"; it does not carry over to the next one. Finish with
-a one-screen summary: "N items ready, M are yours; say 'go' and I'll do them in this order".
+`--repo` matters: without it neither the guard nor the dashboard can follow the code. The desk root is the `Desk root: <path>`
+line in a `CLAUDE.md`, else `$DESK_ROOT`, else `Desks/` in the user's Obsidian vault, else `docs/desk/` in the repo. Say once
+where you put it.
 
-**C. "go" (while the user is away).** No questions; every `🟢` item, in order:
-- Each item: plan → build → verify (test, measurement, screenshot) → commit and push → Kanban `[x]` + Worklog + close the old item.
-- A new decision on the way does **not** stop you: if it can be undone, continue with the recommended option and write
-  "Claude's call, for the user to confirm" in `Decisions.md`, in exactly those words and one row per decision: the dashboard
-  finds the row by them and the user approves it with a click; if it cannot be undone, turn the item back into `🟡`,
-  skip it, move on.
-- Long runs go to the background; while waiting, take the next independent item. Use helper agents only on separate
-  sets of files (and never two end-to-end test runs against the same dev server at once).
-- **Not done** unless explicitly permitted in the prepare round: releases the project reserves for the user,
-  writes to a production database or schema pushes, restarts/firewall/package updates on a production server,
-  money and payments, messages or e-mail to other people, rotating secrets, deleting things. Prepare them and put
-  them on the "From you" list.
-- An error, a red test, something unexpected: solve it yourself; if you cannot, leave the item with a note and move
-  on. The round never stalls on a single item.
+## When the user leaves you to work alone
 
-**D. Report (when the user is back).** The work report (step 6) at the top of the plan or the desk, plus three lists:
-**done** (commit, test) · **from you** (release command, things to try, decisions) · **skipped** (why).
-A short summary in the chat, with the release command if there is one.
+Read [`away.md`](away.md): prepare (every question asked while they are still here), "go" (work without asking), report.
 
 ## Rules
 
-- **Plan first, then work:** nothing is done that is not in the plan; the item is opened before the work, not
-  written up after it.
-- No line in the Worklog is ever deleted or edited; a wrong entry gets a "correction" line below it.
-- A Kanban item starts with a short bold title (`**Title:** detail`): the dashboard shows the bold part as its label.
-- Category lanes are `## 1. Name`, their first item `- [ ] **Done when:** …` (not counted; the dashboard shows it as
-  the category's definition of done).
-- Lanes named "Later" or "Parked" do not count towards progress.
-- The category table on the desk is `| 1 | Name | 🟢 open |`.
-- Numbers are measured, never estimated; what was not measured says "not measured".
-- Commits are the user's: do not add yourself as a co-author unless the user wants it.
+- The user edits the same notes from the dashboard. Read a note again before you change it by hand.
+- The worklog is only added to. A wrong entry stays, with a correction below it.
+- A task title is short and bold, then a colon and the detail. The formats of all notes: [`files.md`](files.md).
+- Numbers are measured. What was not measured says so.
+- `Desk.md` is what the user opens first: when a category, the goal or the status table changes, bring it up to date.
+- Before you end a session in which you worked: `desk.py check`. It finds tasks closed over open work, parents that can be
+  closed and commits nobody wrote down.
+- An important bug (a security hole, silent corruption, one that hid itself) is also written down as a principle where the user
+  keeps such notes, not as the story of that day.
+- Commits are the user's. Leave out the `Co-Authored-By` line, also where your tool adds it by default, unless the user wants it.
+- No tool, no Python? Then write the same things by hand, in the formats of `files.md`.

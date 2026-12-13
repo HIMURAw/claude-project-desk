@@ -20,7 +20,9 @@ Yazılı plana göre çalışan bir Claude Code skill'i ve her projenin ne durum
 - **Yapmadan önce sorar.** Her turda tek soru ve bir öneri; projeyi hiç bilmeyen bir geliştirici yazılı tutanakla yapabilecek
   hale gelene kadar.
 - **Her işi planlar,** küçük düzeltmeler dahil: kodda ne var, ne değişecek, ne zaman bitmiş sayılır.
-- **Her şeyi yazar.** Ne yapıldı, neden, nasıl doğrulandı, hangi commit.
+- **Her şeyi yazar,** bir yazım hatasını bile: ne yapıldı, neden, nasıl doğrulandı, hangi dosyalar, hangi commit.
+- **Unutamaz.** Bir kanca projede neyin değiştiğini izler. Yazılmamış bir şey varken Claude cevabını bitiremez, geri gönderilir;
+  oturum yarıda kapanırsa eksiği sonraki oturum tamamlar.
 - **Sen yokken çalışır.** Bütün sorular baştan; "yap" deyip çıkarsın. Açık iznin olmadan yayınlamaz, ödemez, silmez, kimseye
   mesaj atmaz.
 
@@ -45,7 +47,7 @@ Yazılı plana göre çalışan bir Claude Code skill'i ve her projenin ne durum
 curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash
 ```
 
-Skill'i Claude Code'a kurar, Obsidian kasalarını listeler ve panoyu seçtiğin kasaya koyar. Obsidian'ı yeniden başlat, sol
+Skill'i ve bekçisini Claude Code'a kurar, Obsidian kasalarını listeler ve panoyu seçtiğin kasaya koyar. Obsidian'ı yeniden başlat, sol
 şeritteki pano simgesine bas. Güncellemek için aynı satırı yeniden çalıştır. `git` ve `python3` ister; Linux ve macOS.
 
 Sonra Claude Code'da *"grill me"* (beni sorgula) de ya da panoda **Yeni proje**'ye bas.
@@ -53,7 +55,7 @@ Sonra Claude Code'da *"grill me"* (beni sorgula) de ya da panoda **Yeni proje**'
 <details>
 <summary>Diğer kurulum yolları</summary>
 
-**Yalnız skill, Claude Code eklentisi olarak** (Windows'ta da):
+**Yalnız skill ve bekçisi, Claude Code eklentisi olarak:**
 
 ```
 /plugin install project-desk --marketplace HIMURAw/claude-project-desk
@@ -64,7 +66,7 @@ içindeki `main.js`, `manifest.json` ve `styles.css` dosyalarını `<kasan>/.obs
 Ayarlar → Topluluk eklentileri'nden **Project Dashboard**'u aç.
 
 **Klondan:** `./install.sh --vault ~/Notes` (sormadan), `--no-vault` (yalnız skill), `--project ~/code/my-app` (tek proje için
-skill).
+skill), `--no-guard` (kancasız; sonradan `desk.py guard off` ile de kapanır).
 
 </details>
 
@@ -73,12 +75,13 @@ Obsidian şart değil: onsuz masa düz Markdown'dır ve yöntem aynı çalışı
 ## Gizlilik
 
 Hiçbir şey bilgisayarından çıkmaz. Pano git'i ve Claude Code'un zaten tuttuğu oturum dosyalarını okur, yalnız başlangıç ve bitiş
-saatlerini saklar. Hesap, sunucu, izleme yok.
+saatlerini saklar. Bekçi yalnız değişen dosyaların adını `~/.claude/project-desk` içinde tutar, içeriğini asla; masası olmayan
+projede sessizdir. Hesap, sunucu, izleme yok.
 
 ## Devamı
 
 - [Pano](docs/dashboard.tr.md): bütün özellikler, klavye, saatlerin nasıl hesaplandığı
-- [Yöntem](docs/method.tr.md): sorgu kapısı, masa, döngü, ben yokken turu
+- [Yöntem](docs/method.tr.md): sorgu kapısı, masa, bekçi, döngü, ben yokken turu
 - [Örnek masa](examples/Desks/Recipe%20Box/), projenin birkaç hafta sonrası
 - [Değişiklikler](CHANGELOG.md) · [Katkı](CONTRIBUTING.md) (İngilizce)
 

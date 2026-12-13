@@ -50,7 +50,25 @@ python3 ~/.claude/skills/project-desk/new_desk.py --name "Recipe Box" --title "R
 Claude runs this itself; the desk root comes from a `Desk root: <path>` line in your `CLAUDE.md`, `$DESK_ROOT`, or
 `Desks/` in your vault.
 
-## 3. The loop
+## 3. Nothing gets lost
+
+Telling Claude to keep a log works until the day it forgets. So the record does not depend on its memory:
+
+- **One tool writes the notes.** `desk.py done "Task"` ticks the task, dates it, adds a worklog entry with the words Claude wrote
+  and the files and commits as git saw them. It refuses to close a task while something under it is open. `desk.py did` does the
+  same for small things that were never on the board.
+- **A guard watches the project.** Claude Code's hooks tell it which files Claude edited and what its commands changed. Your own
+  edits between two messages and pulled commits do not count.
+- **Plan first.** If Claude changes code without a started task, it is told so at once.
+- **No answer before the record.** When Claude wants to finish and something is not written down, it is sent back with the list. If it
+  still does not describe the work after two reminders, the desk writes the entry itself from the list of files and commits. The same
+  happens when a session ends or crashes halfway.
+- **`desk.py check`** finds tasks closed over open work and commits nobody wrote down.
+
+A commit made after the entry links itself to it and to the task. The guard needs `repo:` in the desk block, and git. Switch it
+with `desk.py guard on` and `off`.
+
+## 4. The loop
 
 Give Claude a list of work and it will:
 
@@ -63,7 +81,7 @@ Give Claude a list of work and it will:
 6. finish with a **work report** measured from git: commits, files, lines, tests, a full breakdown, security
    findings, what is left for you.
 
-## 4. While you are away
+## 5. While you are away
 
 Write down what you want done. Claude tags every item `🟢 ready`, `🟡 question` or `🔵 yours`, asks every question in
 one go and asks for any permission the work needs (a release, a production server) for this round only. You say

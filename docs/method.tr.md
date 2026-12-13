@@ -22,14 +22,30 @@ Her projenin ilk hedefi aynıdır: yeni özellik değil, var olanın çalışmas
 bir *bitti ölçüsü* olan yedi kategoriyle açılır: UI / UX · İşlev ve test · Güvenlik · Veri ve yedek · Performans ve yük ·
 Yayın ve izleme · Belgeler.
 
-## 3. Döngü
+## 3. Hiçbir şey kaybolmaz
+
+Claude'a "deftere yaz" demek, unuttuğu güne kadar işe yarar. Bu yüzden kayıt onun hafızasına bırakılmaz:
+
+- **Notları tek araç yazar.** `desk.py done "İş"` işi işaretler, tarihini yazar, Claude'un anlattığını git'in gördüğü dosya ve
+  commit'lerle deftere ekler. Altı açık işi kapatmaz. `desk.py did` panoda olmayan küçük işler için aynısını yapar.
+- **Bir bekçi projeyi izler.** Claude Code'un kancaları hangi dosyaların düzenlendiğini, komutların neyi değiştirdiğini söyler. İki
+  mesaj arasında senin yaptığın değişiklikler ve çekilen commit'ler sayılmaz.
+- **Önce plan.** Başlatılmış iş yokken koda dokunulursa Claude'a hemen söylenir.
+- **Kayıt yoksa cevap bitmez.** Yazılmamış iş varken bitirmek isterse listeyle geri gönderilir. İki hatırlatmadan sonra da anlatmazsa
+  masa, kaydı dosya ve commit listesinden kendisi yazar. Oturum kapanır ya da çökerse de aynısı olur.
+- **`desk.py check`** altı açıkken kapatılmış işleri ve kimsenin yazmadığı commit'leri bulur.
+
+Kayıttan sonra atılan commit kendiliğinden o kayda ve işe bağlanır. Bekçi için masa bloğunda `repo:` ve git gerekir. Açıp kapatmak:
+`desk.py guard on`, `desk.py guard off`.
+
+## 4. Döngü
 
 Claude'a bir iş listesi verince: ham listeni kaydeder, kodu okuyup plan yazar (önce kararlar, sonra yapım sırası, sonra
 her madde için *kodda ne var → ne değişecek → dosyalar → bitti ölçüsü*), bütün kararları bir kerede önerisiyle sorar,
 sırayla yapar (her madde Kanban'da commit'iyle işaretlenir ve deftere yazılır), her maddeyi testle ya da betikle
 doğrular, kendi deneyemediğini "To test" şeridine koyar ve git'ten ölçülmüş bir **iş raporuyla** bitirir.
 
-## 4. Sen yokken
+## 5. Sen yokken
 
 Yapılacakları yaz. Claude her maddeyi `🟢 hazır`, `🟡 soru` ya da `🔵 sende` diye etiketler, bütün soruları bir kerede
 sorar ve gereken izinleri (yayın, canlı sunucu) yalnız bu tur için ister. **"yap"** deyip çıkarsın; o, hazır maddelerin

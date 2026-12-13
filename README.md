@@ -20,7 +20,9 @@ A Claude Code skill that works from a written plan, and an Obsidian dashboard th
 - **It asks before it builds.** One question at a time, each with a recommendation, until a developer who knows nothing
   about the project could build it from the written record.
 - **It plans every task,** small fixes included: what the code has now, what will change, when it is done.
-- **It writes everything down.** What was done, why, how it was checked, which commit.
+- **It writes everything down,** a typo included: what was done, why, how it was checked, which files, which commit.
+- **It cannot forget to.** A hook follows what changes in the project. While something is not written down, Claude is sent back
+  before it can finish its answer; and if a session dies halfway, the next one fills the gap.
 - **It works while you are away.** All questions up front, then you say "go" and leave. It never releases, pays, deletes
   or messages anyone without your explicit permission.
 
@@ -45,7 +47,7 @@ A Claude Code skill that works from a written plan, and an Obsidian dashboard th
 curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash
 ```
 
-It installs the skill for Claude Code, lists your Obsidian vaults and puts the dashboard in the one you pick. Restart
+It installs the skill and its guard for Claude Code, lists your Obsidian vaults and puts the dashboard in the one you pick. Restart
 Obsidian, and click the dashboard icon in the left ribbon. Run the same line again to update. It needs `git` and
 `python3`, on Linux or macOS.
 
@@ -54,7 +56,7 @@ Then either say *"grill me"* in Claude Code, or press **New project** in the das
 <details>
 <summary>Other ways to install</summary>
 
-**Only the skill, as a Claude Code plugin** (Windows too):
+**Only the skill and its guard, as a Claude Code plugin:**
 
 ```
 /plugin install project-desk --marketplace HIMURAw/claude-project-desk
@@ -65,7 +67,7 @@ Then either say *"grill me"* in Claude Code, or press **New project** in the das
 `<your vault>/.obsidian/plugins/project-dashboard/`, then turn on **Project Dashboard** in Settings → Community plugins.
 
 **From a clone:** `./install.sh --vault ~/Notes` (no questions), `--no-vault` (skill only), `--project ~/code/my-app`
-(skill for one project).
+(skill for one project), `--no-guard` (without the hook; `desk.py guard off` switches it off later).
 
 </details>
 
@@ -74,12 +76,13 @@ Obsidian is optional: without it the desk is plain Markdown and the method works
 ## Privacy
 
 Nothing leaves your computer. The dashboard reads git and the session files Claude Code already keeps, and stores only start
-and end times. There is no account, no server and no telemetry.
+and end times. The guard keeps the names of changed files in `~/.claude/project-desk`, never their contents; it is silent in
+projects without a desk. There is no account, no server and no telemetry.
 
 ## More
 
 - [The dashboard](docs/dashboard.md): every feature, the keyboard, how the hours are counted
-- [The method](docs/method.md): the grill gate, the desk, the loop, the "while I'm away" run
+- [The method](docs/method.md): the grill gate, the desk, the guard, the loop, the "while I'm away" run
 - [An example desk](examples/Desks/Recipe%20Box/), a few weeks into a project
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 

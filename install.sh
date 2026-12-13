@@ -5,6 +5,7 @@
 #   ./install.sh --vault <dir>    the skill and the dashboard in that vault, no questions
 #   ./install.sh --no-vault       the skill only
 #   ./install.sh --project <dir>  the skill for one project (<dir>/.claude/skills) instead of every project
+#   ./install.sh --no-guard       without the hook that asks Claude to write down what it changed
 #
 # Also works without cloning first:
 #   curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash
@@ -15,12 +16,14 @@ REPO=https://github.com/HIMURAw/claude-project-desk
 SKILLS="$HOME/.claude/skills"
 VAULT=
 ASK=1
+GUARD=1
 
 while (($#)); do
     case "$1" in
     --project) SKILLS="$(cd "${2:?--project needs a folder}" && pwd)/.claude/skills"; shift 2 ;;
     --vault) VAULT="${2:?--vault needs a folder}"; ASK=0; shift 2 ;;
     --no-vault) ASK=0; shift ;;
+    --no-guard) GUARD=0; shift ;;
     -h|--help) echo "See the top of install.sh or $REPO#install"; exit 0 ;;
     *) echo "Unknown option: $1 (see --help)" >&2; exit 1 ;;
     esac
@@ -34,9 +37,13 @@ if [[ ! -f "$HERE/skills/project-desk/SKILL.md" ]]; then
 fi
 
 mkdir -p "$SKILLS/project-desk"
-cp "$HERE"/skills/project-desk/{SKILL.md,grill.md,new_desk.py} "$SKILLS/project-desk/"
-chmod +x "$SKILLS/project-desk/new_desk.py"
+cp "$HERE"/skills/project-desk/{SKILL.md,grill.md,away.md,files.md,new_desk.py,desk.py} "$SKILLS/project-desk/"
+chmod +x "$SKILLS/project-desk"/{new_desk,desk}.py
 echo "Skill:     $SKILLS/project-desk"
+# settings.json is backed up first and nothing else in it is touched; "desk.py guard off" takes it out again
+if ((GUARD)); then
+    python3 "$SKILLS/project-desk/desk.py" guard on || echo "The guard is not on; the skill works without it."
+fi
 
 # The vaults Obsidian knows about, one per line
 list_vaults() {

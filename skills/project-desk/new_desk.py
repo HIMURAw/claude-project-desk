@@ -235,6 +235,13 @@ Ideas that do not go into the code until this goal is done. One line each; after
     print("\n".join(report))
     with open(os.path.join(folder, "Desk.md"), encoding="utf-8") as f:
         text = f.read()
+    try:        # so that desk.py and the guard know it right away
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        sys.dont_write_bytecode = True
+        import desk
+        desk.register(folder)
+    except (ImportError, OSError):
+        pass
     if "```desk" not in text and "```pano" not in text:
         print("Note: Desk.md was already there without a ```desk block; add it by hand so the dashboard finds it:")
         print(block)

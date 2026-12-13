@@ -538,7 +538,11 @@ function parseWorklog(text) {
     const h = line.match(/^##\s+(.+)/);
     if (h) { day = { heading: h[1].trim(), date: headingDate(h[1]), entries: [] }; days.push(day); continue; }
     const m = day && line.match(/^- (.+)/);
-    if (!m) continue;
+    if (!m) { // a commit that came after the entry stands on its own line under it
+      const last = day && /^\s+\S/.test(line) && day.entries[day.entries.length - 1];
+      if (last) last.hashes.push(...hashesOf(line).filter((h) => !last.hashes.includes(h)));
+      continue;
+    }
     const own = m[1].match(/^(\d{4}-\d{2}-\d{2})\s*[·:—-]?\s*(.+)/); // an entry that carries its own date was written then, wherever it stands
     const raw = own ? own[2] : m[1];
     day.entries.push({ raw, text: plain(raw), hashes: hashesOf(raw), date: own ? own[1] : day.date });

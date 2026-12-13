@@ -330,3 +330,8 @@ test("report and the message for several tasks", () => {
   assert.ok(m.includes("/vault/Box/Decisions.md") && m.includes("I am away"));
   assert.ok(!core.promptForMany(cfg, nodes, "", false).includes("away"));
 });
+
+test("a commit under a worklog entry belongs to it", () => {
+  const [d] = core.parseWorklog("## 2026-12-13\n\n- **A:** x `1111111`\n\t- Files (1): `a.js`\n\t- Commit: `2222222` later\n- B\n");
+  assert.deepEqual(d.entries.map((e) => e.hashes), [["1111111", "2222222"], []]);
+});

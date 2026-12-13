@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.0.0 (2026-12-13)
+
+**The skill**
+- Nothing goes unrecorded: a guard follows which files and commits change in a project with a desk, and Claude cannot finish its
+  answer while some of it is not written down.
+- `desk.py`: one tool for the board, the worklog and the decisions. Closing a task ticks it, logs it, and adds files and commits.
+- Plan first: Claude is told at once when it changes code without a started task.
+- Sessions that end or crash halfway are completed by the next one.
+- The text is a third shorter; `away.md` and `files.md` hold the details.
+- The plugin brings its hooks; `install.sh` adds them to `settings.json` and keeps a backup. `--no-guard` leaves them out.
+
+**The dashboard**
+- A commit that came after its worklog entry shows up with it.
+
 ## 2.3.0 (2026-12-13)
 
 **Every project**
