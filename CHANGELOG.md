@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0 (2026-12-13)
+
+**The dashboard**
+- Click an empty day and write down work that left no trace (a meeting, another computer); the day shows it as added by hand.
+- Saved changes to a project's plan count as work, 15 minutes each when nothing else is near.
+- Days with little work are easier to see.
+
 ## 3.0.1 (2026-12-13)
 
 - The skill: four small rules of version 2 are back (a short plan where there is no desk, "tried by the user", push before

@@ -335,3 +335,20 @@ test("a commit under a worklog entry belongs to it", () => {
   const [d] = core.parseWorklog("## 2026-12-13\n\n- **A:** x `1111111`\n\t- Files (1): `a.js`\n\t- Commit: `2222222` later\n- B\n");
   assert.deepEqual(d.entries.map((e) => e.hashes), [["1111111", "2222222"], []]);
 });
+
+test("hours by hand for one day", () => {
+  const days = core.parseLogged("2026-11-18 3, 2026-11-19 1.5, nonsense, 2026-11-20 0, 2026-11-21 99");
+  assert.deepEqual(days, { "2026-11-18": 10800, "2026-11-19": 5400, "2026-11-21": 86400 });
+  assert.equal(core.loggedText(days), "2026-11-18 3, 2026-11-19 1.5, 2026-11-21 24");
+  assert.deepEqual(core.withLogged({ "2026-11-18": 80000, x: 1 }, days), { "2026-11-18": 86400, x: 1, "2026-11-19": 5400, "2026-11-21": 86400 });
+  const tr = "```pano\nbaslik: A\nsaatler: 2026-11-18 3\n```\n";
+  assert.equal(core.parseDeskBlock(tr).logged, "2026-11-18 3");
+  assert.equal(core.setDeskKey(tr, ["logged", "saatler"], ""), "```pano\nbaslik: A\n```\n");
+});
+
+test("a saved plan is a small trace and takes nothing from other projects", () => {
+  const { workSpans } = core, h = 3600;
+  assert.deepEqual(workSpans({}, [{ at: 100 * h, key: "A", plan: true }]).A, [[100 * h - 900, 100 * h]]);
+  const both = workSpans({ B: [[100 * h, 101 * h], [102 * h, 103 * h]] }, [{ at: 101.5 * h, key: "A", plan: true }]);
+  assert.deepEqual(both.B, [[100 * h, 103 * h]]);
+});

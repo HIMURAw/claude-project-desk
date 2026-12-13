@@ -27,7 +27,7 @@ const WORKLOG_FILES = ["Worklog.md", "İş Defteri.md"];
 const DECISION_FILES = ["Decisions.md", "Kararlar.md"];
 const DESK_FENCES = ["desk", "pano"];
 const LIST_FENCES = ["projects", "projeler", "project-dashboard"];
-const KEY_ALIASES = { baslik: "title", alt: "subtitle", etiket: "tag", baslangic: "start", bitis: "end", olcu: "measure", not: "note", gun: "days", ekstra: "extra" };
+const KEY_ALIASES = { baslik: "title", alt: "subtitle", etiket: "tag", baslangic: "start", bitis: "end", olcu: "measure", not: "note", gun: "days", ekstra: "extra", saatler: "logged" };
 
 /* ---------------- Language ---------------- */
 
@@ -49,7 +49,7 @@ const TEXT = {
     allProjects: "All projects", desk: "Desk", openDesk: "Open the desk note", openKanban: "Open the board note", openWorklog: "Open the worklog",
     tasksDone: "{a} of {b} tasks done", daysLeft: "{n} days left", dayLeft: "1 day left", dueToday: "due today", daysLate: "{n} days late", dayLate: "1 day late",
     quiet: "quiet for {n} days", next: "Next", nothingReady: "Nothing is ready to start.", allDone: "Every task is done.", 
-    hours: "Claude", work: "Work", overview: "Overview", lanes: "Lanes", workWeek: "{h} of work this week", extraHours: "Add hours without a trace", extraHint: "Meetings, paper, another computer. Added to the total of this project.", extraIn: "{v} added by hand", hoursWord: "Hours", openAll: "Show all", nothingYours: "Nothing is waiting on you.", workNote: "Work is worked out from the times of your commits, your messages and Claude's sessions, so it is an estimate.", howWork: "You and Claude together. Two traces of the project less than 1.5 hours apart count as work in between (coding, trying out, testing), unless you were on another project. A commit with nothing before it brings one hour along.", commits: "Commits", today: "Today", last7: "Last 7 days", total: "Total", busiest: "Busiest day", workedDays: "Days worked", firstDay: "First day", since: "since {d}",
+    hours: "Claude", work: "Work", overview: "Overview", lanes: "Lanes", workWeek: "{h} of work this week", extraHours: "Add hours without a trace", extraHint: "Meetings, paper, another computer. Added to this project.", extraDay: "Day", extraDayHint: "Leave it empty to add the hours to the total only.", addToDay: "Add hours", byHand: "{v} by hand", extraIn: "{v} added by hand", hoursWord: "Hours", openAll: "Show all", nothingYours: "Nothing is waiting on you.", workNote: "Work is worked out from the times of your commits, your messages and Claude's sessions, so it is an estimate.", howWork: "You and Claude together. Two traces of the project less than 1.5 hours apart count as work in between (coding, trying out, testing), unless you were on another project. A commit with nothing before it brings one hour along, a saved change to the plan 15 minutes.", commits: "Commits", today: "Today", last7: "Last 7 days", total: "Total", busiest: "Busiest day", workedDays: "Days worked", firstDay: "First day", since: "since {d}",
     none: "none", noHours: "No Claude Code sessions found for this project yet.", measuring: "Reading Claude Code sessions…",
     noHoursAll: "No Claude Code sessions found yet. Hours appear here after Claude works in a project's repo.", dayEmpty: "Nothing recorded on this day.",
     commitsN: "{n} commits", commit1: "1 commit", entriesN: "{n} worklog entries", entry1: "1 worklog entry",
@@ -91,7 +91,7 @@ const TEXT = {
     allProjects: "Bütün projeler", desk: "Masa", openDesk: "Masa notunu açar", openKanban: "Kanban notunu açar", openWorklog: "İş Defteri'ni açar",
     tasksDone: "{b} işin {a} tanesi bitti", daysLeft: "{n} gün kaldı", dayLeft: "1 gün kaldı", dueToday: "bugün bitiyor", daysLate: "{n} gün geçti", dayLate: "1 gün geçti",
     quiet: "{n} gündür hareket yok", next: "Sırada", nothingReady: "Başlanabilecek iş yok.", allDone: "Bütün işler bitti.", 
-    hours: "Claude", work: "Çalışma", overview: "Genel", lanes: "Bölümler", workWeek: "bu hafta {h} çalışma", extraHours: "Kayıt dışı saat ekle", extraHint: "Toplantı, kâğıtta plan, başka bilgisayar. Bu projenin toplamına eklenir.", extraIn: "{v} elle eklendi", hoursWord: "Saat", openAll: "Hepsini göster", nothingYours: "Senden beklenen bir şey yok.", workNote: "Çalışma saati commit'lerinin, mesajlarının ve Claude oturumlarının saatlerinden hesaplanır; tahmindir.", howWork: "Sen ve Claude birlikte. Projedeki iki iz arası 1,5 saatten kısaysa arada çalışıldığı sayılır (kodlama, deneme, test); o arada başka projedeysen sayılmaz. Öncesinde iz olmayan commit'e bir saat eklenir.", commits: "Commit", today: "Bugün", last7: "Son 7 gün", total: "Toplam", busiest: "En yoğun gün", workedDays: "Çalışılan gün", firstDay: "İlk gün", since: "{d} tarihinden beri",
+    hours: "Claude", work: "Çalışma", overview: "Genel", lanes: "Bölümler", workWeek: "bu hafta {h} çalışma", extraHours: "Kayıt dışı saat ekle", extraHint: "Toplantı, kâğıtta plan, başka bilgisayar. Bu projeye eklenir.", extraDay: "Gün", extraDayHint: "Boş bırakırsan yalnız toplama eklenir.", addToDay: "Saat ekle", byHand: "{v} elle", extraIn: "{v} elle eklendi", hoursWord: "Saat", openAll: "Hepsini göster", nothingYours: "Senden beklenen bir şey yok.", workNote: "Çalışma saati commit'lerinin, mesajlarının ve Claude oturumlarının saatlerinden hesaplanır; tahmindir.", howWork: "Sen ve Claude birlikte. Projedeki iki iz arası 1,5 saatten kısaysa arada çalışıldığı sayılır (kodlama, deneme, test); o arada başka projedeysen sayılmaz. Öncesinde iz olmayan commit'e bir saat, planda kaydedilen değişikliğe 15 dakika eklenir.", commits: "Commit", today: "Bugün", last7: "Son 7 gün", total: "Toplam", busiest: "En yoğun gün", workedDays: "Çalışılan gün", firstDay: "İlk gün", since: "{d} tarihinden beri",
     none: "yok", noHours: "Bu proje için henüz Claude Code oturumu bulunamadı.", measuring: "Claude Code oturumları okunuyor…",
     noHoursAll: "Henüz Claude Code oturumu bulunamadı. Claude bir projenin deposunda çalışınca saatler burada görünür.", dayEmpty: "Bu güne ait kayıt yok.",
     commitsN: "{n} commit", commit1: "1 commit", entriesN: "{n} defter kaydı", entry1: "1 defter kaydı",
@@ -419,6 +419,20 @@ const setToday = (text, ref, on) => setTag(text, ref, on, TODAY_MARK, LANG === "
 const editMany = (text, refs, fn) => [...refs].sort((a, b) => b.line - a.line).reduce((s, n) => fn(s, n), text);
 /** Without the tasks that sit under another task of the list. */
 const topOf = (nodes) => nodes.filter((n) => !nodes.some((m) => m !== n && ownTree(n, (p) => p === m)));
+
+/** Hours written down by hand for single days: "2026-11-18 3, 2026-11-19 1.5" as { day: seconds }, and back. */
+function parseLogged(text) {
+  const out = {};
+  for (const m of String(text || "").matchAll(/(\d{4}-\d{2}-\d{2})\s+(\d+(?:\.\d+)?)/g)) if (+m[2] > 0) out[m[1]] = Math.min(24, +m[2]) * 3600;
+  return out;
+}
+const loggedText = (days) => Object.keys(days).sort().filter((d) => days[d] > 0).map((d) => `${d} ${Math.round(days[d] / 36) / 100}`).join(", ");
+/** Measured days with the written ones on top; a day has 24 hours. */
+function withLogged(days, logged) {
+  const out = { ...days };
+  for (const d in logged) out[d] = Math.min(86400, (out[d] || 0) + logged[d]);
+  return out;
+}
 
 /** Sets or removes one line of a desk note's block; `names` is the English and the Turkish name of the key. */
 function setDeskKey(text, names, value) {
@@ -822,25 +836,26 @@ function guessSpans(prompts, commits, projects) {
    commits. Two traces of the same project close to each other mean the work went on in between (coding, trying it out,
    testing), unless there is a trace of another project in the gap. Coding comes before its commit, so a commit with nothing
    before it brings some time along. */
-const WORK = { gap: 5400, lead: 3600 }; // seconds; git-hours uses two hours for both
+const WORK = { gap: 5400, lead: 3600, planLead: 900 }; // seconds; git-hours uses two hours for the first two
 
-/** claude: { key: spans }, commits: [{ at, key }]. Returns { key: spans }. */
+/** claude: { key: spans }, commits: [{ at, key, plan }]; `plan` marks a commit of the project's notes. Returns { key: spans }. */
 function workSpans(claude, commits) {
   const all = [];
-  for (const k in claude) if (k !== "?") for (const [a, b] of claude[k]) all.push([a, b, k, false]);
-  for (const c of commits) all.push([c.at, c.at, c.key, true]);
+  for (const k in claude) if (k !== "?") for (const [a, b] of claude[k]) all.push([a, b, k, 0]);
+  for (const c of commits) all.push([c.at, c.at, c.key, c.plan ? WORK.planLead : WORK.lead, !!c.plan]);
   all.sort((x, y) => x[0] - y[0]);
   const out = {};
   let recent = []; // the last trace of every project
-  for (const [a, b, k, isCommit] of all) {
+  for (const [a, b, k, lead, plan] of all) {
     const list = out[k] || (out[k] = []), last = list[list.length - 1];
     const between = last && recent.some((r) => r.key !== k && r.to > last[1]);
     if (last && a - last[1] <= WORK.gap && !between) last[1] = Math.max(last[1], b);
     else if (last && a <= last[1]) last[1] = Math.max(last[1], b);
     else {
       const others = recent.filter((r) => r.key !== k && r.to <= a).map((r) => r.to); // the hour before a commit cannot reach into other work
-      list.push([isCommit ? Math.max(a - WORK.lead, last ? last[1] : 0, ...others) : a, b]);
+      list.push([lead ? Math.max(a - lead, last ? last[1] : 0, ...others) : a, b]);
     }
+    if (plan) continue; // one commit often saves the notes of several projects, so it does not say you left the other one
     recent = recent.filter((r) => r.key !== k);
     recent.push({ key: k, to: b });
   }
@@ -889,6 +904,10 @@ async function commitTimes(projects) {
     const me = ((await runGit(repo, ["config", "user.email"])) || "").trim();
     const mine = rows.filter((r) => r[1] === me); // in a shared repo the others' commits are not your hours
     for (const at of new Set((mine.length ? mine : rows).map((r) => r[0]))) out.push({ at, key });
+  }
+  for (const p of projects) { // planning is work too: the commits that changed the notes of the desk
+    const rows = p.notes ? ((await runGit(p.notes, ["log", "HEAD", "--pretty=%at", "--", "."])) || "").split("\n").filter(Boolean) : [];
+    for (const at of new Set(rows)) out.push({ at: +at, key: p.key, plan: true });
   }
   const ours = new Set(out.filter((c) => c.key !== NOWHERE).map((c) => c.at)); // a worktree or copy of a project's repo has the same commits
   return out.filter((c) => c.key !== NOWHERE || !ours.has(c.at));
@@ -1528,7 +1547,7 @@ class ProjectView extends ItemView {
       { title: t("openWorklog"), icon: "book-open", run: () => this.openNote(cfg.worklog) },
       null,
       { title: t("changeDate"), icon: "calendar", run: () => new DateModal(this.plugin, cfg).open() },
-      { title: t("extraHours"), icon: "clock", run: () => new HoursModal(this.plugin, cfg).open() },
+      { title: t("extraHours"), icon: "clock", run: () => new HoursModal(this.plugin, cfg, this.heat.day).open() },
       { title: t("report"), icon: "scroll-text", run: () => new ReportModal(this.plugin, cfg.folder).open() },
       { title: t("awayList"), icon: "clipboard-list", run: () => this.copyMany(sum.ready, true) },
       { title: t("shortcuts"), icon: "keyboard", run: () => new KeysModal(this.app).open() },
@@ -1599,10 +1618,14 @@ class ProjectView extends ItemView {
     const byDay = entriesByDay(this.log), shown = day ? byDay.filter((x) => x[0] === day) : byDay.slice(0, 12);
     const box = panel("is-log", day ? longDate(day) : t("lately"), null, () => this.goTab("log"));
     const rows = [];
-    if (day) rows.push({ note: [work && work[day] && `${t("work")} ${duration(work[day])}`, claude && claude[day] && `Claude ${duration(claude[day])}`, (this.commits || {})[day] && HEAT.commits.text(this.commits[day])].filter(Boolean).join(" · ") || t("dayEmpty") });
+    if (day) rows.push({ add: hours, note: [work && work[day] && `${t("work")} ${duration(work[day])}${cfg.logged[day] ? ` (${t("byHand", { v: duration(cfg.logged[day]) })})` : ""}`, claude && claude[day] && `Claude ${duration(claude[day])}`, (this.commits || {})[day] && HEAT.commits.text(this.commits[day])].filter(Boolean).join(" · ") || t("dayEmpty") });
     for (const [d, entries] of shown) { if (!day) rows.push({ note: longDate(d) }); for (const e of [...entries].reverse()) rows.push({ e }); }
     fillRows(this.fit, box, rows, (el, r) => {
-      if (r.note) return el.createDiv({ cls: "pdx-h", text: r.note });
+      if (r.note) {
+        const h = el.createDiv({ cls: `pdx-h ${r.add ? "has-button" : ""}`, text: r.note });
+        if (r.add) h.createEl("button", { cls: "pdx-addhours", text: t("addToDay"), attr: { type: "button" } }).onclick = () => new HoursModal(this.plugin, cfg, day).open();
+        return h;
+      }
       const row = el.createDiv({ cls: "pdx-line is-entry" });
       const bold = r.e.raw.match(/^\*\*(.+?)\*\*:?\s*/);
       row.createDiv({ cls: `pdx-line-name ${bold ? "" : "is-two"}`, text: bold ? plain(bold[1]).replace(/[:.]$/, "") : r.e.text });
@@ -2086,18 +2109,35 @@ class DateModal extends Modal {
 }
 
 class HoursModal extends Modal {
-  constructor(plugin, cfg) { super(plugin.app); this.plugin = plugin; this.cfg = cfg; this.v = cfg.extra ? String(cfg.extra) : ""; }
+  constructor(plugin, cfg, day) { super(plugin.app); this.plugin = plugin; this.cfg = cfg; this.day = day || ""; }
+  value() { const n = this.day ? (this.cfg.logged[this.day] || 0) / 3600 : this.cfg.extra; return n ? String(Math.round(n * 100) / 100) : ""; }
   onOpen() {
     this.titleEl.setText(t("extraHours"));
     const c = this.contentEl;
     c.addClass("pdx-modal");
-    new Setting(c).setName(t("hoursWord")).setDesc(t("extraHint")).addText((x) => { x.inputEl.type = "number"; x.inputEl.min = "0"; x.setValue(this.v).onChange((v) => (this.v = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    let hours;
+    this.v = this.value();
+    new Setting(c).setName(t("hoursWord")).setDesc(t("extraHint")).addText((x) => { hours = x; x.inputEl.type = "number"; x.inputEl.min = "0"; x.inputEl.step = "any"; x.setValue(this.v).onChange((v) => (this.v = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    new Setting(c).setName(t("extraDay")).setDesc(t("extraDayHint")).addText((x) => {
+      x.inputEl.type = "date"; x.inputEl.max = todayISO();
+      x.setValue(this.day).onChange((v) => {
+        const typed = this.v !== this.value();
+        this.day = v;
+        if (!typed) hours.setValue((this.v = this.value())); // shows what that day has; a number you typed stays
+      });
+    });
     new Setting(c).addButton((b) => b.setButtonText(t("save")).setCta().onClick(() => this.save()));
     this.scope.register([], "Enter", () => { this.save(); return false; });
   }
   async save() {
-    const n = Math.max(0, parseFloat(this.v) || 0);
-    await this.app.vault.process(this.app.vault.getAbstractFileByPath(this.cfg.desk), (s) => setDeskKey(s, ["extra", "ekstra"], n ? String(n) : ""));
+    const n = Math.max(0, parseFloat(String(this.v).replace(",", ".")) || 0), { day } = this;
+    if (day > todayISO()) return;
+    await this.app.vault.process(this.app.vault.getAbstractFileByPath(this.cfg.desk), (s) => {
+      if (!day) return setDeskKey(s, ["extra", "ekstra"], n ? String(n) : "");
+      const days = parseLogged((parseDeskBlock(s) || {}).logged);
+      days[day] = Math.min(24, n) * 3600;
+      return setDeskKey(s, ["logged", "saatler"], loggedText(days));
+    });
     this.close();
     this.plugin.refresh();
   }
@@ -2282,6 +2322,7 @@ class ProjectDashboardPlugin extends Plugin {
     this.setLanguage();
     this.store = { v: 1, roots: "", files: {} };
     this.perDay = new Map();
+    this.logged = new Map(); // folder: hours written by hand, per day
     await this.loadHours();
 
     // On Escape Obsidian jumps to the last note tab. In our pages the key only closes what is open in the page, so by the time it gets here it is done.
@@ -2456,8 +2497,10 @@ class ProjectDashboardPlugin extends Plugin {
     const at = (n) => (folder ? `${folder}/${n}` : n);
     const there = (names) => names.map(at).find((p) => this.app.vault.getAbstractFileByPath(p) instanceof TFile) || at(names[0]);
     const worklog = there(WORKLOG_FILES), decisions = there(DECISION_FILES);
+    const logged = parseLogged(b.logged);
+    this.logged.set(folder, logged);
     return {
-      desk, folder, worklog, decisions, kanban: at("Kanban.md"), title: b.title || folder.split("/").pop() || t("project"), subtitle: b.subtitle || "",
+      logged, desk, folder, worklog, decisions, kanban: at("Kanban.md"), title: b.title || folder.split("/").pop() || t("project"), subtitle: b.subtitle || "",
       repo: expandHome(b.repo).replace(/[\\/]+$/, ""), start: b.start || todayISO(), extra: Math.max(0, parseFloat(String(b.extra || "").replace(",", ".")) || 0), end: b.end || "", measures: b.measure ? [b.measure] : ["Status", "Durum tablosu"],
     };
   }
@@ -2517,12 +2560,15 @@ class ProjectDashboardPlugin extends Plugin {
     return this.perDay.get(key);
   }
   /** Seconds of work per day, yours and Claude's together. */
-  work(key) { const w = this.store.work; return (w && (key === null ? w.all : w.keys[key])) || {}; }
+  work(key) {
+    const w = this.store.work, days = (w && (key === null ? w.all : w.keys[key])) || {};
+    return (key === null ? [...this.logged.values()] : [this.logged.get(key)]).reduce((a, l) => (l && Object.keys(l).length ? withLogged(a, l) : a), days);
+  }
   /** Days before this one are an estimate. */
   guessedBefore() { return this.store.est ? this.store.est.before : null; }
   async measure() {
     if (!this.settings.hours || this.measuring) return;
-    const projects = (await this.projects()).map((p) => ({ key: p.folder, folder: p.folder, repo: p.repo, title: p.title, start: p.start }));
+    const projects = (await this.projects()).map((p) => ({ key: p.folder, folder: p.folder, repo: p.repo, title: p.title, start: p.start, notes: path.join(this.base, p.folder) }));
     if (!projects.length) return;
     this.measuring = true;
     const alive = () => projects.filter((p) => this.live(p.key)).map((p) => p.key).join(), was = alive();
@@ -2560,7 +2606,8 @@ class ProjectDashboardPlugin extends Plugin {
 
   /** Everything that comes from messages and commits: the estimate of Claude's older days, and the work hours. */
   async trace(historyFile, projects) {
-    const [prompts, commits] = await Promise.all([readHistory(historyFile), commitTimes(projects)]);
+    const [prompts, traces] = await Promise.all([readHistory(historyFile), commitTimes(projects)]);
+    const commits = traces.filter((c) => !c.plan);
     const named = projects.map((p) => {
       const first = commits.reduce((a, c) => (c.key === p.key && c.at < a ? c.at : a), Infinity);
       const start = Date.parse(p.start) / 1000 || Infinity;
@@ -2575,7 +2622,7 @@ class ProjectDashboardPlugin extends Plugin {
     for (const k in claude) claude[k] = claude[k].filter((x) => x[0] < before);
     for (const f of Object.values(this.store.files)) for (const k in f.sp) (claude[k] || (claude[k] = [])).push(...f.sp[k]);
     for (const k in this.store.manual || {}) (claude[k] || (claude[k] = [])).push(...this.store.manual[k]);
-    const work = workSpans(claude, commits), copy = (list) => list.map((x) => [...x]);
+    const work = workSpans(claude, traces), copy = (list) => list.map((x) => [...x]);
     this.store.work = {
       all: perDay(projects.flatMap((p) => copy(work[p.key] || []))),
       keys: Object.fromEntries(projects.map((p) => [p.key, perDay(copy(work[p.key] || []))])),
@@ -2623,4 +2670,4 @@ class ProjectDashboardSettings extends PluginSettingTab {
 }
 
 module.exports = ProjectDashboardPlugin;
-module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, gridSize, promptFor, deskFiles };
+module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };
