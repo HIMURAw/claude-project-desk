@@ -62,14 +62,12 @@ You ask for something the way you always do:
 
 Claude does the work, and this is in the worklog before it answers. From a real run:
 
-```markdown
 - **Fix total() for quantity 0:** a zero quantity item now adds nothing; a missing quantity still counts as one. Checked: 2 tests pass. `c0bd659`
-	- Files (2): `src/cart.js`, `test/cart.test.js`
+  - Files (2): `src/cart.js`, `test/cart.test.js`
 - **Fix readme typo:** "recieve" is now "receive". Checked in the diff. `c0bd659`
-	- Files (1): `README.md`
+  - Files (1): `README.md`
 - **Bump version to 1.2.1:** version went from 1.2.0 to 1.2.1. Checked in the diff. `c0bd659`
-	- Files (1): `package.json`
-```
+  - Files (1): `package.json`
 
 Claude writes the sentence; the files and the commit come from git.
 
