@@ -1,9 +1,9 @@
 {
   "id": "project-dashboard",
   "name": "Project Dashboard",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "minAppVersion": "1.5.0",
-  "description": "Progress dashboards for your projects from a Kanban board, a work log and git history, plus every project on one screen.",
+  "description": "Your projects as a tree of tasks, with the hours Claude Code spent on each of them.",
   "author": "HIMURAw",
   "authorUrl": "https://github.com/HIMURAw",
   "isDesktopOnly": true

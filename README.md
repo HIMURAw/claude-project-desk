@@ -2,11 +2,12 @@
 
 **A plan-first way of working with Claude Code.** Claude grills you before a single line of code, keeps every
 project on a desk of plain Markdown files, plans before every task, logs every piece of work, and can work through a
-whole list on its own while you are away. An Obsidian plugin turns the desk into a progress dashboard.
+whole list on its own while you are away. An Obsidian plugin shows every project as a tree of tasks, next to a
+year grid of the hours Claude worked on it.
 
 [Türkçe](README.tr.md)
 
-![The Project Dashboard for the example desk](docs/dashboard.webp)
+![A project: what is next, the hours Claude worked on it, and the task tree](docs/project.webp)
 
 ## Why
 
@@ -19,8 +20,11 @@ answer. This skill fixes the process rather than the prompts:
   written record alone.
 - **Every task is planned first,** small fixes and side bugs included: what the code has now → what will change →
   files → done when.
+- **Work is a tree, and nothing closes before what is under it.** A task can hold subtasks at any depth. While one of
+  them is open, the task above is locked.
 - **Every piece of work is logged** in an append-only worklog: what, why, how it was verified, the commit.
-- **Numbers are measured, never estimated.** The work report counts commits, lines and tests from git.
+- **Numbers are measured, never estimated.** The work report counts commits, lines and tests from git; Claude's hours
+  come from its own session files.
 - **"While I'm away" mode:** Claude asks all its questions up front, you say "go" and leave, it works through the
   list without asking and reports when you are back.
 
@@ -33,22 +37,40 @@ I built this for my own projects with Claude Code, where it has run every day si
 | [`skills/project-desk/SKILL.md`](skills/project-desk/SKILL.md) | The Claude Code skill: the desk, the loop, the "while I'm away" run, the rules |
 | [`skills/project-desk/grill.md`](skills/project-desk/grill.md) | The grill gate: rules, the 11-branch decision tree, the detail checklist, the record format |
 | [`skills/project-desk/new_desk.py`](skills/project-desk/new_desk.py) | Sets up a desk (Python 3, no dependencies) |
-| [`obsidian-plugin/project-dashboard/`](obsidian-plugin/project-dashboard/) | The Obsidian plugin: every project on one screen, and a dashboard per project |
+| [`obsidian-plugin/project-dashboard/`](obsidian-plugin/project-dashboard/) | The Obsidian plugin: every project on one screen, and the task tree, hours and commits of each |
 | [`examples/Desks/Recipe Box/`](examples/Desks/Recipe%20Box/) | A filled-in example desk, a few weeks into a project |
 
 ## Install
 
 ```bash
-git clone https://github.com/HIMURAw/claude-project-desk
-cd claude-project-desk
-./install.sh                          # the skill, for every project (~/.claude/skills)
-./install.sh --project ~/code/my-app  # or for one project only
-./install.sh --vault ~/Notes          # plus the dashboard plugin in your Obsidian vault
+curl -fsSL https://raw.githubusercontent.com/HIMURAw/claude-project-desk/main/install.sh | bash
 ```
 
-For the dashboard, turn on **Project Dashboard** in Obsidian's community plugins, and install the
-[Kanban](https://github.com/mgmeyers/obsidian-kanban) plugin for the board. Neither is required: without Obsidian the
-desk is plain Markdown and the method works the same.
+It installs the skill for Claude Code, lists your Obsidian vaults and puts the dashboard in the one you pick. Restart
+Obsidian, and click the dashboard icon in the left ribbon. Run the same line again to update. It needs `git` and
+`python3`, on Linux or macOS.
+
+Then either say *"grill me"* in Claude Code, or press **New project** in the dashboard.
+
+<details>
+<summary>Other ways to install</summary>
+
+**Only the skill, as a Claude Code plugin** (Windows too):
+
+```
+/plugin install project-desk --marketplace HIMURAw/claude-project-desk
+```
+
+**Only the dashboard, by hand** (Windows too): copy `main.js`, `manifest.json` and `styles.css` from
+[`obsidian-plugin/project-dashboard/`](obsidian-plugin/project-dashboard/) to
+`<your vault>/.obsidian/plugins/project-dashboard/`, then turn on **Project Dashboard** in Settings → Community plugins.
+
+**From a clone:** `./install.sh --vault ~/Notes` (no questions), `--no-vault` (skill only), `--project ~/code/my-app`
+(skill for one project).
+
+</details>
+
+Obsidian is optional: without it the desk is plain Markdown and the method works the same.
 
 ## How it works
 
@@ -80,7 +102,7 @@ One folder per project:
 | File | What it is for |
 |---|---|
 | `Desk.md` | Status: goal, category order, decisions waiting on you, status table, and the ` ```desk ` block |
-| `Kanban.md` | Doing · To test · numbered categories with a **Done when** · Done · Later |
+| `Kanban.md` | The task tree, in lanes: Doing · To test · numbered categories with a **Done when** · Done · Later |
 | `Worklog.md` | Every piece of work, append only, one heading per day |
 | `Decisions.md` | Decision · why · who · date |
 | `Later.md` | Ideas parked until the current goal is done |
@@ -107,7 +129,7 @@ Give Claude a list of work and it will:
 1. save your raw list, read the code and write `<Topic> Plan.md`: decisions first, then the build order, then for
    every item *what the code has now → what will change → files → done when*;
 2. ask all the decisions at once, with a recommendation for each;
-3. build in order: each finished item is ticked on the Kanban with its commit and gets a Worklog entry;
+3. build in order, subtasks before the task above them: each finished item is ticked on the Kanban with its commit and gets a Worklog entry;
 4. verify every item with a test or a scripted proof, and run a security pass after a big round;
 5. put what it cannot try itself (a phone, a live account) in the "To test" lane;
 6. finish with a **work report** measured from git: commits, files, lines, tests, a full breakdown, security
@@ -124,39 +146,63 @@ are back: what is done, what needs you, what was skipped and why.
 
 ## The dashboard
 
-The plugin finds every `Desk.md` with a ` ```desk ` block in your vault:
+The plugin uses your Obsidian theme's own colors and fonts, in English or Turkish. Every `Desk.md` with a ` ```desk `
+block in your vault is a project.
 
-- **Projects:** every project as a card: work done vs. time passed, days left or late, urgent items, days since the
-  last commit or worklog entry. Also as a ` ```projects ` block in any note, a home page say.
-- **A project's dashboard:** progress, timeline, what is being done now, categories with their *done when*, the commit
-  graph and lines changed from the repo, the latest worklog entries, and a box to add a task to the Doing lane.
+**The task tree.** `Kanban.md` holds it as ordinary indented tasks, so you, Claude and the
+[Kanban](https://github.com/mgmeyers/obsidian-kanban) plugin can all work on the same file:
+
+```markdown
+- [ ] **Share link:** a recipe opens without an account, read only
+	Done when a guest on a phone sees the recipe and cannot change it.
+	- [x] **Link token:** random per recipe, can be revoked → ✅ `f2d90b4`
+	- [ ] **Guest page:** the recipe without the app around it
+		- [ ] **Hide owner actions:** no edit, no delete
+```
+
+- A task with open work under it shows a lock instead of a checkbox, and tells you what it waits for.
+- Adding or reopening work under a finished task reopens everything above it.
+- **Next** is always a task that can really be started: nothing open under it, nothing it waits on you for.
+- Pick a task to read what it is: its details, what must finish first, its commits with their size, and what the
+  worklog says about it. Tick it, edit it or add subtasks right there.
+- Arrow keys move through the tree, Space ticks, Enter opens.
+
+![A finished task with its commit and its worklog entry](docs/task.webp)
+
+**Claude's hours.** A year grid like the one on GitHub, per project and for all of them together; switch it to commits,
+or click a day to see what was done. The hours are measured from the session files Claude Code keeps in
+`~/.claude/projects`:
+
+- time counts from your message to the end of Claude's answer; long breaks and the time Claude waits for you do not;
+- each stretch goes to the project whose files Claude was touching, so one session can work on several projects;
+- sessions running side by side count once.
+
+Nothing leaves your computer. Only start and end times are kept, in `hours.json` in the plugin's folder, so the grid
+survives when Claude Code deletes its old session files (after 30 days by default). Days from before that are gone, so
+the grid starts from your oldest session file. You can turn this off in the settings.
+
+**The block that registers a project:**
 
 ```desk
 title: Recipe Box v1
 subtitle: Ten home cooks save and share recipes every week
-tag: RECIPES
 repo: ~/code/recipe-box
 start: 2026-11-02
 end: 2026-12-14
-measure: Status
-note: v1 rule: no new features; what exists works flawlessly first.
 ```
 
-![A project's dashboard: progress against the schedule, counts, quick add](docs/project.webp)
-
-![Further down: measures, the activity graph and the latest worklog entries](docs/project-activity.webp)
-
-`repo` is optional (no commit graph without it), `end` too (no timeline bar). The plugin is desktop only, because it
-reads git.
+Only `title` is needed. `repo` brings the commits and the hours, `end` the schedule. A ` ```projects ` block shows all
+projects in any note, a home page say. The plugin is desktop only, because it reads git and the session files.
 
 The method started in Turkish, so the plugin also reads Turkish desks: `Masa.md`, `İş Defteri.md`, ` ```pano `,
 `Yapılıyor`, `Bitti`, `**Bitti ölçüsü:**`.
 
+**Development:** there is no build step, `main.js` is the source. `node --test` runs the tests.
+
 ## Credits
 
 The grill gate's discipline (one question per turn, a recommendation with each, look things up instead of asking, a
-written record) comes from Matt Pocock's [grill-me](https://github.com/mattpocock/skills) skill (MIT). The dashboard
-embeds the Kalam and Bricolage Grotesque fonts (SIL Open Font License).
+written record) comes from Matt Pocock's [grill-me](https://github.com/mattpocock/skills) skill (MIT).
 
 ## License
 

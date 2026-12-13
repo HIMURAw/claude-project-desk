@@ -38,7 +38,7 @@ All rules, the decision tree, the detail checklist and the record format: [`gril
 | File (`<Project>/`) | What it is for | Who writes it |
 |---|---|---|
 | `Desk.md` | The status page: goal, category order, decisions waiting on the user, status table. Its ` ```desk ` block registers the project with the dashboard | You, in every meaningful session |
-| `Kanban.md` | An Obsidian Kanban board: Doing · To test · `1.`..`N.` categories (each with a **Done when**) · work lists · Done · Later | You |
+| `Kanban.md` | The task tree: lanes Doing · To test · `1.`..`N.` categories (each with a **Done when**) · work lists · Done · Later, and under every task its subtasks. Also opens as an Obsidian Kanban board | You; the user from the dashboard |
 | `Worklog.md` | The permanent record of every piece of work. **Append only: never delete or edit a line.** One `## 2026-11-07` heading per day | You, every time something is finished |
 | `Decisions.md` | Decision · why · who · date | You |
 | `Later.md` | Ideas that do not go into the code until the current goal is done | You |
@@ -47,9 +47,11 @@ All rules, the decision tree, the detail checklist and the record format: [`gril
 | `<Topic> Plan.md` | The detailed plan of one big work list, and at the end its work report | You |
 
 **Dashboard.** With the *Project Dashboard* Obsidian plugin (in this repo), every note named `Desk.md` that holds a
-` ```desk ` block becomes a project: a ribbon icon opens **Projects** (every project as a card), a card opens its
-dashboard (work %, timeline, what is being done now, categories, commit graph, latest work). A ` ```projects ` block
-in any note shows the same cards. Without Obsidian the desk is still plain Markdown and the method works the same.
+` ```desk ` block becomes a project: a ribbon icon opens **Projects**, a project opens its screen: what is next, a
+year grid of the hours Claude Code worked on it (measured from the session transcripts) and of its commits, the task
+tree, and for the chosen task its details, what it waits for, its commits and its worklog entries. The user can tick,
+add and edit tasks there, so **read `Kanban.md` again before you edit it**. A ` ```projects ` block in any note shows
+the project cards. Without Obsidian the desk is still plain Markdown and the method works the same.
 
 ```desk
 title: Example App v1
@@ -82,6 +84,32 @@ note: v1 rule: no new features; what exists works flawlessly first.
 UI / UX · Function and tests · Security · Data and backups · Performance and load · Release and monitoring · Docs.
 Each has a measurable *Done when* (see `new_desk.py`).
 
+## The task tree
+
+Work is a tree. A subtask is an indented task, with one tab per level, at any depth. Details go on indented lines
+without a checkbox, right under the task and above its subtasks:
+
+```markdown
+- [ ] **Share link:** a recipe opens without an account, read only
+	Done when a guest on a phone sees the recipe and cannot change it. [[Share Link Plan]]
+	- [x] **Link token:** random per recipe, can be revoked → ✅ `f2d90b4`
+	- [ ] **Guest page:** the recipe without the app around it
+		- [ ] **Hide owner actions:** no edit, no delete
+	- [ ] **Revoke button:** the old link says why
+```
+
+- **Nothing closes before what is under it.** Never tick a task that still has an open task below it. The dashboard
+  locks it, and counts a hand-made tick like that as not done.
+- **Work from the leaves up.** The next task is always one with nothing open under it. Finish the subtasks, verify the
+  parent's own "done when", then tick the parent.
+- **Split before you start.** A task that takes more than about half a day, or has parts that are verified separately,
+  gets subtasks first. Three to seven per task; a subtask that is one line of code is too small.
+- **What turns up on the way goes where it belongs:** something the task cannot finish without becomes its subtask;
+  anything else becomes a task of its own.
+- New work under a finished task reopens the task and everything above it.
+- Every task says enough for someone who was not there: a short bold title, then what and why. Progress is told by
+  its subtasks, not by a growing line of text.
+
 ## The loop (every project with a desk)
 
 **0. Grill.** A big piece of work or a new goal goes through the grill gate first. No step 1 before it opens.
@@ -95,13 +123,13 @@ enough, the detail stays in the plan. In work without a desk, write the short pl
 **1. List → plan.** When the user gives a list of work, save the raw text as it is (e.g. `raw/YYYY-MM-DD-<project>-<topic>.md`
 or at the bottom of the plan). Read the code, then write `<Topic> Plan.md`: first the **decisions** (D1, D2… table:
 question · recommendation · why), then the **build order**, then for every item *what the code has now → what will
-change → files → done when*. Open a lane for the list on the Kanban (one `- [ ]` per item). Do not invent what you
+change → files → done when*. Open a lane for the list on the Kanban (one `- [ ]` per item, its build steps as subtasks). Do not invent what you
 do not know: write "unclear".
 
 **2. Decisions first.** Before building, ask all the decisions at once (recommended option first, marked
 "(Recommended)"). Write the answers into the plan and `Decisions.md`.
 
-**3. Build, in order.** When an item is done: on the Kanban `- [x] … → ✅ \`commit\``, and a Worklog entry in plain
+**3. Build, in order, leaves first.** When a task is done: on the Kanban `- [x] … → ✅ \`commit\``, and a Worklog entry in plain
 words (what, why, how it was verified, commit, whether it is live).
 
 **4. Verify.** Every item gets an automated test or a scripted proof; check screens with a screenshot. After a big
@@ -132,7 +160,7 @@ leave they say "go", and you work until they are back. This is the default way o
 **A. Collect.** When the user writes work: the raw text is saved, every task becomes a Kanban `- [ ]` item (or goes
 into a plan). If an older item already describes the same work, update it instead of adding a new one.
 
-**B. Prepare (while the user is here).** Sort every open item and tag the end of it:
+**B. Prepare (while the user is here).** Sort every open item (in a tree: every leaf) and tag the end of it:
 - `🟢 ready`: code, docs, tests, measurements; no decision needed, or it has been made. Can be done alone.
 - `🟡 question`: needs the user's decision (product behaviour, money, copy, scope, anything hard to undo). Write the question.
 - `🔵 yours`: only the user can do it (try on a phone or camera, log in to an account or a payment panel, talk to
@@ -171,6 +199,6 @@ A short summary in the chat, with the release command if there is one.
 - Category lanes are `## 1. Name`, their first item `- [ ] **Done when:** …` (not counted; the dashboard shows it as
   the category's definition of done).
 - Lanes named "Later" or "Parked" do not count towards progress.
-- The category table on the desk is `| 1 | Name | 🟢 open |`; the dashboard reads the status from it.
+- The category table on the desk is `| 1 | Name | 🟢 open |`.
 - Numbers are measured, never estimated; what was not measured says "not measured".
 - Commits are the user's: do not add yourself as a co-author unless the user wants it.

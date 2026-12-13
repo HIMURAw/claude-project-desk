@@ -6,8 +6,19 @@ kanban-plugin: board
 
 ## Doing
 
-- [ ] **Share link:** a recipe opens without an account, read only 🟢 ready
-- [ ] **Empty states:** no recipes yet, no search results, offline 🟢 ready
+- [ ] **Share link:** a recipe opens without an account, read only. See [[Share Link Plan]]
+	Done when a guest on a phone opens the link, sees the recipe and has no way to change it.
+	- [x] **Link token:** 128-bit random token per recipe, can be revoked → ✅ `f2d90b4`
+	- [ ] **Guest page:** the recipe without the app around it
+		- [x] **Layout:** ingredients and steps, phone first → ✅ `0c7be51`
+		- [ ] **Hide owner actions:** no edit, no delete, no "my recipes" 🟢 ready
+		- [ ] **Link preview:** title and photo when the link is pasted in a chat 🟢 ready
+	- [ ] **Revoke button:** the owner turns the link off, the old link says why 🟢 ready
+	- [ ] **How long does a link live?** forever or 30 days 🟡 question
+- [ ] **Empty states:** three screens that are blank today
+	- [x] **No recipes yet:** shows the first step → ✅ `b83a1f7`
+	- [ ] **No search results:** offers to clear the filter 🟢 ready
+	- [ ] **Offline:** says what still works 🟢 ready
 
 
 ## To test (by hand, live)
@@ -37,6 +48,9 @@ kanban-plugin: board
 
 - [ ] **Done when:** Dependency audit clean · authorization and tenant checks on every endpoint · 0 known holes
 - [ ] **Edit another cook's recipe:** PATCH /recipes/:id does not check the owner #urgent
+	- [ ] **Failing test first:** cook B edits cook A's recipe, expects 403
+	- [ ] **Owner check:** in the query, not after it
+	- [ ] **Same check on DELETE and photo upload**
 
 
 ## 4. Data and backups

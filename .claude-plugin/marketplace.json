@@ -1,0 +1,8 @@
+{
+  "name": "claude-project-desk",
+  "owner": { "name": "HIMURAw", "url": "https://github.com/HIMURAw" },
+  "description": "The project-desk skill for Claude Code",
+  "plugins": [
+    { "name": "project-desk", "source": "./", "description": "Plan-first work with Claude Code: grill gate, project desk, task tree, worklog" }
+  ]
+}
