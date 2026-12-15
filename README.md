@@ -106,6 +106,17 @@ Obsidian is optional. Without it the desk is plain Markdown and the method works
 **Does anything leave my computer?** Not through this. No account, no server, no telemetry. The dashboard reads git and the session files
 Claude Code already keeps, and stores only start and end times. The hook keeps the names of changed files, never their contents.
 
+**What does the dashboard read outside my vault?** Three things, all on your own computer, to show work hours, commits and what Claude
+is doing now:
+
+- **Claude Code's session files and message list** in `~/.claude`, to see when there was work on a project. Only times are kept. You can
+  turn the hours off or choose another folder in the settings.
+- **Git history** of the repos you name in a desk, and of the repos next to them, so that work there is not counted twice. It calls your
+  own `git` to read and never changes a repo.
+- **The state of the skill** in `~/.claude/project-desk`, for the task Claude has started.
+
+It writes only inside your vault and makes no network requests.
+
 **What about projects without a desk?** The hook stays silent there.
 
 **Can I edit the notes myself?** Yes. You, Claude and the Kanban plugin work in the same files.

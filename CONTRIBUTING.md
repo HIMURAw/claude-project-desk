@@ -12,6 +12,8 @@ python3 -m unittest discover test            # the desk tool and its guard
 ./install.sh --vault ~/a-test-vault          # try it; use a vault you can lose
 ```
 
+- `manifest.json` in the root is a copy of the one next to `main.js`; Obsidian's plugin directory reads it there. A test keeps them
+  equal. A release tag is the version without a `v`, with `main.js`, `manifest.json` and `styles.css` attached.
 - Reload Obsidian after copying the files (Ctrl+P → *Reload app without saving*); it keeps the old code in memory.
 - Everything that changes a note is text in, text out, sits in the first half of `main.js` and has a test.
 - An edit must never lose a line it does not understand. When in doubt it refuses.

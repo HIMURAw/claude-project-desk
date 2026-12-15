@@ -103,6 +103,17 @@ ortalaması). Tek başına uzun çalışma daha pahalıdır, çünkü plan, kont
 **Bilgisayarımdan bir şey çıkar mı?** Bunun üzerinden çıkmaz. Hesap, sunucu, izleme yok. Pano git'i ve Claude Code'un zaten tuttuğu oturum
 dosyalarını okur, yalnız başlangıç ve bitiş saatlerini saklar. Kanca değişen dosyaların adını tutar, içeriğini asla.
 
+**Pano kasamın dışında ne okur?** Üç şey; hepsi kendi bilgisayarında, çalışma saatini, commit'leri ve Claude'un o an ne yaptığını
+göstermek için:
+
+- **Claude Code'un oturum dosyaları ve mesaj listesi** (`~/.claude`): projede ne zaman çalışıldığını görmek için. Yalnız saatler saklanır.
+  Ayarlardan saatleri kapatabilir ya da başka klasör seçebilirsin.
+- **Git geçmişi:** masada yazdığın depolar ve yanlarındaki depolar; oradaki iş iki kez sayılmasın diye. Kendi `git`'inle okur, depoyu
+  değiştirmez.
+- **Skill'in durumu** (`~/.claude/project-desk`): Claude'un başladığı iş için.
+
+Yalnız kasanın içine yazar, internete istek atmaz.
+
 **Masası olmayan projelerde ne olur?** Kanca orada sessizdir.
 
 **Notları kendim düzenleyebilir miyim?** Evet. Sen, Claude ve Kanban eklentisi aynı dosyalarda çalışır.

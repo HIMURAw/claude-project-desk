@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
+globalThis.window ??= globalThis; // Obsidian runs in a browser window
 const load = Module._load;
 Module._load = function (name, ...rest) {
   if (name !== "obsidian") return load.call(this, name, ...rest);
@@ -369,4 +370,12 @@ test("work from before the worklog is counted once", () => {
   assert.deepEqual(core.workDone(log, [], { done: 9 }), { n: 9 });
   assert.deepEqual(core.counted({ done: 9, total: 12 }, { n: 4, old: 3 }), { done: 4, total: 7 });
   assert.deepEqual(core.counted({ done: 9, total: 12 }, { n: 9 }), { done: 9, total: 12 });
+});
+
+test("the manifest in the root is the one of the dashboard, and every version is the same", () => {
+  const read = (...p) => fs.readFileSync(path.join(__dirname, "..", ...p), "utf8");
+  const manifest = read("obsidian-plugin", "project-dashboard", "manifest.json"), { version } = JSON.parse(manifest);
+  assert.equal(read("manifest.json"), manifest);
+  assert.equal(JSON.parse(read(".claude-plugin", "plugin.json")).version, version);
+  assert.equal(read("CHANGELOG.md").match(/^## (\S+)/m)[1], version);
 });

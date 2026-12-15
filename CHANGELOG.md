@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.3 (2026-12-15)
+
+- Ready for the community plugins of Obsidian: `manifest.json` in the root as well, and release tags without a `v`.
+- The dashboard needs Obsidian 1.5.7 or newer; the manifest said 1.5.0.
+- Timers and the check for a hidden window also work when the dashboard is open in a window of its own.
+- The README lists what the dashboard reads outside your vault.
+
 ## 3.3.2 (2026-12-15)
 
 - `desk.py status` and the line at the start of a session count the work in `Earlier Work.md` too, so they give the same number as the dashboard.

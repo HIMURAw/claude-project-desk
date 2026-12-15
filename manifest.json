@@ -1,0 +1,10 @@
+{
+  "id": "project-dashboard",
+  "name": "Project Dashboard",
+  "version": "3.3.3",
+  "minAppVersion": "1.5.7",
+  "description": "Track your projects as trees of tasks, with the hours you and Claude Code spent on each of them.",
+  "author": "HIMURAw",
+  "authorUrl": "https://github.com/HIMURAw",
+  "isDesktopOnly": true
+}

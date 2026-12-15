@@ -750,7 +750,7 @@ async function readTranscript(file, st, match) {
       }
       st.o += from;
       rest = Buffer.from(data.subarray(from));
-      await new Promise((r) => setTimeout(r, 0)); // keep Obsidian responsive
+      await new Promise((r) => window.setTimeout(r, 0)); // keep Obsidian responsive
     }
   } finally { await fh.close(); }
 }
@@ -924,7 +924,7 @@ async function commitTimes(projects) {
   const repos = new Map(projects.filter((p) => p.repo).map((p) => [p.repo, p.key]));
   for (const dir of new Set([...repos.keys()].map((r) => path.dirname(r)))) {
     if (dir === os.homedir() || dir === path.sep) continue;
-    let items = [];
+    let items;
     try { items = await fs.promises.readdir(dir); } catch (_) { continue; }
     for (const it of items) { const r = path.join(dir, it); if (!repos.has(r) && fs.existsSync(path.join(r, ".git"))) repos.set(r, NOWHERE); }
   }
@@ -1962,7 +1962,7 @@ class ProjectView extends ItemView {
       const node = a.key && this.nodes.find((n) => n.key === a.key);
       await this.change((s) => (a.key ? addChild(s, node, text) : addRoot(s, a.lane, text)));
     };
-    setTimeout(() => input.focus({ preventScroll: false }), 0);
+    window.setTimeout(() => input.focus({ preventScroll: false }), 0);
   }
 
   treeKeys(e) {
@@ -2181,7 +2181,7 @@ class DateModal extends Modal {
     this.titleEl.setText(this.cfg.title);
     const c = this.contentEl;
     c.addClass("pdx-modal");
-    new Setting(c).setName(t("target")).addText((x) => { x.inputEl.type = "date"; x.setValue(this.v).onChange((v) => (this.v = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    new Setting(c).setName(t("target")).addText((x) => { x.inputEl.type = "date"; x.setValue(this.v).onChange((v) => (this.v = v)); window.setTimeout(() => x.inputEl.focus(), 0); });
     const row = new Setting(c);
     if (this.cfg.end) row.addButton((b) => b.setButtonText(t("clearDate")).onClick(() => this.save("")));
     row.addButton((b) => b.setButtonText(t("save")).setCta().onClick(() => this.save(this.v)));
@@ -2204,7 +2204,7 @@ class HoursModal extends Modal {
     c.addClass("pdx-modal");
     let hours;
     this.v = this.value();
-    new Setting(c).setName(t("hoursWord")).setDesc(t("extraHint")).addText((x) => { hours = x; x.inputEl.type = "number"; x.inputEl.min = "0"; x.inputEl.step = "any"; x.setValue(this.v).onChange((v) => (this.v = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    new Setting(c).setName(t("hoursWord")).setDesc(t("extraHint")).addText((x) => { hours = x; x.inputEl.type = "number"; x.inputEl.min = "0"; x.inputEl.step = "any"; x.setValue(this.v).onChange((v) => (this.v = v)); window.setTimeout(() => x.inputEl.focus(), 0); });
     new Setting(c).setName(t("extraDay")).setDesc(t("extraDayHint")).addText((x) => {
       x.inputEl.type = "date"; x.inputEl.max = todayISO();
       x.setValue(this.day).onChange((v) => {
@@ -2296,7 +2296,7 @@ class TimerModal extends Modal {
     const c = this.contentEl;
     c.addClass("pdx-modal");
     c.createEl("p", { text: t("timerAsk", { v: duration(this.sec) }) });
-    new Setting(c).setName(t("minutes")).addText((x) => { x.inputEl.type = "number"; x.inputEl.min = "0"; x.setValue(String(this.v)).onChange((v) => (this.v = v)); setTimeout(() => x.inputEl.select(), 0); });
+    new Setting(c).setName(t("minutes")).addText((x) => { x.inputEl.type = "number"; x.inputEl.min = "0"; x.setValue(String(this.v)).onChange((v) => (this.v = v)); window.setTimeout(() => x.inputEl.select(), 0); });
     const save = () => { this.close(); this.done(Math.max(0, Math.min(this.sec, (parseFloat(this.v) || 0) * 60))); };
     new Setting(c).addButton((b) => b.setButtonText(t("discard")).onClick(() => { this.close(); this.done(0); })).addButton((b) => b.setButtonText(t("save")).setCta().onClick(save));
     this.scope.register([], "Enter", () => { save(); return false; });
@@ -2336,7 +2336,7 @@ class QuickAddModal extends Modal {
     if (!items.length) { c.createDiv({ cls: "pdx-muted", text: t("noProjects") }); return; }
     const cfgs = items.map((x) => x.cfg);
     if (!cfgs.some((x) => x.folder === this.folder)) this.folder = cfgs[0].folder;
-    new Setting(c).setName(t("taskText")).addText((x) => { x.onChange((v) => (this.text = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    new Setting(c).setName(t("taskText")).addText((x) => { x.onChange((v) => (this.text = v)); window.setTimeout(() => x.inputEl.focus(), 0); });
     let lanes;
     const fill = async () => {
       this.cfg = cfgs.find((x) => x.folder === this.folder);
@@ -2374,7 +2374,7 @@ class NewProjectModal extends Modal {
     this.titleEl.setText(t("newProject"));
     const c = this.contentEl;
     c.addClass("pdx-modal");
-    new Setting(c).setName(t("name")).addText((x) => { x.onChange((v) => (this.v.name = v)); setTimeout(() => x.inputEl.focus(), 0); });
+    new Setting(c).setName(t("name")).addText((x) => { x.onChange((v) => (this.v.name = v)); window.setTimeout(() => x.inputEl.focus(), 0); });
     new Setting(c).setName(t("goal")).setDesc(t("goalHint")).addText((x) => x.onChange((v) => (this.v.goal = v)));
     new Setting(c).setName(t("repo")).setDesc(t("repoHint")).addText((x) => x.setPlaceholder("~/code/my-app").onChange((v) => (this.v.repo = v)));
     new Setting(c).setName(t("target")).setDesc(t("targetHint")).addText((x) => { x.inputEl.type = "date"; x.onChange((v) => (this.v.end = v)); });
@@ -2464,12 +2464,12 @@ class ProjectDashboardPlugin extends Plugin {
       window.setTimeout(() => this.measure(), 4000);
     });
     this.registerInterval(window.setInterval(async () => { // Obsidian can miss a change made by another program
-      if (document.hidden || !this.views().some((v) => v.containerEl.isShown())) return;
+      if (activeDocument.hidden || !this.views().some((v) => v.containerEl.isShown())) return;
       if (!this.known) await this.projects();
       if (this.stamps() !== this.stamp) this.refresh();
     }, 1000));
     this.registerInterval(window.setInterval(() => this.measure(), 5 * 60e3));
-    this.registerInterval(window.setInterval(() => { if (this.views().some((v) => v.containerEl.isShown()) && !document.hidden) this.measure(); }, 60e3));
+    this.registerInterval(window.setInterval(() => { if (this.views().some((v) => v.containerEl.isShown()) && !activeDocument.hidden) this.measure(); }, 60e3));
   }
 
   get base() { return this.app.vault.adapter.getBasePath(); }
@@ -2553,7 +2553,7 @@ class ProjectDashboardPlugin extends Plugin {
     const on = this.store.timer, now = Math.floor(Date.now() / 1000);
     if (on) {
       const sec = now - on.at;
-      const kept = sec > 3 * 3600 ? await new Promise((done) => { const m = new TimerModal(this, sec, done), close = m.onClose.bind(m); m.onClose = () => { close(); setTimeout(() => done(null), 0); }; m.open(); }) : sec;
+      const kept = sec > 3 * 3600 ? await new Promise((done) => { const m = new TimerModal(this, sec, done), close = m.onClose.bind(m); m.onClose = () => { close(); window.setTimeout(() => done(null), 0); }; m.open(); }) : sec;
       if (kept === null || this.store.timer !== on) return; // closed without an answer: it goes on
       this.store.timer = null;
       if (kept >= 60) {
@@ -2565,7 +2565,7 @@ class ProjectDashboardPlugin extends Plugin {
     if (cfg && !(on && on.key === cfg.folder)) { this.store.timer = { key: cfg.folder, title: cfg.title, at: now }; new Notice(t("timerOn", { name: cfg.title })); }
     await this.saveHours();
     this.drawClock();
-    while (this.measuring) await new Promise((r) => setTimeout(r, 50)); // a count that is under way would miss it
+    while (this.measuring) await new Promise((r) => window.setTimeout(r, 50)); // a count that is under way would miss it
     this.traced = 0;
     await this.measure();
     this.refresh();
