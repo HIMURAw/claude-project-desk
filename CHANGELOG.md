@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.2 (2026-12-15)
+
+- `desk.py status` and the line at the start of a session count the work in `Earlier Work.md` too, so they give the same number as the dashboard.
+
 ## 3.3.1 (2026-12-13)
 
 - `install.sh --uninstall` takes everything out again. Your notes, your measured hours and your other settings stay.

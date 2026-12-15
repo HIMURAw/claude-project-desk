@@ -45,7 +45,7 @@ import unicodedata
 
 DESK_FILES = ("Desk.md", "Masa.md")
 FILES = {"kanban": ("Kanban.md",), "worklog": ("Worklog.md", "İş Defteri.md"), "decisions": ("Decisions.md", "Kararlar.md"),
-         "later": ("Later.md", "Sonrası.md")}
+         "later": ("Later.md", "Sonrası.md"), "earlier": ("Earlier Work.md", "Eski İşler.md")}
 KEYS = {"baslik": "title", "alt": "subtitle", "baslangic": "start", "bitis": "end"}
 MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -892,6 +892,28 @@ def is_waiting(line):
     return re.search(r"(?:for|by) (?:the user|[^\W\d_]+) to confirm(?![\"”'\w])|(?:[^\W\d_]+) onaylayacak(?![\"”'\w])", line)
 
 
+def entry_days(path):
+    """The day of every entry in a worklog; an entry that carries its own date counts for that day."""
+    days, day = [], None
+    for line in read(path).replace("\r\n", "\n").split("\n") if path else []:
+        if re.match(r"##\s", line):
+            day = heading_day(line)
+        elif re.match(r"- .", line):
+            own = re.match(r"- (\d{4}-\d{2}-\d{2})", line)
+            if own or day:
+                days.append(own.group(1) if own else day)
+    return days
+
+
+def so_far(d, tasks):
+    """"a of b" as the dashboard counts it: with Earlier Work.md, that work and every worklog entry after it; without, the board."""
+    done = ticked = sum(x.done for x in tasks)
+    old = entry_days(d.note("earlier", must=False))
+    if old:
+        done = len(old) + sum(x > max(old) for x in entry_days(d.note("worklog", must=False)))
+    return f"{done} of {done + len(tasks) - ticked} tasks done"
+
+
 def rank(x):
     """What comes first: chosen for today, urgent, under way, the rest."""
     return (0 if x.own_tree(lambda p: re.search(r"#(?:today|bugün)\b", p.raw, re.I)) else 1 if x.own_tree(lambda p: re.search(r"#(?:urgent|acil)\b|⚠️", p.raw, re.I))
@@ -904,13 +926,13 @@ def in_a_line(d):
     ready = [x.path for x in sorted((x for x in tasks if x.mine), key=rank)[:3]]
     path = d.note("decisions", must=False)
     waits = sum(not x.done and bool(re.search("[🔵🟡]", x.raw)) for x in tasks) + (sum(bool(is_waiting(x)) for x in read(path).split("\n")) if path else 0)
-    return f"{sum(x.done for x in tasks)} of {len(tasks)} tasks done" + (f"; next: {' | '.join(ready)}" if ready else "") + (f"; {waits} wait for the user" if waits else "")
+    return so_far(d, tasks) + (f"; next: {' | '.join(ready)}" if ready else "") + (f"; {waits} wait for the user" if waits else "")
 
 
 def cmd_status(a, d, session):
     lanes = d.board()
     counted = [x for lane in lanes if lane.kind != "parked" for x in all_tasks([lane])]
-    print(f"{d.title}: {sum(x.done for x in counted)} of {len(counted)} tasks done" + (f" · target {d.cfg['end']}" if d.cfg.get("end") else ""))
+    print(f"{d.title}: {so_far(d, counted)}" + (f" · target {d.cfg['end']}" if d.cfg.get("end") else ""))
     print(f"Desk: {d.folder}" + (f"\nCode: {d.repo}" if d.repo else ""))
     s = session.of(d)
     if s["task"]:

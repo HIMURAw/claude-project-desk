@@ -525,6 +525,17 @@ class Guard(Base):
         self.assertEqual(read(path), "{ // a comment\n}")
 
 
+    def test_earlier_work_counts(self):
+        folder = os.path.join(self.home, "n")
+        os.makedirs(folder)
+        for name, text in (("Desk.md", "# N\n\n```desk\ntitle: N\n```\n"), ("Kanban.md", "## To do\n\n- [x] a\n- [ ] b\n- [ ] c\n"),
+                           ("Earlier Work.md", "# E\n\n- not under a day\n\n## 2026-05-18\n\n- **One**\n- **Two**\n\n## 2026-05-20\n\n- **Three**\n"),
+                           ("Worklog.md", "# W\n\n## 2026-05-20\n\n- same day as the last earlier one\n\n## 2026-05-21\n\n- **Four**\n")):
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        out = subprocess.run([sys.executable, DESK, "status", "--desk", folder], env=self.env, cwd=self.home, capture_output=True, text=True).stdout
+        self.assertIn("4 of 6 tasks done", out)
+
     def test_long_title_is_pointed_out(self):
         long = "Password reset by e-mail with a token that lives for an hour and one more thing"
         self.assertIn("Too long", self.run_desk("add", text=f"- **{long}:** x\n"))
