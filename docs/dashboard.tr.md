@@ -2,7 +2,7 @@
 
 [← Geri](../README.tr.md) · [English](dashboard.md)
 
-Eklenti Obsidian temanın kendi renklerini ve yazı tiplerini kullanır; Türkçe ve İngilizcedir. Kasandaki ` ```desk ` bloğu olan
+Eklenti Obsidian temanın kendi renklerini ve yazı tiplerini kullanır; Obsidian'ın diliyle açılır: Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Portekizce (Brezilya), Çince (basitleştirilmiş) ve Japonca. Kasandaki ` ```desk ` bloğu olan
 her `Desk.md` bir projedir.
 
 ## Tek proje

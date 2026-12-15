@@ -17,7 +17,7 @@ python3 -m unittest discover test            # the desk tool and its guard
 - Reload Obsidian after copying the files (Ctrl+P → *Reload app without saving*); it keeps the old code in memory.
 - Everything that changes a note is text in, text out, sits in the first half of `main.js` and has a test.
 - An edit must never lose a line it does not understand. When in doubt it refuses.
-- Every text on screen is in `TEXT`, in English and Turkish.
+- Every text on screen is in `TEXT` in `main.js`, once per language. To correct a translation, change its line there. To add a language, add it to `LANGUAGES` and `TEXT`, and its lane names to `laneKind` and to `Lane` in `desk.py`; a test says what is missing.
 - Colors and fonts come from the Obsidian theme.
 
 **The desk tool** is `skills/project-desk/desk.py`: Python 3.9, standard library only. It reads a board exactly like the dashboard

@@ -2,7 +2,7 @@
 
 [← Back](../README.md) · [Türkçe](dashboard.tr.md)
 
-The plugin uses your Obsidian theme's own colors and fonts, in English or Turkish. Every `Desk.md` with a ` ```desk `
+The plugin uses your Obsidian theme's own colors and fonts, in the language of Obsidian: English, German, Spanish, French, Portuguese (Brazil), Turkish, Chinese (Simplified) or Japanese. Every `Desk.md` with a ` ```desk `
 block in your vault is a project.
 
 ## One project

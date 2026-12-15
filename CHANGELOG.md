@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.0 (2026-12-15)
+
+- **Six more languages** in the dashboard: German, Spanish, French, Portuguese (Brazil), Chinese (Simplified) and Japanese, next to English and Turkish. It follows the language of Obsidian; the settings can pick another one. The translations were made with Claude and no native speaker has read them yet, so corrections are welcome.
+- Lanes and worklog dates written in those languages are understood, by the dashboard and by `desk.py`: "In Arbeit", "Hecho", "以后", "16 de noviembre de 2026".
+- The bar for selected tasks and the label of a dragged task take their color from your theme too. They stayed grey or white in colorful themes.
+- Long words no longer push the numbers next to the hours grid onto the line below.
+
 ## 3.3.3 (2026-12-15)
 
 - Ready for the community plugins of Obsidian: `manifest.json` in the root as well, and release tags without a `v`.

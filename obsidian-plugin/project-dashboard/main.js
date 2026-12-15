@@ -30,7 +30,13 @@ const DESK_FENCES = ["desk", "pano"];
 const LIST_FENCES = ["projects", "projeler", "project-dashboard"];
 const KEY_ALIASES = { baslik: "title", alt: "subtitle", etiket: "tag", baslangic: "start", bitis: "end", olcu: "measure", not: "note", gun: "days", ekstra: "extra", saatler: "logged" };
 
-/* ---------------- Language ---------------- */
+/* ---------------- Language ----------------
+   The screen speaks every language in TEXT. What is written into notes, and messages for Claude, is Turkish or English
+   (`tr`): the skill reads those. A new language: one entry in LANGUAGES, one in TEXT, and its lane names in laneKind. */
+
+const LANGUAGES = { en: "English", de: "Deutsch", es: "Español", fr: "Français", pt: "Português (Brasil)", tr: "Türkçe", zh: "简体中文", ja: "日本語" };
+const LOCALES = { en: "en-US", tr: "tr-TR", pt: "pt-BR", zh: "zh-CN" };
+const localeOf = (l) => LOCALES[l] || l;
 
 const MONTHS = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -41,6 +47,13 @@ const MONTHS_LONG = {
   tr: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
 };
 const WEEKDAYS = { en: ["Mon", "", "Wed", "", "Fri", "", ""], tr: ["Pzt", "", "Çar", "", "Cum", "", ""] };
+for (const l of Object.keys(LANGUAGES)) {
+  if (MONTHS[l]) continue;
+  const name = (o, d) => new Intl.DateTimeFormat(localeOf(l), o).format(d).replace(/\.$/, "");
+  MONTHS[l] = MONTHS.en.map((_, i) => name({ month: "short" }, new Date(2026, i, 1)));
+  MONTHS_LONG[l] = MONTHS.en.map((_, i) => name({ month: "long" }, new Date(2026, i, 1)));
+  WEEKDAYS[l] = WEEKDAYS.en.map((d, i) => d && name({ weekday: "short" }, new Date(2026, 5, 1 + i))); // 1 June 2026 is a Monday
+}
 
 const TEXT = {
   en: {
@@ -83,7 +96,7 @@ const TEXT = {
     paceDate: "at this pace around {d}", paceNone: "open work is not shrinking", paceHint: "In the last {n} days {a} tasks were finished and {b} were added.",
     live: "Claude is working", pasted: "Added to the notes.", shortcuts: "Keyboard shortcuts", exportNone: "Nothing is ready to start.",
     keys: "/|Search, here or in every project~n|New task~1 2 3|Overview, Tasks, Log~r|Report~t|Start or stop the timer~↑ ↓ ← →|Move through the tree, fold and unfold~Space|Mark as done~Enter|Open or close a task~d|Put on today's list~x|Select; Ctrl+click and Shift+click do the same~Alt + ↑ ↓|Move a task~Ctrl + Z|Undo~?|This list",
-    quickAdd: "Add a task to a project", lane: "Lane", options: "More", tooDeep: "A task cannot go under itself.",
+    quickAdd: "Add a task to a project", lane: "Lane", options: "More", tooDeep: "A task cannot go under itself.", openThis: "Open the project of this note",
   },
   tr: {
     projects: "Projeler", project: "Proje", newProject: "Yeni proje", newProjectHint: "Projenin klasörünü ve notlarını kurar",
@@ -125,7 +138,259 @@ const TEXT = {
     paceDate: "bu hızla {d} gibi biter", paceNone: "açık iş azalmıyor", paceHint: "Son {n} günde {a} iş bitti, {b} iş eklendi.",
     live: "Claude çalışıyor", pasted: "Ayrıntıya eklendi.", shortcuts: "Klavye kısayolları", exportNone: "Başlanabilecek iş yok.",
     keys: "/|Ara: burada ya da bütün projelerde~n|Yeni iş~1 2 3|Genel, İşler, Günlük~r|Rapor~t|Sayacı başlat ya da durdur~↑ ↓ ← →|Ağaçta gez, aç ve kapa~Boşluk|Bitti işaretle~Enter|İşi aç ya da kapat~d|Bugüne al~x|Seç; Ctrl + tık ve Shift + tık da olur~Alt + ↑ ↓|İşi taşı~Ctrl + Z|Geri al~?|Bu liste",
-    quickAdd: "Projeye iş ekle", lane: "Bölüm", options: "Diğer", tooDeep: "Bir iş kendi altına taşınamaz.",
+    quickAdd: "Projeye iş ekle", lane: "Bölüm", options: "Diğer", tooDeep: "Bir iş kendi altına taşınamaz.", openThis: "Bu notun projesini aç",
+  },
+  es: {
+    projects: "Proyectos", project: "Proyecto", newProject: "Nuevo proyecto", newProjectHint: "Crea la carpeta y las notas del proyecto",
+    noProjects: "Aún no hay proyectos", noProjectsHint: "Un proyecto es una carpeta de notas sencillas: un escritorio, un árbol de tareas y un registro de trabajo. Crea el primero aquí o pídele a Claude que prepare un escritorio.",
+    notFound: "No se encontró la nota del escritorio de este proyecto.", noKanban: "Todavía no hay un Kanban.md junto a la nota del escritorio.", createKanban: "Crearlo",
+    allProjects: "Todos los proyectos", desk: "Escritorio", openDesk: "Abrir la nota del escritorio", openKanban: "Abrir la nota del tablero", openWorklog: "Abrir el registro de trabajo",
+    tasksDone: "{a} de {b} tareas hechas", daysLeft: "quedan {n} días", dayLeft: "queda 1 día", dueToday: "vence hoy", daysLate: "{n} días de retraso", dayLate: "1 día de retraso",
+    quiet: "sin actividad desde hace {n} días", next: "Siguiente", nothingReady: "No hay nada listo para empezar.", allDone: "Todas las tareas están hechas.",
+    hours: "Claude", work: "Trabajo", overview: "Resumen", lanes: "Columnas", workWeek: "{h} de trabajo esta semana", extraHours: "Añadir horas sin rastro", extraHint: "Reuniones, papel, otro ordenador. Se añaden a este proyecto.", extraDay: "Día", extraDayHint: "Déjalo vacío para sumar las horas solo al total.", addToDay: "Añadir horas", byHand: "{v} a mano", extraIn: "{v} añadidas a mano", hoursWord: "Horas", openAll: "Mostrar todo", nothingYours: "Nada está esperando por ti.", workNote: "El trabajo se calcula con las horas de tus commits, tus mensajes y las sesiones de Claude, así que es una estimación.", howWork: "Tú y Claude juntos. Si entre dos rastros del proyecto pasan menos de 1,5 horas, ese tiempo cuenta como trabajo (programar, probar, testear), salvo que estuvieras en otro proyecto. Un commit sin nada antes suma una hora; un cambio guardado en el plan, 15 minutos.", commits: "Commits", today: "Hoy", last7: "Últimos 7 días", total: "Total", busiest: "Día récord", workedDays: "Días trabajados", sinceStart: "Días en total", doneWork: "Hecho", doneWorkHint: "{a} entradas anteriores a este registro, {b} del registro de trabajo", leftWork: "Pendiente", leftHint: "tareas abiertas en el tablero", earlier: "+{n} pequeñas", olderDays: "Días anteriores", nowDoing: "Claude ahora: {v}", daysN: "{n} días", since: "desde el {d}",
+    none: "nada", noHours: "Aún no se han encontrado sesiones de Claude Code para este proyecto.", measuring: "Leyendo las sesiones de Claude Code…",
+    noHoursAll: "Aún no se han encontrado sesiones de Claude Code. Las horas aparecen aquí cuando Claude trabaja en el repositorio de un proyecto.", dayEmpty: "No hay nada registrado este día.",
+    commitsN: "{n} commits", commit1: "1 commit", entriesN: "{n} entradas en el registro", entry1: "1 entrada en el registro",
+    tasks: "Tareas", open: "Abiertas", yours: "Para ti", urgent: "Urgentes", done: "Hechas", all: "Todas", search: "Buscar tareas",
+    noMatch: "Ninguna tarea coincide.", addTask: "Añadir una tarea", addSub: "Añadir una subtarea", addPlaceholder: "¿Qué hay que hacer? Intro la añade, Esc cierra",
+    doneWhen: "Hecho cuando", locked: "Bloqueada: quedan {n} tareas abiertas debajo", locked1: "Bloqueada: queda 1 tarea abierta debajo",
+    lockedNotice: "Termina primero lo que hay debajo: {list}", waitingFor: "Termina esto primero", subtasks: "Subtareas",
+    brokenTick: "Está marcada en el archivo, pero hay trabajo abierto debajo, así que no cuenta como hecha.",
+    markDone: "Marcar como hecha", reopen: "Reabrir", edit: "Editar", save: "Guardar", cancel: "Cancelar", taskText: "Tarea", notes: "Notas", notesPlaceholder: "Detalles, enlaces, cuándo se considera hecha. Markdown sencillo.",
+    showInBoard: "Mostrar en la nota del tablero", commitsFor: "Commits", fromWorklog: "Del registro de trabajo", noDetail: "Aún no hay detalles.", addDetail: "Escribir",
+    ready: "lista", question: "pregunta", you: "para ti", blocked: "bloqueada",
+    measures: "Medidas", allEntries: "Todas las entradas del registro de trabajo", parked: "{n} ideas aparcadas para más tarde",
+    changed: "El tablero cambió mientras tanto. Inténtalo de nuevo.", empty: "Escribe primero la tarea.",
+    name: "Nombre", goal: "Objetivo", goalHint: "Una frase: ¿cómo se ve cuando está terminado?", repo: "Carpeta del código", repoHint: "Opcional. De aquí salen los commits y las horas de Claude.",
+    target: "Fecha objetivo", targetHint: "Opcional.", where: "Carpeta", create: "Crear proyecto", exists: "{f} ya tiene un escritorio.", needName: "Ponle un nombre al proyecto.", noRepo: "Esa carpeta de código no existe.",
+    language: "Idioma", auto: "El mismo que Obsidian", projectFolder: "Carpeta para proyectos nuevos", measureHours: "Medir las horas de Claude",
+    measureHint: "Lee los archivos de sesión de Claude Code en este ordenador. No se envía nada a ninguna parte; solo se guardan las horas de inicio y fin, en hours.json dentro de la carpeta del plugin.",
+    sessions: "Sesiones de Claude Code", sessionsHint: "Déjalo vacío para usar ~/.claude/projects", openDash: "Abrir", howHours: "Cuenta desde tu mensaje hasta el final de la respuesta de Claude, incluido el tiempo que espera a sus propias tareas en segundo plano. El tiempo que te espera a ti no cuenta.",
+    h: "h", min: "min", hoursThisWeek: "{h} esta semana", first: "Aún no hay tareas. Usa + junto a una columna para añadir la primera.",
+    lately: "Últimamente", log: "Registro", noLog: "El registro de trabajo aún está vacío.", about: "unas {v}", estimated: "Los días anteriores al {d} son una estimación: Claude Code borra las sesiones antiguas, así que salen de las horas de tus mensajes y commits.", measured: "{v} medidas",
+    undo: "Deshacer", undone: "Deshecho.", undoStale: "La nota ha cambiado desde entonces, así que no se puede deshacer aquí.", nothingToUndo: "No hay nada que deshacer.", moved: "Movida.", deleted: "Eliminada: {name}", remove: "Eliminar",
+    moveUp: "Subir", moveDown: "Bajar", makeUrgent: "Marcar como urgente", notUrgent: "Ya no es urgente", giveClaude: "Copiar para Claude", copied: "Copiado. Pégalo en Claude Code.",
+    changeDate: "Cambiar la fecha objetivo", clearDate: "Quitar la fecha", shelve: "Guardar en la estantería", unshelve: "Sacar de la estantería", shelf: "En la estantería", autoOrder: "Ordenar por última actividad", close: "Cerrar", filter: "Filtro",
+    todayList: "Hoy", toToday: "Poner en la lista de hoy", offToday: "Quitar de la lista de hoy", nothingToday: "No hay nada elegido para hoy. Haz clic derecho en una tarea y ponla en la lista.", nextEach: "Lo siguiente en cada proyecto",
+    searchAll: "Buscar en todos los proyectos", searchHint: "Busca una tarea en cualquier proyecto…", markedDone: "Hecha: {name}",
+    decisions: "{n} decisiones esperan tu visto bueno", decision1: "1 decisión espera tu visto bueno", decisionsTitle: "Esperan tu visto bueno", approve: "Aprobar", approved: "Aprobada.", allApproved: "Nada espera tu visto bueno.", openNote: "Abrir la nota",
+    picked: "{n} seleccionadas", clear: "Quitar la selección", deletedN: "{n} tareas eliminadas.", doneN: "{n} tareas marcadas como hechas.", givenN: "{n} tareas copiadas. Pégalas en Claude Code.", awayList: "Copiar todo lo que está listo, para cuando no esté",
+    startTimer: "Iniciar el cronómetro", stopTimer: "Parar el cronómetro", timerHint: "Para trabajo que no deja rastro: pruebas en el móvil, una reunión, papel.", timerOn: "Cronómetro en marcha: {name}", timerAdded: "{v} añadidas a {name}.", timerShort: "Menos de un minuto, no se añade.", timerAsk: "El cronómetro estuvo en marcha {v}. ¿Cuántos minutos fueron en realidad?", minutes: "Minutos", discard: "Descartar", timedIn: "{v} con el cronómetro",
+    report: "Informe", reportFor: "Informe: {name}", last30: "Últimos 30 días", copy: "Copiar", copiedPlain: "Copiado.", saveNote: "Guardar como nota", savedAs: "Guardado: {f}", didWhat: "Qué se hizo", waiting: "Espera por ti", nothingDone: "No hay nada escrito en el registro de trabajo en este periodo.", allOf: "Todos los proyectos", ofWork: "unas {v} de trabajo",
+    paceDate: "a este ritmo, hacia el {d}", paceNone: "el trabajo abierto no disminuye", paceHint: "En los últimos {n} días se terminaron {a} tareas y se añadieron {b}.",
+    live: "Claude está trabajando", pasted: "Añadido a las notas.", shortcuts: "Atajos de teclado", exportNone: "No hay nada listo para empezar.",
+    keys: "/|Buscar, aquí o en todos los proyectos~n|Nueva tarea~1 2 3|Resumen, Tareas, Registro~r|Informe~t|Iniciar o parar el cronómetro~↑ ↓ ← →|Moverse por el árbol, plegar y desplegar~Espacio|Marcar como hecha~Intro|Abrir o cerrar una tarea~d|Poner en la lista de hoy~x|Seleccionar; Ctrl + clic y Mayús + clic hacen lo mismo~Alt + ↑ ↓|Mover una tarea~Ctrl + Z|Deshacer~?|Esta lista",
+    quickAdd: "Añadir una tarea a un proyecto", lane: "Columna", options: "Más", tooDeep: "Una tarea no puede ir debajo de sí misma.", openThis: "Abrir el proyecto de esta nota",
+  },
+  de: {
+    projects: "Projekte", project: "Projekt", newProject: "Neues Projekt", newProjectHint: "Legt den Ordner und die Notizen des Projekts an",
+    noProjects: "Noch keine Projekte", noProjectsHint: "Ein Projekt ist ein Ordner mit einfachen Notizen: ein Desk, ein Aufgabenbaum und ein Arbeitsprotokoll. Lege hier das erste an oder bitte Claude, einen Desk einzurichten.",
+    notFound: "Die Desk-Notiz dieses Projekts wurde nicht gefunden.", noKanban: "Neben der Desk-Notiz gibt es noch keine Kanban.md.", createKanban: "Anlegen",
+    allProjects: "Alle Projekte", desk: "Desk", openDesk: "Desk-Notiz öffnen", openKanban: "Board-Notiz öffnen", openWorklog: "Arbeitsprotokoll öffnen",
+    tasksDone: "{a} von {b} Aufgaben erledigt", daysLeft: "noch {n} Tage", dayLeft: "noch 1 Tag", dueToday: "heute fällig", daysLate: "{n} Tage überfällig", dayLate: "1 Tag überfällig",
+    quiet: "seit {n} Tagen ruhig", next: "Als Nächstes", nothingReady: "Nichts ist startbereit.", allDone: "Alle Aufgaben sind erledigt.",
+    hours: "Claude", work: "Arbeit", overview: "Übersicht", lanes: "Spalten", workWeek: "{h} Arbeit diese Woche", extraHours: "Stunden ohne Spur hinzufügen", extraHint: "Besprechungen, Papier, ein anderer Computer. Wird diesem Projekt hinzugefügt.", extraDay: "Tag", extraDayHint: "Leer lassen, um die Stunden nur zur Summe zu zählen.", addToDay: "Stunden hinzufügen", byHand: "{v} von Hand", extraIn: "{v} von Hand hinzugefügt", hoursWord: "Stunden", openAll: "Alle anzeigen", nothingYours: "Nichts wartet auf dich.", workNote: "Die Arbeitszeit wird aus den Zeiten deiner Commits, deiner Nachrichten und der Claude-Sitzungen berechnet und ist daher eine Schätzung.", howWork: "Du und Claude zusammen. Liegen zwei Spuren des Projekts weniger als 1,5 Stunden auseinander, zählt die Zeit dazwischen als Arbeit (Programmieren, Ausprobieren, Testen), außer du warst in einem anderen Projekt. Ein Commit ohne etwas davor bringt eine Stunde mit, eine gespeicherte Änderung am Plan 15 Minuten.", commits: "Commits", today: "Heute", last7: "Letzte 7 Tage", total: "Gesamt", busiest: "Stärkster Tag", workedDays: "Arbeitstage", sinceStart: "Tage seit Beginn", doneWork: "Erledigt", doneWorkHint: "{a} Einträge von vor diesem Protokoll, {b} aus dem Arbeitsprotokoll", leftWork: "Offen", leftHint: "offene Aufgaben auf dem Board", earlier: "+{n} kleine", olderDays: "Ältere Tage", nowDoing: "Claude gerade: {v}", daysN: "{n} Tage", since: "seit {d}",
+    none: "keine", noHours: "Für dieses Projekt wurden noch keine Claude-Code-Sitzungen gefunden.", measuring: "Claude-Code-Sitzungen werden gelesen…",
+    noHoursAll: "Noch keine Claude-Code-Sitzungen gefunden. Stunden erscheinen hier, sobald Claude im Repo eines Projekts arbeitet.", dayEmpty: "An diesem Tag wurde nichts aufgezeichnet.",
+    commitsN: "{n} Commits", commit1: "1 Commit", entriesN: "{n} Protokolleinträge", entry1: "1 Protokolleintrag",
+    tasks: "Aufgaben", open: "Offen", yours: "Bei dir", urgent: "Dringend", done: "Erledigt", all: "Alle", search: "Aufgaben suchen",
+    noMatch: "Keine passende Aufgabe.", addTask: "Aufgabe hinzufügen", addSub: "Unteraufgabe hinzufügen", addPlaceholder: "Was ist zu tun? Enter fügt hinzu, Esc schließt",
+    doneWhen: "Erledigt, wenn", locked: "Gesperrt: {n} Aufgaben darunter sind noch offen", locked1: "Gesperrt: 1 Aufgabe darunter ist noch offen",
+    lockedNotice: "Erledige zuerst, was darunter liegt: {list}", waitingFor: "Zuerst diese erledigen", subtasks: "Unteraufgaben",
+    brokenTick: "In der Datei abgehakt, aber darunter ist noch Arbeit offen. Deshalb zählt sie nicht als erledigt.",
+    markDone: "Als erledigt markieren", reopen: "Wieder öffnen", edit: "Bearbeiten", save: "Speichern", cancel: "Abbrechen", taskText: "Aufgabe", notes: "Notizen", notesPlaceholder: "Details, Links, wann es erledigt ist. Einfaches Markdown.",
+    showInBoard: "In der Board-Notiz zeigen", commitsFor: "Commits", fromWorklog: "Aus dem Arbeitsprotokoll", noDetail: "Noch keine Details.", addDetail: "Schreiben",
+    ready: "bereit", question: "Frage", you: "bei dir", blocked: "blockiert",
+    measures: "Messwerte", allEntries: "Alle Einträge im Arbeitsprotokoll", parked: "{n} Ideen für später geparkt",
+    changed: "Das Board hat sich inzwischen geändert. Versuche es noch einmal.", empty: "Schreibe zuerst die Aufgabe.",
+    name: "Name", goal: "Ziel", goalHint: "Ein Satz: Wie sieht es aus, wenn es fertig ist?", repo: "Code-Ordner", repoHint: "Optional. Commits und Claude-Stunden kommen von hier.",
+    target: "Zieldatum", targetHint: "Optional.", where: "Ordner", create: "Projekt anlegen", exists: "{f} hat schon einen Desk.", needName: "Gib dem Projekt einen Namen.", noRepo: "Diesen Code-Ordner gibt es nicht.",
+    language: "Sprache", auto: "Wie Obsidian", projectFolder: "Ordner für neue Projekte", measureHours: "Claude-Stunden messen",
+    measureHint: "Liest die Sitzungsdateien von Claude Code auf diesem Computer. Nichts wird verschickt; nur Anfangs- und Endzeiten werden gespeichert, in hours.json im Plugin-Ordner.",
+    sessions: "Claude-Code-Sitzungen", sessionsHint: "Leer lassen für ~/.claude/projects", openDash: "Öffnen", howHours: "Zählt von deiner Nachricht bis zum Ende von Claudes Antwort, samt der Zeit, in der Claude auf eigene Hintergrundaufgaben wartet. Die Zeit, in der Claude auf dich wartet, zählt nicht.",
+    h: "Std.", min: "Min.", hoursThisWeek: "{h} diese Woche", first: "Noch keine Aufgaben. Füge mit + neben einer Spalte die erste hinzu.",
+    lately: "Zuletzt", log: "Protokoll", noLog: "Das Arbeitsprotokoll ist noch leer.", about: "etwa {v}", estimated: "Tage vor dem {d} sind geschätzt: Claude Code löscht alte Sitzungen, deshalb stammen sie aus den Zeiten deiner Nachrichten und Commits.", measured: "{v} gemessen",
+    undo: "Rückgängig", undone: "Rückgängig gemacht.", undoStale: "Die Notiz hat sich seitdem geändert, deshalb geht das hier nicht mehr rückgängig.", nothingToUndo: "Nichts rückgängig zu machen.", moved: "Verschoben.", deleted: "Gelöscht: {name}", remove: "Löschen",
+    moveUp: "Nach oben", moveDown: "Nach unten", makeUrgent: "Als dringend markieren", notUrgent: "Nicht mehr dringend", giveClaude: "Für Claude kopieren", copied: "Kopiert. Füge es in Claude Code ein.",
+    changeDate: "Zieldatum ändern", clearDate: "Datum entfernen", shelve: "Ins Regal legen", unshelve: "Aus dem Regal nehmen", shelf: "Im Regal", autoOrder: "Nach letzter Aktivität ordnen", close: "Schließen", filter: "Filter",
+    todayList: "Heute", toToday: "Auf die Liste für heute", offToday: "Von der Liste für heute nehmen", nothingToday: "Für heute ist nichts ausgewählt. Klicke mit rechts auf eine Aufgabe und setze sie auf die Liste.", nextEach: "Als Nächstes in jedem Projekt",
+    searchAll: "Alle Projekte durchsuchen", searchHint: "Aufgabe in einem beliebigen Projekt finden…", markedDone: "Erledigt: {name}",
+    decisions: "{n} Entscheidungen warten auf dein OK", decision1: "1 Entscheidung wartet auf dein OK", decisionsTitle: "Wartet auf dein OK", approve: "Bestätigen", approved: "Bestätigt.", allApproved: "Nichts wartet auf dein OK.", openNote: "Notiz öffnen",
+    picked: "{n} ausgewählt", clear: "Auswahl aufheben", deletedN: "{n} Aufgaben gelöscht.", doneN: "{n} Aufgaben als erledigt markiert.", givenN: "{n} Aufgaben kopiert. Füge sie in Claude Code ein.", awayList: "Alles Startbereite kopieren, für die Zeit, in der ich weg bin",
+    startTimer: "Timer starten", stopTimer: "Timer stoppen", timerHint: "Für Arbeit, die keine Spur hinterlässt: Testen am Handy, eine Besprechung, Papier.", timerOn: "Timer läuft: {name}", timerAdded: "{v} zu {name} hinzugefügt.", timerShort: "Unter einer Minute, nicht hinzugefügt.", timerAsk: "Der Timer lief {v}. Wie viele Minuten waren es wirklich?", minutes: "Minuten", discard: "Verwerfen", timedIn: "{v} mit dem Timer",
+    report: "Bericht", reportFor: "Bericht: {name}", last30: "Letzte 30 Tage", copy: "Kopieren", copiedPlain: "Kopiert.", saveNote: "Als Notiz speichern", savedAs: "Gespeichert: {f}", didWhat: "Was erledigt wurde", waiting: "Wartet auf dich", nothingDone: "In dieser Zeit steht nichts im Arbeitsprotokoll.", allOf: "Alle Projekte", ofWork: "etwa {v} Arbeit",
+    paceDate: "bei diesem Tempo etwa am {d}", paceNone: "die offene Arbeit wird nicht weniger", paceHint: "In den letzten {n} Tagen wurden {a} Aufgaben erledigt und {b} hinzugefügt.",
+    live: "Claude arbeitet", pasted: "Zu den Notizen hinzugefügt.", shortcuts: "Tastenkürzel", exportNone: "Nichts ist startbereit.",
+    keys: "/|Suchen, hier oder in allen Projekten~n|Neue Aufgabe~1 2 3|Übersicht, Aufgaben, Protokoll~r|Bericht~t|Timer starten oder stoppen~↑ ↓ ← →|Im Baum bewegen, ein- und ausklappen~Leertaste|Als erledigt markieren~Enter|Aufgabe öffnen oder schließen~d|Auf die Liste für heute~x|Auswählen; Strg + Klick und Umschalt + Klick gehen auch~Alt + ↑ ↓|Aufgabe verschieben~Strg + Z|Rückgängig~?|Diese Liste",
+    quickAdd: "Aufgabe zu einem Projekt hinzufügen", lane: "Spalte", options: "Mehr", tooDeep: "Eine Aufgabe kann nicht unter sich selbst liegen.", openThis: "Projekt dieser Notiz öffnen",
+  },
+  fr: {
+    projects: "Projets", project: "Projet", newProject: "Nouveau projet", newProjectHint: "Crée le dossier et les notes du projet",
+    noProjects: "Aucun projet pour l'instant", noProjectsHint: "Un projet est un dossier de notes simples : un bureau, un arbre de tâches et un journal de travail. Créez le premier ici, ou demandez à Claude d'installer un bureau.",
+    notFound: "La note du bureau de ce projet est introuvable.", noKanban: "Il n'y a pas encore de Kanban.md à côté de la note du bureau.", createKanban: "Le créer",
+    allProjects: "Tous les projets", desk: "Bureau", openDesk: "Ouvrir la note du bureau", openKanban: "Ouvrir la note du tableau", openWorklog: "Ouvrir le journal de travail",
+    tasksDone: "{a} tâches sur {b} terminées", daysLeft: "{n} jours restants", dayLeft: "1 jour restant", dueToday: "à rendre aujourd'hui", daysLate: "{n} jours de retard", dayLate: "1 jour de retard",
+    quiet: "calme depuis {n} jours", next: "À suivre", nothingReady: "Rien n'est prêt à démarrer.", allDone: "Toutes les tâches sont terminées.",
+    hours: "Claude", work: "Travail", overview: "Aperçu", lanes: "Colonnes", workWeek: "{h} de travail cette semaine", extraHours: "Ajouter des heures sans trace", extraHint: "Réunions, papier, autre ordinateur. Ajoutées à ce projet.", extraDay: "Jour", extraDayHint: "Laissez vide pour ajouter les heures au total seulement.", addToDay: "Ajouter des heures", byHand: "{v} à la main", extraIn: "{v} ajoutées à la main", hoursWord: "Heures", openAll: "Tout afficher", nothingYours: "Rien ne vous attend.", workNote: "Le travail est calculé à partir des heures de vos commits, de vos messages et des sessions de Claude : c'est donc une estimation.", howWork: "Vous et Claude ensemble. Entre deux traces du projet séparées de moins de 1,5 heure, le temps compte comme du travail (coder, essayer, tester), sauf si vous étiez sur un autre projet. Un commit sans rien avant apporte une heure, une modification enregistrée du plan 15 minutes.", commits: "Commits", today: "Aujourd'hui", last7: "7 derniers jours", total: "Total", busiest: "Jour record", workedDays: "Jours travaillés", sinceStart: "Jours en tout", doneWork: "Fait", doneWorkHint: "{a} entrées d'avant ce journal, {b} du journal de travail", leftWork: "Restant", leftHint: "tâches ouvertes au tableau", earlier: "+{n} petites", olderDays: "Jours plus anciens", nowDoing: "Claude en ce moment : {v}", daysN: "{n} jours", since: "depuis le {d}",
+    none: "aucun", noHours: "Aucune session Claude Code trouvée pour ce projet pour l'instant.", measuring: "Lecture des sessions Claude Code…",
+    noHoursAll: "Aucune session Claude Code trouvée pour l'instant. Les heures apparaissent ici dès que Claude travaille dans le dépôt d'un projet.", dayEmpty: "Rien d'enregistré ce jour-là.",
+    commitsN: "{n} commits", commit1: "1 commit", entriesN: "{n} entrées du journal", entry1: "1 entrée du journal",
+    tasks: "Tâches", open: "Ouvertes", yours: "À vous", urgent: "Urgentes", done: "Terminées", all: "Toutes", search: "Chercher une tâche",
+    noMatch: "Aucune tâche ne correspond.", addTask: "Ajouter une tâche", addSub: "Ajouter une sous-tâche", addPlaceholder: "Que faut-il faire ? Entrée ajoute, Échap ferme",
+    doneWhen: "Terminé quand", locked: "Verrouillée : {n} tâches en dessous sont encore ouvertes", locked1: "Verrouillée : 1 tâche en dessous est encore ouverte",
+    lockedNotice: "Terminez d'abord ce qui est en dessous : {list}", waitingFor: "À terminer d'abord", subtasks: "Sous-tâches",
+    brokenTick: "Cochée dans le fichier, mais il reste du travail en dessous : elle ne compte donc pas comme terminée.",
+    markDone: "Marquer comme terminée", reopen: "Rouvrir", edit: "Modifier", save: "Enregistrer", cancel: "Annuler", taskText: "Tâche", notes: "Notes", notesPlaceholder: "Détails, liens, à quoi on voit que c'est terminé. Markdown simple.",
+    showInBoard: "Montrer dans la note du tableau", commitsFor: "Commits", fromWorklog: "Dans le journal de travail", noDetail: "Pas encore de détails.", addDetail: "En écrire",
+    ready: "prête", question: "question", you: "à vous", blocked: "bloquée",
+    measures: "Mesures", allEntries: "Toutes les entrées du journal de travail", parked: "{n} idées mises de côté pour plus tard",
+    changed: "Le tableau a changé entre-temps. Réessayez.", empty: "Écrivez d'abord la tâche.",
+    name: "Nom", goal: "Objectif", goalHint: "Une phrase : à quoi ressemble le projet terminé ?", repo: "Dossier du code", repoHint: "Facultatif. Les commits et les heures de Claude viennent d'ici.",
+    target: "Date cible", targetHint: "Facultatif.", where: "Dossier", create: "Créer le projet", exists: "{f} a déjà un bureau.", needName: "Donnez un nom au projet.", noRepo: "Ce dossier de code n'existe pas.",
+    language: "Langue", auto: "Comme Obsidian", projectFolder: "Dossier des nouveaux projets", measureHours: "Mesurer les heures de Claude",
+    measureHint: "Lit les fichiers de session de Claude Code sur cet ordinateur. Rien n'est envoyé ; seules les heures de début et de fin sont gardées, dans hours.json dans le dossier du plugin.",
+    sessions: "Sessions Claude Code", sessionsHint: "Laissez vide pour ~/.claude/projects", openDash: "Ouvrir", howHours: "Compte de votre message à la fin de la réponse de Claude, y compris le temps où il attend ses propres tâches en arrière-plan. Le temps où il vous attend n'est pas compté.",
+    h: "h", min: "min", hoursThisWeek: "{h} cette semaine", first: "Pas encore de tâches. Utilisez + à côté d'une colonne pour ajouter la première.",
+    lately: "Dernièrement", log: "Journal", noLog: "Le journal de travail est encore vide.", about: "environ {v}", estimated: "Les jours avant le {d} sont une estimation : Claude Code supprime les anciennes sessions, ils viennent donc des heures de vos messages et commits.", measured: "{v} mesurées",
+    undo: "Annuler", undone: "Annulé.", undoStale: "La note a changé depuis, impossible d'annuler ici.", nothingToUndo: "Rien à annuler.", moved: "Déplacée.", deleted: "Supprimée : {name}", remove: "Supprimer",
+    moveUp: "Monter", moveDown: "Descendre", makeUrgent: "Marquer comme urgente", notUrgent: "N'est plus urgente", giveClaude: "Copier pour Claude", copied: "Copié. Collez-le dans Claude Code.",
+    changeDate: "Changer la date cible", clearDate: "Retirer la date", shelve: "Mettre sur l'étagère", unshelve: "Reprendre de l'étagère", shelf: "Sur l'étagère", autoOrder: "Trier par dernière activité", close: "Fermer", filter: "Filtre",
+    todayList: "Aujourd'hui", toToday: "Mettre dans la liste du jour", offToday: "Retirer de la liste du jour", nothingToday: "Rien de choisi pour aujourd'hui. Faites un clic droit sur une tâche pour la mettre dans la liste.", nextEach: "À suivre dans chaque projet",
+    searchAll: "Chercher dans tous les projets", searchHint: "Trouver une tâche dans n'importe quel projet…", markedDone: "Terminée : {name}",
+    decisions: "{n} décisions attendent votre accord", decision1: "1 décision attend votre accord", decisionsTitle: "En attente de votre accord", approve: "Approuver", approved: "Approuvée.", allApproved: "Rien n'attend votre accord.", openNote: "Ouvrir la note",
+    picked: "{n} sélectionnées", clear: "Effacer la sélection", deletedN: "{n} tâches supprimées.", doneN: "{n} tâches marquées comme terminées.", givenN: "{n} tâches copiées. Collez-les dans Claude Code.", awayList: "Copier tout ce qui est prêt, pour pendant mon absence",
+    startTimer: "Démarrer le chronomètre", stopTimer: "Arrêter le chronomètre", timerHint: "Pour le travail qui ne laisse pas de trace : essais sur un téléphone, réunion, papier.", timerOn: "Chronomètre en marche : {name}", timerAdded: "{v} ajoutées à {name}.", timerShort: "Moins d'une minute, non ajoutée.", timerAsk: "Le chronomètre a tourné {v}. Combien de minutes était-ce vraiment ?", minutes: "Minutes", discard: "Ne pas compter", timedIn: "{v} au chronomètre",
+    report: "Rapport", reportFor: "Rapport : {name}", last30: "30 derniers jours", copy: "Copier", copiedPlain: "Copié.", saveNote: "Enregistrer comme note", savedAs: "Enregistré : {f}", didWhat: "Ce qui a été fait", waiting: "Vous attend", nothingDone: "Rien dans le journal de travail pour cette période.", allOf: "Tous les projets", ofWork: "environ {v} de travail",
+    paceDate: "à ce rythme, vers le {d}", paceNone: "le travail ouvert ne diminue pas", paceHint: "Ces {n} derniers jours, {a} tâches ont été terminées et {b} ajoutées.",
+    live: "Claude travaille", pasted: "Ajouté aux notes.", shortcuts: "Raccourcis clavier", exportNone: "Rien n'est prêt à démarrer.",
+    keys: "/|Chercher, ici ou dans tous les projets~n|Nouvelle tâche~1 2 3|Aperçu, Tâches, Journal~r|Rapport~t|Démarrer ou arrêter le chronomètre~↑ ↓ ← →|Se déplacer dans l'arbre, plier et déplier~Espace|Marquer comme terminée~Entrée|Ouvrir ou fermer une tâche~d|Mettre dans la liste du jour~x|Sélectionner ; Ctrl + clic et Maj + clic font de même~Alt + ↑ ↓|Déplacer une tâche~Ctrl + Z|Annuler~?|Cette liste",
+    quickAdd: "Ajouter une tâche à un projet", lane: "Colonne", options: "Plus", tooDeep: "Une tâche ne peut pas aller sous elle-même.", openThis: "Ouvrir le projet de cette note",
+  },
+  pt: {
+    projects: "Projetos", project: "Projeto", newProject: "Novo projeto", newProjectHint: "Cria a pasta e as notas do projeto",
+    noProjects: "Ainda não há projetos", noProjectsHint: "Um projeto é uma pasta de notas simples: uma mesa, uma árvore de tarefas e um registro de trabalho. Crie o primeiro aqui ou peça ao Claude para montar uma mesa.",
+    notFound: "A nota da mesa deste projeto não foi encontrada.", noKanban: "Ainda não há um Kanban.md ao lado da nota da mesa.", createKanban: "Criar",
+    allProjects: "Todos os projetos", desk: "Mesa", openDesk: "Abrir a nota da mesa", openKanban: "Abrir a nota do quadro", openWorklog: "Abrir o registro de trabalho",
+    tasksDone: "{a} de {b} tarefas concluídas", daysLeft: "faltam {n} dias", dayLeft: "falta 1 dia", dueToday: "vence hoje", daysLate: "{n} dias de atraso", dayLate: "1 dia de atraso",
+    quiet: "parado há {n} dias", next: "A seguir", nothingReady: "Nada está pronto para começar.", allDone: "Todas as tarefas estão concluídas.",
+    hours: "Claude", work: "Trabalho", overview: "Visão geral", lanes: "Colunas", workWeek: "{h} de trabalho nesta semana", extraHours: "Adicionar horas sem rastro", extraHint: "Reuniões, papel, outro computador. Somadas a este projeto.", extraDay: "Dia", extraDayHint: "Deixe vazio para somar as horas apenas ao total.", addToDay: "Adicionar horas", byHand: "{v} à mão", extraIn: "{v} adicionadas à mão", hoursWord: "Horas", openAll: "Mostrar tudo", nothingYours: "Nada está esperando por você.", workNote: "O trabalho é calculado pelos horários dos seus commits, das suas mensagens e das sessões do Claude, portanto é uma estimativa.", howWork: "Você e o Claude juntos. Quando dois rastros do projeto estão a menos de 1,5 hora um do outro, o tempo entre eles conta como trabalho (programar, experimentar, testar), a não ser que você estivesse em outro projeto. Um commit sem nada antes soma uma hora; uma mudança salva no plano, 15 minutos.", commits: "Commits", today: "Hoje", last7: "Últimos 7 dias", total: "Total", busiest: "Dia recorde", workedDays: "Dias trabalhados", sinceStart: "Dias no total", doneWork: "Feito", doneWorkHint: "{a} entradas de antes deste registro, {b} do registro de trabalho", leftWork: "Restante", leftHint: "tarefas abertas no quadro", earlier: "+{n} pequenas", olderDays: "Dias anteriores", nowDoing: "Claude agora: {v}", daysN: "{n} dias", since: "desde {d}",
+    none: "nada", noHours: "Nenhuma sessão do Claude Code encontrada para este projeto ainda.", measuring: "Lendo as sessões do Claude Code…",
+    noHoursAll: "Nenhuma sessão do Claude Code encontrada ainda. As horas aparecem aqui depois que o Claude trabalha no repositório de um projeto.", dayEmpty: "Nada registrado neste dia.",
+    commitsN: "{n} commits", commit1: "1 commit", entriesN: "{n} entradas no registro", entry1: "1 entrada no registro",
+    tasks: "Tarefas", open: "Abertas", yours: "Com você", urgent: "Urgentes", done: "Concluídas", all: "Todas", search: "Buscar tarefas",
+    noMatch: "Nenhuma tarefa corresponde.", addTask: "Adicionar uma tarefa", addSub: "Adicionar uma subtarefa", addPlaceholder: "O que precisa ser feito? Enter adiciona, Esc fecha",
+    doneWhen: "Concluído quando", locked: "Bloqueada: {n} tarefas abaixo ainda estão abertas", locked1: "Bloqueada: 1 tarefa abaixo ainda está aberta",
+    lockedNotice: "Termine primeiro o que está abaixo: {list}", waitingFor: "Termine estas primeiro", subtasks: "Subtarefas",
+    brokenTick: "Marcada no arquivo, mas há trabalho aberto abaixo, então não conta como concluída.",
+    markDone: "Marcar como concluída", reopen: "Reabrir", edit: "Editar", save: "Salvar", cancel: "Cancelar", taskText: "Tarefa", notes: "Notas", notesPlaceholder: "Detalhes, links, quando está concluída. Markdown simples.",
+    showInBoard: "Mostrar na nota do quadro", commitsFor: "Commits", fromWorklog: "Do registro de trabalho", noDetail: "Ainda sem detalhes.", addDetail: "Escrever",
+    ready: "pronta", question: "pergunta", you: "com você", blocked: "bloqueada",
+    measures: "Medidas", allEntries: "Todas as entradas do registro de trabalho", parked: "{n} ideias guardadas para mais tarde",
+    changed: "O quadro mudou enquanto isso. Tente de novo.", empty: "Escreva a tarefa primeiro.",
+    name: "Nome", goal: "Objetivo", goalHint: "Uma frase: como é quando está pronto?", repo: "Pasta do código", repoHint: "Opcional. Os commits e as horas do Claude vêm daqui.",
+    target: "Data prevista", targetHint: "Opcional.", where: "Pasta", create: "Criar projeto", exists: "{f} já tem uma mesa.", needName: "Dê um nome ao projeto.", noRepo: "Essa pasta de código não existe.",
+    language: "Idioma", auto: "O mesmo do Obsidian", projectFolder: "Pasta para novos projetos", measureHours: "Medir as horas do Claude",
+    measureHint: "Lê os arquivos de sessão do Claude Code neste computador. Nada é enviado; só os horários de início e fim são guardados, em hours.json na pasta do plugin.",
+    sessions: "Sessões do Claude Code", sessionsHint: "Deixe vazio para usar ~/.claude/projects", openDash: "Abrir", howHours: "Conta da sua mensagem até o fim da resposta do Claude, incluindo o tempo em que ele espera as próprias tarefas em segundo plano. O tempo em que ele espera por você não conta.",
+    h: "h", min: "min", hoursThisWeek: "{h} nesta semana", first: "Ainda não há tarefas. Use + ao lado de uma coluna para adicionar a primeira.",
+    lately: "Ultimamente", log: "Registro", noLog: "O registro de trabalho ainda está vazio.", about: "cerca de {v}", estimated: "Os dias antes de {d} são uma estimativa: o Claude Code apaga sessões antigas, então eles vêm dos horários das suas mensagens e commits.", measured: "{v} medidas",
+    undo: "Desfazer", undone: "Desfeito.", undoStale: "A nota mudou desde então, por isso não dá para desfazer aqui.", nothingToUndo: "Nada para desfazer.", moved: "Movida.", deleted: "Excluída: {name}", remove: "Excluir",
+    moveUp: "Mover para cima", moveDown: "Mover para baixo", makeUrgent: "Marcar como urgente", notUrgent: "Não é mais urgente", giveClaude: "Copiar para o Claude", copied: "Copiado. Cole no Claude Code.",
+    changeDate: "Mudar a data prevista", clearDate: "Remover a data", shelve: "Colocar na prateleira", unshelve: "Tirar da prateleira", shelf: "Na prateleira", autoOrder: "Ordenar pela última atividade", close: "Fechar", filter: "Filtro",
+    todayList: "Hoje", toToday: "Colocar na lista de hoje", offToday: "Tirar da lista de hoje", nothingToday: "Nada escolhido para hoje. Clique com o botão direito em uma tarefa e coloque-a na lista.", nextEach: "A seguir em cada projeto",
+    searchAll: "Buscar em todos os projetos", searchHint: "Encontre uma tarefa em qualquer projeto…", markedDone: "Concluída: {name}",
+    decisions: "{n} decisões esperam sua aprovação", decision1: "1 decisão espera sua aprovação", decisionsTitle: "Esperando sua aprovação", approve: "Aprovar", approved: "Aprovada.", allApproved: "Nada espera sua aprovação.", openNote: "Abrir a nota",
+    picked: "{n} selecionadas", clear: "Limpar a seleção", deletedN: "{n} tarefas excluídas.", doneN: "{n} tarefas marcadas como concluídas.", givenN: "{n} tarefas copiadas. Cole no Claude Code.", awayList: "Copiar tudo o que está pronto, para quando eu estiver fora",
+    startTimer: "Iniciar o cronômetro", stopTimer: "Parar o cronômetro", timerHint: "Para trabalho que não deixa rastro: testes no celular, uma reunião, papel.", timerOn: "Cronômetro ligado: {name}", timerAdded: "{v} adicionadas a {name}.", timerShort: "Menos de um minuto, não adicionado.", timerAsk: "O cronômetro ficou ligado por {v}. Quantos minutos foram de verdade?", minutes: "Minutos", discard: "Descartar", timedIn: "{v} com o cronômetro",
+    report: "Relatório", reportFor: "Relatório: {name}", last30: "Últimos 30 dias", copy: "Copiar", copiedPlain: "Copiado.", saveNote: "Salvar como nota", savedAs: "Salvo: {f}", didWhat: "O que foi feito", waiting: "Esperando por você", nothingDone: "Nada escrito no registro de trabalho neste período.", allOf: "Todos os projetos", ofWork: "cerca de {v} de trabalho",
+    paceDate: "neste ritmo, por volta de {d}", paceNone: "o trabalho aberto não está diminuindo", paceHint: "Nos últimos {n} dias, {a} tarefas foram concluídas e {b} adicionadas.",
+    live: "O Claude está trabalhando", pasted: "Adicionado às notas.", shortcuts: "Atalhos de teclado", exportNone: "Nada está pronto para começar.",
+    keys: "/|Buscar, aqui ou em todos os projetos~n|Nova tarefa~1 2 3|Visão geral, Tarefas, Registro~r|Relatório~t|Iniciar ou parar o cronômetro~↑ ↓ ← →|Andar pela árvore, recolher e expandir~Espaço|Marcar como concluída~Enter|Abrir ou fechar uma tarefa~d|Colocar na lista de hoje~x|Selecionar; Ctrl + clique e Shift + clique fazem o mesmo~Alt + ↑ ↓|Mover uma tarefa~Ctrl + Z|Desfazer~?|Esta lista",
+    quickAdd: "Adicionar uma tarefa a um projeto", lane: "Coluna", options: "Mais", tooDeep: "Uma tarefa não pode ficar abaixo dela mesma.", openThis: "Abrir o projeto desta nota",
+  },
+  zh: {
+    projects: "项目", project: "项目", newProject: "新建项目", newProjectHint: "创建项目的文件夹和笔记",
+    noProjects: "还没有项目", noProjectsHint: "一个项目就是一个装着普通笔记的文件夹：工作台、任务树和工作日志。在这里创建第一个，或者让 Claude 建一个工作台。",
+    notFound: "找不到这个项目的工作台笔记。", noKanban: "工作台笔记旁边还没有 Kanban.md。", createKanban: "创建",
+    allProjects: "所有项目", desk: "工作台", openDesk: "打开工作台笔记", openKanban: "打开看板笔记", openWorklog: "打开工作日志",
+    tasksDone: "已完成 {a}/{b} 个任务", daysLeft: "还剩 {n} 天", dayLeft: "还剩 1 天", dueToday: "今天到期", daysLate: "已超期 {n} 天", dayLate: "已超期 1 天",
+    quiet: "{n} 天没有动静", next: "接下来", nothingReady: "没有可以开始的任务。", allDone: "所有任务都完成了。",
+    hours: "Claude", work: "工作", overview: "概览", lanes: "分栏", workWeek: "本周工作 {h}", extraHours: "添加没有痕迹的工时", extraHint: "会议、纸上工作、另一台电脑。计入这个项目。", extraDay: "日期", extraDayHint: "留空则只计入总数。", addToDay: "添加工时", byHand: "手动 {v}", extraIn: "手动添加了 {v}", hoursWord: "小时", openAll: "显示全部", nothingYours: "没有等你处理的事。", workNote: "工时根据你的提交、消息和 Claude 会话的时间推算，因此是估计值。", howWork: "你和 Claude 合计。同一项目的两处痕迹相隔不到 1.5 小时，中间就算作工作（写代码、试用、测试），除非那时你在做别的项目。前面没有痕迹的提交算一小时，保存一次计划改动算 15 分钟。", commits: "提交", today: "今天", last7: "最近 7 天", total: "总计", busiest: "最忙的一天", workedDays: "工作天数", sinceStart: "开始至今天数", doneWork: "已完成", doneWorkHint: "{a} 条来自日志之前，{b} 条来自工作日志", leftWork: "未完成", leftHint: "看板上未完成的任务", earlier: "+{n} 项小改动", olderDays: "更早的日子", nowDoing: "Claude 正在做：{v}", daysN: "{n} 天", since: "自 {d} 起",
+    none: "无", noHours: "还没有找到这个项目的 Claude Code 会话。", measuring: "正在读取 Claude Code 会话…",
+    noHoursAll: "还没有找到 Claude Code 会话。Claude 在项目的仓库里工作后，工时会显示在这里。", dayEmpty: "这一天没有记录。",
+    commitsN: "{n} 次提交", commit1: "1 次提交", entriesN: "{n} 条工作日志", entry1: "1 条工作日志",
+    tasks: "任务", open: "未完成", yours: "等你处理", urgent: "紧急", done: "已完成", all: "全部", search: "搜索任务",
+    noMatch: "没有匹配的任务。", addTask: "添加任务", addSub: "添加子任务", addPlaceholder: "要做什么？回车添加，Esc 关闭",
+    doneWhen: "完成标准", locked: "已锁定：下面还有 {n} 个任务未完成", locked1: "已锁定：下面还有 1 个任务未完成",
+    lockedNotice: "请先完成下面的任务：{list}", waitingFor: "请先完成这些", subtasks: "子任务",
+    brokenTick: "文件里已勾选，但下面还有未完成的工作，所以不算完成。",
+    markDone: "标为完成", reopen: "重新打开", edit: "编辑", save: "保存", cancel: "取消", taskText: "任务", notes: "备注", notesPlaceholder: "细节、链接、怎样算完成。普通 Markdown。",
+    showInBoard: "在看板笔记中显示", commitsFor: "提交", fromWorklog: "来自工作日志", noDetail: "还没有写细节。", addDetail: "写一点",
+    ready: "可开始", question: "待确认", you: "等你处理", blocked: "受阻",
+    measures: "指标", allEntries: "工作日志的全部条目", parked: "{n} 个想法留待以后",
+    changed: "看板刚刚有变化，请再试一次。", empty: "请先写下任务。",
+    name: "名称", goal: "目标", goalHint: "一句话：完成后是什么样子？", repo: "代码文件夹", repoHint: "可选。提交和 Claude 工时从这里读取。",
+    target: "目标日期", targetHint: "可选。", where: "文件夹", create: "创建项目", exists: "{f} 里已经有工作台了。", needName: "请给项目起个名字。", noRepo: "这个代码文件夹不存在。",
+    language: "语言", auto: "与 Obsidian 相同", projectFolder: "新项目的文件夹", measureHours: "统计 Claude 工时",
+    measureHint: "读取这台电脑上 Claude Code 的会话文件。不会发送任何内容；只在插件文件夹的 hours.json 里保存开始和结束时间。",
+    sessions: "Claude Code 会话", sessionsHint: "留空则使用 ~/.claude/projects", openDash: "打开", howHours: "从你发出消息算到 Claude 回答结束，包括它等待自己后台任务的时间。等你的时间不计入。",
+    h: "小时", min: "分钟", hoursThisWeek: "本周 {h}", first: "还没有任务。点分栏旁边的 + 添加第一个。",
+    lately: "最近", log: "日志", noLog: "工作日志还是空的。", about: "约 {v}", estimated: "{d} 之前是估计值：Claude Code 会删除旧会话，所以这些天根据你的消息和提交时间推算。", measured: "实测 {v}",
+    undo: "撤销", undone: "已撤销。", undoStale: "笔记之后又有改动，无法在这里撤销。", nothingToUndo: "没有可撤销的操作。", moved: "已移动。", deleted: "已删除：{name}", remove: "删除",
+    moveUp: "上移", moveDown: "下移", makeUrgent: "标为紧急", notUrgent: "取消紧急", giveClaude: "复制给 Claude", copied: "已复制。粘贴到 Claude Code 中。",
+    changeDate: "更改目标日期", clearDate: "移除日期", shelve: "搁置", unshelve: "取消搁置", shelf: "已搁置", autoOrder: "按最近活动排序", close: "关闭", filter: "筛选",
+    todayList: "今天", toToday: "加入今天的清单", offToday: "从今天的清单移除", nothingToday: "今天还没有选任务。右键点击任务，把它加入清单。", nextEach: "各项目接下来的任务",
+    searchAll: "搜索所有项目", searchHint: "在任意项目中查找任务…", markedDone: "已完成：{name}",
+    decisions: "{n} 个决定等你确认", decision1: "1 个决定等你确认", decisionsTitle: "等你确认", approve: "批准", approved: "已批准。", allApproved: "没有等你确认的决定。", openNote: "打开笔记",
+    picked: "已选 {n} 个", clear: "清除选择", deletedN: "已删除 {n} 个任务。", doneN: "已将 {n} 个任务标为完成。", givenN: "已复制 {n} 个任务。粘贴到 Claude Code 中。", awayList: "复制所有可开始的任务（我不在时用）",
+    startTimer: "开始计时", stopTimer: "停止计时", timerHint: "用于不留痕迹的工作：手机测试、会议、纸上工作。", timerOn: "正在计时：{name}", timerAdded: "已为 {name} 添加 {v}。", timerShort: "不到一分钟，未添加。", timerAsk: "计时器运行了 {v}。实际是多少分钟？", minutes: "分钟", discard: "丢弃", timedIn: "计时 {v}",
+    report: "报告", reportFor: "报告：{name}", last30: "最近 30 天", copy: "复制", copiedPlain: "已复制。", saveNote: "保存为笔记", savedAs: "已保存：{f}", didWhat: "完成的工作", waiting: "等你处理", nothingDone: "这段时间工作日志里没有记录。", allOf: "所有项目", ofWork: "约 {v} 工作",
+    paceDate: "按这个速度约 {d} 完成", paceNone: "未完成的工作没有减少", paceHint: "最近 {n} 天完成了 {a} 个任务，新增了 {b} 个。",
+    live: "Claude 正在工作", pasted: "已添加到备注。", shortcuts: "键盘快捷键", exportNone: "没有可以开始的任务。",
+    keys: "/|搜索这里或所有项目~n|新任务~1 2 3|概览、任务、日志~r|报告~t|开始或停止计时~↑ ↓ ← →|在树中移动，折叠和展开~空格|标为完成~Enter|打开或关闭任务~d|加入今天的清单~x|选择；Ctrl + 点击和 Shift + 点击也可以~Alt + ↑ ↓|移动任务~Ctrl + Z|撤销~?|本列表",
+    quickAdd: "向项目添加任务", lane: "分栏", options: "更多", tooDeep: "任务不能放到自己下面。", openThis: "打开这篇笔记所属的项目",
+  },
+  ja: {
+    projects: "プロジェクト", project: "プロジェクト", newProject: "新規プロジェクト", newProjectHint: "プロジェクトのフォルダーとノートを作成します",
+    noProjects: "プロジェクトはまだありません", noProjectsHint: "プロジェクトは普通のノートが入ったフォルダーです。デスク、タスクツリー、作業ログで構成されます。ここで最初の 1 つを作るか、Claude にデスクの準備を頼んでください。",
+    notFound: "このプロジェクトのデスクノートが見つかりません。", noKanban: "デスクノートの隣に Kanban.md がまだありません。", createKanban: "作成",
+    allProjects: "すべてのプロジェクト", desk: "デスク", openDesk: "デスクノートを開く", openKanban: "ボードノートを開く", openWorklog: "作業ログを開く",
+    tasksDone: "{b} 件中 {a} 件完了", daysLeft: "残り {n} 日", dayLeft: "残り 1 日", dueToday: "今日が期限", daysLate: "{n} 日超過", dayLate: "1 日超過",
+    quiet: "{n} 日間動きなし", next: "次のタスク", nothingReady: "始められるタスクはありません。", allDone: "すべてのタスクが完了しました。",
+    hours: "Claude", work: "作業", overview: "概要", lanes: "レーン", workWeek: "今週の作業 {h}", extraHours: "記録に残らない時間を追加", extraHint: "会議、紙での作業、別のパソコンなど。このプロジェクトに加算されます。", extraDay: "日付", extraDayHint: "空欄にすると合計だけに加算されます。", addToDay: "時間を追加", byHand: "手入力 {v}", extraIn: "手入力で {v} 追加", hoursWord: "時間", openAll: "すべて表示", nothingYours: "あなた待ちのものはありません。", workNote: "作業時間はコミット、メッセージ、Claude のセッションの時刻から計算した推定値です。", howWork: "あなたと Claude の合計です。同じプロジェクトの 2 つの記録の間隔が 1.5 時間未満なら、その間を作業（コーディング、試用、テスト）とみなします。別のプロジェクトにいた時間は除きます。前に記録のないコミットは 1 時間、計画の変更の保存は 15 分として数えます。", commits: "コミット", today: "今日", last7: "過去 7 日間", total: "合計", busiest: "最も多い日", workedDays: "作業日数", sinceStart: "開始からの日数", doneWork: "完了した作業", doneWorkHint: "ログ開始前の {a} 件、作業ログの {b} 件", leftWork: "残りの作業", leftHint: "ボード上の未完了タスク", earlier: "+{n} 件の小さな作業", olderDays: "以前の日", nowDoing: "Claude の作業中：{v}", daysN: "{n} 日", since: "{d} から",
+    none: "なし", noHours: "このプロジェクトの Claude Code セッションはまだ見つかっていません。", measuring: "Claude Code のセッションを読み込み中…",
+    noHoursAll: "Claude Code のセッションはまだ見つかっていません。Claude がプロジェクトのリポジトリで作業すると、ここに時間が表示されます。", dayEmpty: "この日の記録はありません。",
+    commitsN: "コミット {n} 件", commit1: "コミット 1 件", entriesN: "作業ログ {n} 件", entry1: "作業ログ 1 件",
+    tasks: "タスク", open: "未完了", yours: "あなた待ち", urgent: "緊急", done: "完了", all: "すべて", search: "タスクを検索",
+    noMatch: "一致するタスクはありません。", addTask: "タスクを追加", addSub: "サブタスクを追加", addPlaceholder: "何をしますか？ Enter で追加、Esc で閉じる",
+    doneWhen: "完了の条件", locked: "ロック中：下に未完了のタスクが {n} 件あります", locked1: "ロック中：下に未完了のタスクが 1 件あります",
+    lockedNotice: "先に下のタスクを完了してください：{list}", waitingFor: "先に完了するもの", subtasks: "サブタスク",
+    brokenTick: "ファイルではチェック済みですが、下に未完了の作業があるため完了として数えません。",
+    markDone: "完了にする", reopen: "未完了に戻す", edit: "編集", save: "保存", cancel: "キャンセル", taskText: "タスク", notes: "メモ", notesPlaceholder: "詳細、リンク、完了の目安。普通の Markdown で。",
+    showInBoard: "ボードノートで表示", commitsFor: "コミット", fromWorklog: "作業ログより", noDetail: "詳細はまだありません。", addDetail: "書く",
+    ready: "開始可", question: "質問", you: "あなた待ち", blocked: "ブロック中",
+    measures: "指標", allEntries: "作業ログのすべての記録", parked: "{n} 件のアイデアを後回しにしています",
+    changed: "その間にボードが変更されました。もう一度お試しください。", empty: "先にタスクを入力してください。",
+    name: "名前", goal: "目標", goalHint: "一文で：完成したらどうなっていますか？", repo: "コードのフォルダー", repoHint: "任意。コミットと Claude の時間はここから読み取ります。",
+    target: "目標日", targetHint: "任意。", where: "フォルダー", create: "プロジェクトを作成", exists: "{f} にはすでにデスクがあります。", needName: "プロジェクトに名前を付けてください。", noRepo: "そのコードのフォルダーは存在しません。",
+    language: "言語", auto: "Obsidian と同じ", projectFolder: "新規プロジェクトのフォルダー", measureHours: "Claude の時間を計測",
+    measureHint: "このパソコンにある Claude Code のセッションファイルを読み取ります。外部には何も送信されません。開始と終了の時刻だけをプラグインフォルダーの hours.json に保存します。",
+    sessions: "Claude Code のセッション", sessionsHint: "空欄なら ~/.claude/projects を使います", openDash: "開く", howHours: "あなたのメッセージから Claude の回答の終わりまでを数えます。Claude が自分のバックグラウンド処理を待つ時間も含みます。あなたを待つ時間は含みません。",
+    h: "時間", min: "分", hoursThisWeek: "今週 {h}", first: "タスクはまだありません。レーンの横の + で最初のタスクを追加してください。",
+    lately: "最近の作業", log: "ログ", noLog: "作業ログはまだ空です。", about: "約 {v}", estimated: "{d} より前は推定値です。Claude Code は古いセッションを削除するため、メッセージとコミットの時刻から計算しています。", measured: "計測 {v}",
+    undo: "元に戻す", undone: "元に戻しました。", undoStale: "その後ノートが変更されたため、ここでは元に戻せません。", nothingToUndo: "元に戻すものはありません。", moved: "移動しました。", deleted: "削除しました：{name}", remove: "削除",
+    moveUp: "上へ移動", moveDown: "下へ移動", makeUrgent: "緊急にする", notUrgent: "緊急を解除", giveClaude: "Claude 用にコピー", copied: "コピーしました。Claude Code に貼り付けてください。",
+    changeDate: "目標日を変更", clearDate: "日付を削除", shelve: "棚に上げる", unshelve: "棚から下ろす", shelf: "棚の上", autoOrder: "最近の活動順に並べる", close: "閉じる", filter: "フィルター",
+    todayList: "今日", toToday: "今日のリストに入れる", offToday: "今日のリストから外す", nothingToday: "今日のタスクはまだ選ばれていません。タスクを右クリックしてリストに入れてください。", nextEach: "各プロジェクトの次のタスク",
+    searchAll: "すべてのプロジェクトを検索", searchHint: "どのプロジェクトのタスクでも検索…", markedDone: "完了：{name}",
+    decisions: "{n} 件の決定が承認待ちです", decision1: "1 件の決定が承認待ちです", decisionsTitle: "承認待ち", approve: "承認", approved: "承認しました。", allApproved: "承認待ちのものはありません。", openNote: "ノートを開く",
+    picked: "{n} 件選択中", clear: "選択を解除", deletedN: "{n} 件のタスクを削除しました。", doneN: "{n} 件のタスクを完了にしました。", givenN: "{n} 件のタスクをコピーしました。Claude Code に貼り付けてください。", awayList: "始められるタスクをすべてコピー（不在時用）",
+    startTimer: "タイマーを開始", stopTimer: "タイマーを停止", timerHint: "記録に残らない作業用：スマホでのテスト、会議、紙での作業。", timerOn: "タイマー作動中：{name}", timerAdded: "{name} に {v} を追加しました。", timerShort: "1 分未満のため追加しませんでした。", timerAsk: "タイマーは {v} 動いていました。実際は何分でしたか？", minutes: "分", discard: "破棄", timedIn: "タイマー {v}",
+    report: "レポート", reportFor: "レポート：{name}", last30: "過去 30 日間", copy: "コピー", copiedPlain: "コピーしました。", saveNote: "ノートとして保存", savedAs: "保存しました：{f}", didWhat: "完了したこと", waiting: "あなた待ち", nothingDone: "この期間の作業ログはありません。", allOf: "すべてのプロジェクト", ofWork: "作業 約 {v}",
+    paceDate: "このペースなら {d} ごろ", paceNone: "未完了の作業が減っていません", paceHint: "過去 {n} 日間に {a} 件が完了し、{b} 件が追加されました。",
+    live: "Claude が作業中", pasted: "メモに追加しました。", shortcuts: "キーボードショートカット", exportNone: "始められるタスクはありません。",
+    keys: "/|ここ、またはすべてのプロジェクトを検索~n|新しいタスク~1 2 3|概要、タスク、ログ~r|レポート~t|タイマーを開始・停止~↑ ↓ ← →|ツリー内を移動、折りたたみと展開~Space|完了にする~Enter|タスクを開く・閉じる~d|今日のリストに入れる~x|選択（Ctrl + クリック、Shift + クリックも同じ）~Alt + ↑ ↓|タスクを移動~Ctrl + Z|元に戻す~?|この一覧",
+    quickAdd: "プロジェクトにタスクを追加", lane: "レーン", options: "その他", tooDeep: "タスクを自分自身の下に置くことはできません。", openThis: "このノートのプロジェクトを開く",
   },
 };
 
@@ -144,10 +409,11 @@ const todayISO = () => isoOf(new Date());
 const fromISO = (iso) => new Date(iso + "T00:00");
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const dayDiff = (a, b) => Math.round((fromISO(b) - fromISO(a)) / 864e5);
-const shortDate = (iso) => (iso ? `${+iso.slice(8)} ${MONTHS[LANG][+iso.slice(5, 7) - 1]}` : "");
-const longDate = (iso) => `${+iso.slice(8)} ${MONTHS_LONG[LANG][+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+const plainDates = () => LANG === "en" || LANG === "tr"; // day month year; the others in the order of their language
+const shortDate = (iso) => (!iso ? "" : plainDates() ? `${+iso.slice(8)} ${MONTHS[LANG][+iso.slice(5, 7) - 1]}` : fromISO(iso).toLocaleDateString(localeOf(LANG), { day: "numeric", month: "short" }));
+const longDate = (iso, l = LANG) => (l === "en" || l === "tr" ? `${+iso.slice(8)} ${MONTHS_LONG[l][+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : fromISO(iso).toLocaleDateString(localeOf(l), { day: "numeric", month: "long", year: "numeric" }));
 const percent = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const num = (n, digits) => n.toLocaleString(LANG === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: digits || 0 });
+const num = (n, digits) => n.toLocaleString(localeOf(LANG), { maximumFractionDigits: digits || 0 });
 /** Seconds as "45 min" or "3.2 h". */
 function duration(sec) {
   if (!sec) return `0 ${t("h")}`;
@@ -200,9 +466,9 @@ const HASH = /`([0-9a-f]{7,40})`/g;
 const hashesOf = (s) => [...(s || "").matchAll(HASH)].map((m) => m[1]);
 
 function laneKind(name) {
-  if (/^(doing|in progress|yapılıyor)/i.test(name)) return "doing";
-  if (/^(done|bitti)$/i.test(name)) return "done";
-  if (/later|parked|archive|sonrası|park|arşiv/i.test(name)) return "parked";
+  if (/^(doing|in progress|yapılıyor|in arbeit|en curso|haciendo|en cours|em andamento|fazendo|进行中|進行中|作業中)/i.test(name)) return "doing";
+  if (/^(done|bitti|erledigt|fertig|hecho|terminado|terminé|fait|concluído|feito|已完成|完成|完了)$/i.test(name)) return "done";
+  if (/later|parked|archive|sonrası|park|arşiv|später|archiv|más tarde|plus tard|mais tarde|arquiv|以后|稍后|归档|後で|あとで|保留/i.test(name)) return "parked";
   if (/^\d+\./.test(name)) return "category";
   return "list";
 }
@@ -448,7 +714,7 @@ function withLogged(days, logged) {
 /** Sets or removes one line of a desk note's block; `names` is the English and the Turkish name of the key. */
 function setDeskKey(text, names, value) {
   return text.replace(new RegExp("(```(?:" + DESK_FENCES.join("|") + ")[ \\t]*\\n)([\\s\\S]*?)(```)"), (_, open, body, close) => {
-    const english = /^\s*(title|subtitle|start)\s*:/m.test(body) || (LANG === "en" && !/^\s*(baslik|alt|baslangic)\s*:/m.test(body));
+    const english = /^\s*(title|subtitle|start)\s*:/m.test(body) || (LANG !== "tr" && !/^\s*(baslik|alt|baslangic)\s*:/m.test(body));
     const rest = body.split("\n").filter((l) => !new RegExp(`^\\s*(${names.join("|")})\\s*:`, "i").test(l)).join("\n");
     return open + rest + (value ? `${rest.endsWith("\n") || !rest ? "" : "\n"}${names[english ? 0 : 1]}: ${value}\n` : "") + close;
   });
@@ -542,7 +808,7 @@ function bodyText(node) {
 /* ---------------- Worklog, desk, git ---------------- */
 
 const MONTH_LOOKUP = {};
-for (const l of ["en", "tr"]) {
+for (const l of Object.keys(LANGUAGES)) {
   MONTHS_LONG[l].forEach((n, i) => { MONTH_LOOKUP[n.toLocaleLowerCase(l)] = i; });
   MONTHS[l].forEach((n, i) => { MONTH_LOOKUP[n.toLocaleLowerCase(l)] = i; });
 }
@@ -550,7 +816,9 @@ for (const l of ["en", "tr"]) {
 function headingDate(s) {
   const iso = (s || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (iso) return `${iso[1]}-${pad(iso[2])}-${pad(iso[3])}`;
-  const m = (s || "").match(/(\d{1,2})\s+(\p{L}+)\.?\s+(\d{4})/u);
+  const east = (s || "").match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  if (east) return `${east[1]}-${pad(east[2])}-${pad(east[3])}`;
+  const m = (s || "").match(/(\d{1,2})(?:\.|er|º)?\s+(?:de\s+)?(\p{L}+)\.?\s+(?:de\s+)?(\d{4})/u);
   if (!m) return null;
   const month = MONTH_LOOKUP[m[2].toLocaleLowerCase("tr")] ?? MONTH_LOOKUP[m[2].toLowerCase()];
   return month === undefined ? null : `${m[3]}-${pad(month + 1)}-${pad(m[1])}`;
@@ -952,7 +1220,7 @@ const FILES = {
 
 /** The notes of a new project, as { file name: text }. Same shape as the desk the Claude skill sets up. */
 function deskFiles({ name, goal, repo, end }) {
-  const f = FILES[LANG], today = todayISO(), tr = LANG === "tr";
+  const tr = LANG === "tr", f = FILES[tr ? "tr" : "en"], today = todayISO();
   const keys = tr ? ["baslik", "alt", "repo", "baslangic", "bitis"] : ["title", "subtitle", "repo", "start", "end"];
   const block = [name, goal, repo, today, end].map((v, i) => (v ? `${keys[i]}: ${v}` : null)).filter(Boolean).join("\n");
   const L = tr
@@ -962,7 +1230,7 @@ function deskFiles({ name, goal, repo, end }) {
   return {
     [f.desk]: `# ${name}\n\n\`\`\`${f.fence}\n${block}\n\`\`\`\n\n## ${tr ? "Hedef" : "Goal"}\n\n${goal || "…"}\n\n## ${tr ? "Senden bekleyen kararlar" : "Decisions waiting on you"}\n\n\n## ${tr ? "Durum tablosu" : "Status"}\n\n| ${tr ? "Alan | Ölçü | Bugün | Hedef" : "Area | Measure | Today | Target"} |\n|---|---|---|---|\n`,
     "Kanban.md": `---\n\nkanban-plugin: board\n\n---\n\n${lanes}\n\n%% kanban:settings\n\`\`\`\n{"kanban-plugin":"board"}\n\`\`\`\n%%\n`,
-    [f.worklog]: `# ${f.worklog.slice(0, -3)}: ${name}\n\n${tr ? "Yapılan her işin kaydı. Satır silinmez, yalnız eklenir." : "Every piece of work. Nothing is deleted, only added."}\n\n## ${longDate(today)}\n\n- ${tr ? "Proje kuruldu." : "Project set up."}\n`,
+    [f.worklog]: `# ${f.worklog.slice(0, -3)}: ${name}\n\n${tr ? "Yapılan her işin kaydı. Satır silinmez, yalnız eklenir." : "Every piece of work. Nothing is deleted, only added."}\n\n## ${longDate(today, tr ? "tr" : "en")}\n\n- ${tr ? "Proje kuruldu." : "Project set up."}\n`,
     [f.decisions]: `# ${f.decisions.slice(0, -3)}: ${name}\n\n| ${tr ? "Tarih | Karar | Neden | Kim" : "Date | Decision | Why | Who"} |\n|---|---|---|---|\n`,
     [f.later]: `# ${f.later.slice(0, -3)}: ${name}\n\n${tr ? "Şimdiki hedef bitene kadar bekleyen fikirler." : "Ideas that wait until the current goal is done."}\n`,
     [f.notes]: `# ${f.notes.slice(0, -3)}: ${name}\n`,
@@ -2394,7 +2662,7 @@ class NewProjectModal extends Modal {
     const files = deskFiles({ name, goal: oneLine(v.goal), repo, end: v.end });
     for (const f in files) if (!this.app.vault.getAbstractFileByPath(`${folder}/${f}`)) await this.app.vault.create(`${folder}/${f}`, files[f]);
     this.close();
-    await this.plugin.openProject(`${folder}/${FILES[LANG].desk}`);
+    await this.plugin.openProject(`${folder}/${FILES[LANG === "tr" ? "tr" : "en"].desk}`);
   }
   onClose() { this.contentEl.empty(); }
 }
@@ -2434,7 +2702,7 @@ class ProjectDashboardPlugin extends Plugin {
     this.addCommand({ id: "report", name: t("report"), callback: async () => new ReportModal(this, (await this.currentProject())?.folder || null).open() });
     this.addCommand({ id: "toggle-timer", name: `${t("startTimer")} / ${t("stopTimer")}`, callback: async () => { const p = await this.currentProject(); if (this.store.timer || p) this.toggleTimer(this.store.timer ? null : p); else this.openList(); } });
     this.addCommand({
-      id: "open-current-project", name: LANG === "tr" ? "Bu notun projesini aç" : "Open the project of this note",
+      id: "open-current-project", name: t("openThis"),
       callback: async () => {
         const p = await this.currentProject();
         if (p) this.openProject(p.desk); else this.openList();
@@ -2572,8 +2840,8 @@ class ProjectDashboardPlugin extends Plugin {
   }
 
   setLanguage() {
-    const l = this.settings.language;
-    LANG = l === "en" || l === "tr" ? l : String(window.localStorage.getItem("language") || "en").startsWith("tr") ? "tr" : "en";
+    const own = String(window.localStorage.getItem("language") || "en"); // Obsidian's: "de", "pt-BR", "zh"; "zh-TW" is another script
+    LANG = [this.settings.language, own === "zh-TW" ? "en" : own.slice(0, 2)].find((l) => LANGUAGES[l]) || "en";
   }
   async saveSettings() { await this.saveData(this.settings); this.setLanguage(); this.refresh(); }
 
@@ -2773,7 +3041,7 @@ class ProjectDashboardSettings extends PluginSettingTab {
   async display() {
     const el = this.containerEl, p = this.plugin, s = p.settings;
     el.empty();
-    new Setting(el).setName(t("language")).addDropdown((d) => d.addOption("auto", t("auto")).addOption("en", "English").addOption("tr", "Türkçe").setValue(s.language)
+    new Setting(el).setName(t("language")).addDropdown((d) => d.addOption("auto", t("auto")).addOptions(LANGUAGES).setValue(s.language)
       .onChange(async (v) => { s.language = v; await p.saveSettings(); this.display(); }));
     const root = await p.projectsRoot();
     new Setting(el).setName(t("projectFolder")).addText((x) => x.setPlaceholder(root).setValue(s.root).onChange(async (v) => { s.root = v.trim(); await p.saveSettings(); }));
@@ -2786,4 +3054,4 @@ class ProjectDashboardSettings extends PluginSettingTab {
 }
 
 module.exports = ProjectDashboardPlugin;
-module.exports.core = { parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, brief, entryTitle, workDone, counted, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };
+module.exports.core = { TEXT, LANGUAGES, MONTHS, MONTHS_LONG, headingDate, laneKind, parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, brief, entryTitle, workDone, counted, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };

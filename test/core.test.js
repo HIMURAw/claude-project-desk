@@ -379,3 +379,31 @@ test("the manifest in the root is the one of the dashboard, and every version is
   assert.equal(JSON.parse(read(".claude-plugin", "plugin.json")).version, version);
   assert.equal(read("CHANGELOG.md").match(/^## (\S+)/m)[1], version);
 });
+
+test("every language has every text, with the same blanks", () => {
+  const { TEXT, LANGUAGES } = core, blanks = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+  assert.deepEqual(Object.keys(TEXT).sort(), Object.keys(LANGUAGES).sort());
+  for (const l in TEXT) {
+    assert.deepEqual(Object.keys(TEXT[l]), Object.keys(TEXT.en), l);
+    for (const k in TEXT.en) assert.equal(blanks(TEXT[l][k]), blanks(TEXT.en[k]), `${l}.${k}`);
+    const keys = (x) => x.keys.split("~").map((line) => line.split("|").length);
+    assert.deepEqual(keys(TEXT[l]), keys(TEXT.en), `${l}.keys`);
+  }
+});
+
+test("a month name means the same month in every language", () => {
+  const { MONTHS, MONTHS_LONG, LANGUAGES } = core, seen = new Map();
+  for (const l in LANGUAGES) for (const names of [MONTHS[l], MONTHS_LONG[l]]) names.forEach((n, i) => { const k = n.toLowerCase(); assert.equal(seen.get(k) ?? i, i, `${l} ${n}`); seen.set(k, i); });
+});
+
+test("a project made in another language gets the English notes the skill reads", () => {
+  const Plugin = require("../obsidian-plugin/project-dashboard/main.js"), speak = (l) => Plugin.prototype.setLanguage.call({ settings: { language: l } });
+  const had = globalThis.localStorage;
+  globalThis.localStorage = { getItem: () => null };
+  try {
+    speak("ja");
+    const files = core.deskFiles({ name: "A", goal: "b" });
+    assert.ok(files["Desk.md"] && /## Doing/.test(files["Kanban.md"]));
+    assert.match(files["Worklog.md"], /^## \d{1,2} [A-Z][a-z]+ \d{4}$/m);
+  } finally { speak("en"); globalThis.localStorage = had; }
+});

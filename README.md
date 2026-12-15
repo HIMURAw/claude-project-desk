@@ -121,7 +121,7 @@ It writes only inside your vault and makes no network requests.
 
 **Can I edit the notes myself?** Yes. You, Claude and the Kanban plugin work in the same files.
 
-**Is it only in English?** Desks and the dashboard work in English and Turkish.
+**Is it only in English?** The dashboard speaks English, German, Spanish, French, Portuguese (Brazil), Turkish, Chinese (Simplified) and Japanese, and follows the language of Obsidian. Apart from English and Turkish the translations have not been read by a native speaker yet: [corrections and new languages are welcome](CONTRIBUTING.md). Your tasks can be in any language; the notes of a new desk are set up in English or Turkish.
 
 ## More
 

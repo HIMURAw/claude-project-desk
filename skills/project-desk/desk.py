@@ -48,6 +48,11 @@ FILES = {"kanban": ("Kanban.md",), "worklog": ("Worklog.md", "İş Defteri.md"),
          "later": ("Later.md", "Sonrası.md"), "earlier": ("Earlier Work.md", "Eski İşler.md")}
 KEYS = {"baslik": "title", "alt": "subtitle", "baslangic": "start", "bitis": "end"}
 MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+MONTHS_MORE = [x.split() for x in (          # headings the user writes in another language of the dashboard
+    "Januar Februar März April Mai Juni Juli August September Oktober November Dezember",
+    "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+    "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro")]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MAX_ASKS = 2          # how often the Stop hook sends Claude back before it writes the entry itself
 STALE = 12 * 3600     # unrecorded work of a session that was silent for this long is written down by the next one
@@ -198,8 +203,8 @@ class Lane:
         self.name, self.line, self.roots, self.done_when, self.done_when_line = name, line, [], "", None
         self.title = re.sub(r"^\d+\.\s*", "", name)
         low = name.lower()
-        self.kind = ("doing" if re.match(r"doing|in progress|yapılıyor", low) else "done" if re.match(r"(done|bitti)$", low)
-                     else "parked" if re.search(r"later|parked|archive|sonrası|park|arşiv", low)
+        self.kind = ("doing" if re.match(r"doing|in progress|yapılıyor|in arbeit|en curso|haciendo|en cours|em andamento|fazendo|进行中|進行中|作業中", low) else "done" if re.match(r"(done|bitti|erledigt|fertig|hecho|terminado|terminé|fait|concluído|feito|已完成|完成|完了)$", low)
+                     else "parked" if re.search(r"later|parked|archive|sonrası|park|arşiv|später|archiv|más tarde|plus tard|mais tarde|arquiv|以后|稍后|归档|後で|あとで|保留", low)
                      else "category" if re.match(r"\d+\.", low) else "list")
 
 
@@ -746,9 +751,12 @@ def heading_day(line):
     m = re.search(r"(\d{4})-(\d{2})-(\d{2})", line)
     if m:
         return m.group(0)
-    m = re.search(r"(\d{1,2}) (\w+) (\d{4})", line)
+    m = re.search(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", line)
     if m:
-        for names in (MONTHS_TR, MONTHS_EN):
+        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    m = re.search(r"(\d{1,2})(?:\.|er|º)?\s+(?:de\s+)?([^\W\d_]+)\.?\s+(?:de\s+)?(\d{4})", line)
+    if m:
+        for names in (MONTHS_TR, MONTHS_EN, *MONTHS_MORE):
             for i, n in enumerate(names):
                 if fold(n) == fold(m.group(2)) or fold(n)[:3] == fold(m.group(2)):
                     return f"{m.group(3)}-{i + 1:02d}-{int(m.group(1)):02d}"
