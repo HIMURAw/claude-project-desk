@@ -68,6 +68,8 @@ One `## 2026-12-13` heading per day, today's at the end. An entry is one `- ` li
 `| 2026-12-11 | The guest page has no sign-up button | v1 promises a page to read | Claude's call, for the user to confirm |`
 
 The dashboard finds a waiting decision by exactly these last words, and replaces them when the user approves it.
+A reply instead of an OK reads `answered by the user 💬 2026-12-16: …` (in a list: a `💬` line below). Act on it, then
+`desk.py answered "DECISION"` turns the 💬 into ✅.
 
 ## The work report
 

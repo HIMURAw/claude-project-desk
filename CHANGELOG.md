@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.0 (2026-12-16)
+
+- **Reply to a decision** instead of approving it. Under **Yours**, next to *Approve*, *Reply* opens a text box. Your words are saved next to the decision, and `desk.py` gives them to Claude with your next message and in `status`. Claude acts on them and closes them with `desk.py answered`.
+
 ## 3.4.0 (2026-12-15)
 
 - **Six more languages** in the dashboard: German, Spanish, French, Portuguese (Brazil), Chinese (Simplified) and Japanese, next to English and Turkish. It follows the language of Obsidian; the settings can pick another one. The translations were made with Claude and no native speaker has read them yet, so corrections are welcome.

@@ -304,6 +304,22 @@ test("decisions: found in lists and tables, not in quotes, and approving changes
   assert.match(core.approveDecision(en[0].raw, { ...en[0], line: 0 }), /confirmed by the user ✅ \d{4}/);
 });
 
+test("decisions: a reply stays with its decision, is not waiting any more and never asks again", () => {
+  const tr = "| Tarih | Karar | Kim |\n|---|---|---|\n| 2026-12-13 | Süre 30 gün | Claude kararı, Ayşe onaylayacak |\n- **Claude kararı, Ayşe onaylayacak — rapor:** açılmadı.\n\t- Neden: kısa.\n";
+  const [row, item] = core.parseDecisions(tr);
+  const a = core.replyDecision(tr, row, "Olmaz,\n7 gün | $& Ayşe onaylayacak ");
+  assert.match(a.split("\n")[2], /^\| 2026-12-13 \| Süre 30 gün \| Claude kararı, Ayşe cevap yazdı 💬 \d{4}-\d\d-\d\d: Olmaz, 7 gün \\\| \$& Ayşe onaylayacak \|$/);
+  assert.equal(core.parseDecisions(a).length, 1);
+  const b = core.replyDecision(tr, item, "Ayşe onaylayacak deme");
+  assert.match(b.split("\n")[3], /^- \*\*Claude kararı, Ayşe cevap yazdı 💬 \d{4}-\d\d-\d\d — rapor:\*\* açılmadı\.$/);
+  assert.deepEqual(b.split("\n").slice(4), ["\t- 💬 Ayşe onaylayacak deme", "\t- Neden: kısa.", ""]);
+  assert.equal(core.parseDecisions(b).length, 1);
+  assert.equal(core.replyDecision(tr, row, "  "), tr);
+  assert.throws(() => core.replyDecision(a, row, "x"));
+  const en = "- Links live 30 days. Claude's call, for the user to confirm\n";
+  assert.match(core.replyDecision(en, core.parseDecisions(en)[0], "7 days"), /Claude's call, answered by the user 💬 \d{4}-\d\d-\d\d\n\t- 💬 7 days\n$/);
+});
+
 test("pace: a date only when open work shrinks and there is enough to go on", () => {
   const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const p = core.pace({ [ago(20)]: [0, 30], [ago(14)]: [10, 40] }, 30, 46);

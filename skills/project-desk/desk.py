@@ -11,6 +11,7 @@
   desk.py log [TITLE]                    only a worklog entry (a release, a finding, a correction)
   desk.py reopen TASK
   desk.py decide DECISION [--by user]    the reason from stdin; without --by user it waits for the user's OK
+  desk.py answered DECISION              the user's reply to a decision is dealt with
   desk.py later IDEA
   desk.py check                          looks for mistakes and for commits nobody wrote down
   desk.py report [--since YYYY-MM-DD]    commits, files, lines and tasks, measured
@@ -896,8 +897,25 @@ def wait_words(d):
     return d.say(f"{ai or 'Claude'}'s call, for {who or 'the user'} to confirm", f"{ai or 'Claude'} kararı, {who or 'kullanıcı'} onaylayacak")
 
 
+REPLIED = re.compile(r"((?:answered by [^💬✅|]+|cevap yazdı) )💬( \d{4}-\d{2}-\d{2})")
+
+
 def is_waiting(line):
-    return re.search(r"(?:for|by) (?:the user|[^\W\d_]+) to confirm(?![\"”'\w])|(?:[^\W\d_]+) onaylayacak(?![\"”'\w])", line)
+    return not REPLIED.search(line.replace("✅", "💬")) and not re.match(r"\s*[-*+] 💬 ", line) and re.search(r"(?:for|by) (?:the user|[^\W\d_]+) to confirm(?![\"”'\w])|(?:[^\W\d_]+) onaylayacak(?![\"”'\w])", line)
+
+
+def replies(d):
+    """Decisions the user answered on the dashboard instead of approving them, until `answered` closes them."""
+    path = d.note("decisions", must=False)
+    lines = read(path).replace("\r\n", "\n").split("\n") if path else []
+    return [re.sub(r"\s+", " ", x.strip() + (" " + after.strip() if re.match(r"\s+[-*+] 💬 ", after) else ""))
+            for x, after in zip(lines, lines[1:] + [""]) if REPLIED.search(x)]
+
+
+def replies_text(d, only=None):
+    found = [x for x in replies(d) if only is None or x in only]
+    return "" if not found else (f'The user replied to {len(found)} decision(s) of "{d.title}" instead of approving. Act on each reply, then: '
+                                 f'desk.py answered "DECISION" --desk "{d.name}"\n' + "\n".join(f"  {x}" for x in found))
 
 
 def entry_days(path):
@@ -959,6 +977,8 @@ def cmd_status(a, d, session):
     waiting = [x for x in read(path).split("\n") if is_waiting(x)] if path else []
     if waiting:
         print(f"{len(waiting)} decision(s) wait for the user's OK")
+    if replies(d):
+        print(replies_text(d))
     with contextlib.suppress(DeskError):
         log = re.split(r"(?m)^(?=## )", read(d.note("worklog")).replace("\r\n", "\n"), maxsplit=1)[-1]     # above the first day stand the rules
         last = [label_of(x[2:]) for x in log.split("\n") if x.startswith("- ")][-3:]
@@ -1185,6 +1205,21 @@ def cmd_decide(a, d, session):
     too_long([what], why)
 
 
+def cmd_answered(a, d, session):
+    words = fold(re.sub(r"\s+", " ", a.decision).strip())
+
+    def put(text):
+        lines = text.split("\n")
+        found = [i for i, x in enumerate(lines) if REPLIED.search(x) and words in fold(re.sub(r"\s+", " ", x))]
+        if len(found) != 1:
+            raise DeskError(f"{len(found)} replied decisions match; use words that only one of these has:\n" + "\n".join(f"  {x}" for x in replies(d)))
+        lines[found[0]] = REPLIED.sub(r"\1✅\2", lines[found[0]])
+        return "\n".join(lines)
+
+    change(d.note("decisions"), put)
+    print("Closed.")
+
+
 def cmd_later(a, d, session):
     def put(text):
         lines = text.rstrip().split("\n")
@@ -1400,13 +1435,31 @@ def on_start(data, desks, session):
         emit("SessionStart", note.strip())
 
 
+def new_replies(desks, session):
+    """Every reply is told once per session."""
+    told, out = session.data.setdefault("replies", []), []
+    for d in desks:
+        with contextlib.suppress(DeskError, OSError, ValueError):
+            fresh = [x for x in replies(d) if x not in told]
+            if fresh:
+                out.append(replies_text(d, fresh))
+                told += fresh
+    return "\n".join(out)
+
+
 def on_prompt(data, desks, session):
     if session.data.pop("background", False):     # its background work went on after the last turn
         look_again(desks, session)
     session.data["asks"] = 0
     session.data["turn"] = session.data.get("turn", 0) + 1
     look_at_all(desks, session)
+    here = norm(os.getcwd())
+    near = desk_for(os.path.join(here, "x"), desks)[0]
+    news = new_replies([d for d in desks if d is near or inside(here, d.folder) or inside(d.folder, here)
+                        or session.data["desks"].get(d.folder, {}).get("used")], session)
     session.save()
+    if news:
+        emit("UserPromptSubmit", news)
 
 
 def roots_for(data, desks, session):
@@ -1613,6 +1666,7 @@ def main():
     command("log", cmd_log, arg("title", nargs="?", default=""), commit, which)
     command("reopen", cmd_reopen, arg("task"))
     command("decide", cmd_decide, arg("decision"), arg("--by", choices=["claude", "user"], default="claude"))
+    command("answered", cmd_answered, arg("decision"))
     command("later", cmd_later, arg("idea"))
     command("check", cmd_check, arg("--since"))
     command("report", cmd_report, arg("--since"))

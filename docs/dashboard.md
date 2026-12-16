@@ -59,7 +59,8 @@ One screen again: the hours of all projects, the projects themselves, and two li
 
 While you are away Claude makes the calls that can be undone and writes them into `Decisions.md` as "Claude's call, for the
 user to confirm". The dashboard finds those lines, shows them under **Yours** and lets you approve them one by one. Approving
-changes only those words, to "confirmed by the user ✅ 2026-12-13".
+changes only those words, to "confirmed by the user ✅ 2026-12-13". If you do not agree, press **Reply**: your words
+are saved next to the decision, and Claude reads them with your next message and acts on them.
 
 ## Report
 

@@ -23,7 +23,7 @@ something that cannot be undone. Both are avoided before they leave.
 No questions. Every `🟢` task in order, each one the full way: plan → do → check → commit and push → `desk.py done`.
 
 - **A decision comes up.** If it can be undone, take your recommendation and write it down with `desk.py decide`, one row per
-  decision. The dashboard shows it as waiting and the user approves it with a click. If it cannot be undone, turn the task back
+  decision. The dashboard shows it as waiting and the user approves it with a click or writes a reply. If it cannot be undone, turn the task back
   into `🟡` with the question, and take the next one.
 - **Something fails.** Solve it. If you cannot, write what you tried into the task (`desk.py note`) and take the next one. One task
   never stops the round.

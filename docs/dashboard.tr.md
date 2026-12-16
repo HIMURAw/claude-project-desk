@@ -58,6 +58,7 @@ Yine tek ekran: bütün projelerin saatleri, projeler ve hepsinden toplanan iki 
 
 Sen yokken Claude geri alınabilir kararları kendi verir ve `Decisions.md`'ye "onaylayacak" diye yazar. Pano bu satırları bulur,
 **Sende** altında gösterir, tek tek onaylarsın. Onay yalnız o sözü değiştirir: "onayladı ✅ 2026-12-13".
+Aynı fikirde değilsen **Cevap yaz**: yazdığın kararın yanına düşer, Claude bir sonraki mesajında okur ve ona göre davranır.
 
 ## Rapor
 

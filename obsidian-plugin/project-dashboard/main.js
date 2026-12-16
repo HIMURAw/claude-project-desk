@@ -89,7 +89,7 @@ const TEXT = {
     changeDate: "Change the target date", clearDate: "Remove the date", shelve: "Put on the shelf", unshelve: "Take off the shelf", shelf: "On the shelf", autoOrder: "Order by last activity", close: "Close", filter: "Filter", 
     todayList: "Today", toToday: "Put on today's list", offToday: "Take off today's list", nothingToday: "Nothing chosen for today. Right-click a task and put it on the list.", nextEach: "Next in every project",
     searchAll: "Search every project", searchHint: "Find a task in any project…", markedDone: "Done: {name}",
-    decisions: "{n} decisions wait for your OK", decision1: "1 decision waits for your OK", decisionsTitle: "Waiting for your OK", approve: "Approve", approved: "Approved.", allApproved: "Nothing is waiting for your OK.", openNote: "Open the note",
+    decisions: "{n} decisions wait for your OK", decision1: "1 decision waits for your OK", decisionsTitle: "Waiting for your OK", approve: "Approve", approved: "Approved.", reply: "Reply", replyHint: "Write what you think or what should change…", replyNote: "This does not approve it. Your reply goes next to the decision; Claude reads it and acts on it.", send: "Send", replied: "Reply saved. Claude reads it with your next message.", allApproved: "Nothing is waiting for your OK.", openNote: "Open the note",
     picked: "{n} selected", clear: "Clear the selection", deletedN: "Deleted {n} tasks.", doneN: "Marked {n} tasks as done.", givenN: "Copied {n} tasks. Paste them into Claude Code.", awayList: "Copy everything that is ready, for while I'm away",
     startTimer: "Start the timer", stopTimer: "Stop the timer", timerHint: "For work that leaves no trace: testing on a phone, a meeting, paper.", timerOn: "Timer running: {name}", timerAdded: "{v} added to {name}.", timerShort: "Under a minute, not added.", timerAsk: "The timer ran for {v}. How many minutes was it really?", minutes: "Minutes", discard: "Throw it away", timedIn: "{v} with the timer",
     report: "Report", reportFor: "Report: {name}", last30: "Last 30 days", copy: "Copy", copiedPlain: "Copied.", saveNote: "Save as a note", savedAs: "Saved: {f}", didWhat: "What was done", waiting: "Waiting on you", nothingDone: "Nothing written in the worklog in this time.", allOf: "All projects", ofWork: "about {v} of work",
@@ -131,7 +131,7 @@ const TEXT = {
     changeDate: "Hedef tarihi değiştir", clearDate: "Tarihi kaldır", shelve: "Rafa kaldır", unshelve: "Raftan indir", shelf: "Raftakiler", autoOrder: "Son çalışılana göre sırala", close: "Kapat", filter: "Süzgeç", 
     todayList: "Bugün", toToday: "Bugüne al", offToday: "Bugünden çıkar", nothingToday: "Bugün için iş seçilmedi. Bir işe sağ tıklayıp Bugüne al de.", nextEach: "Projelerde sırada",
     searchAll: "Bütün projelerde ara", searchHint: "Herhangi bir projeden iş bul…", markedDone: "Bitti: {name}",
-    decisions: "{n} karar onayını bekliyor", decision1: "1 karar onayını bekliyor", decisionsTitle: "Onayını bekleyenler", approve: "Onayla", approved: "Onaylandı.", allApproved: "Onayını bekleyen karar yok.", openNote: "Notu aç",
+    decisions: "{n} karar onayını bekliyor", decision1: "1 karar onayını bekliyor", decisionsTitle: "Onayını bekleyenler", approve: "Onayla", approved: "Onaylandı.", reply: "Cevap yaz", replyHint: "Ne düşündüğünü ya da neyin değişeceğini yaz…", replyNote: "Onaylamaz. Cevabın kararın yanına yazılır; Claude okur ve ona göre davranır.", send: "Gönder", replied: "Cevabın yazıldı. Claude'a bir sonraki mesajında ulaşır.", allApproved: "Onayını bekleyen karar yok.", openNote: "Notu aç",
     picked: "{n} iş seçili", clear: "Seçimi bırak", deletedN: "{n} iş silindi.", doneN: "{n} iş bitti işaretlendi.", givenN: "{n} iş kopyalandı. Claude Code'a yapıştır.", awayList: "Hazır işlerin hepsini Claude'a ver (ben yokken)",
     startTimer: "Sayacı başlat", stopTimer: "Sayacı durdur", timerHint: "İz bırakmayan iş için: telefonda test, toplantı, kâğıt.", timerOn: "Sayaç çalışıyor: {name}", timerAdded: "{name} projesine {v} eklendi.", timerShort: "Bir dakikadan kısa, eklenmedi.", timerAsk: "Sayaç {v} çalıştı. Gerçekte kaç dakikaydı?", minutes: "Dakika", discard: "Sayma", timedIn: "{v} sayaçla",
     report: "Rapor", reportFor: "Rapor: {name}", last30: "Son 30 gün", copy: "Kopyala", copiedPlain: "Kopyalandı.", saveNote: "Not olarak kaydet", savedAs: "Kaydedildi: {f}", didWhat: "Yapılanlar", waiting: "Senden beklenen", nothingDone: "Bu sürede İş Defteri'ne kayıt yazılmamış.", allOf: "Bütün projeler", ofWork: "yaklaşık {v} çalışma",
@@ -173,7 +173,7 @@ const TEXT = {
     changeDate: "Cambiar la fecha objetivo", clearDate: "Quitar la fecha", shelve: "Guardar en la estantería", unshelve: "Sacar de la estantería", shelf: "En la estantería", autoOrder: "Ordenar por última actividad", close: "Cerrar", filter: "Filtro",
     todayList: "Hoy", toToday: "Poner en la lista de hoy", offToday: "Quitar de la lista de hoy", nothingToday: "No hay nada elegido para hoy. Haz clic derecho en una tarea y ponla en la lista.", nextEach: "Lo siguiente en cada proyecto",
     searchAll: "Buscar en todos los proyectos", searchHint: "Busca una tarea en cualquier proyecto…", markedDone: "Hecha: {name}",
-    decisions: "{n} decisiones esperan tu visto bueno", decision1: "1 decisión espera tu visto bueno", decisionsTitle: "Esperan tu visto bueno", approve: "Aprobar", approved: "Aprobada.", allApproved: "Nada espera tu visto bueno.", openNote: "Abrir la nota",
+    decisions: "{n} decisiones esperan tu visto bueno", decision1: "1 decisión espera tu visto bueno", decisionsTitle: "Esperan tu visto bueno", approve: "Aprobar", approved: "Aprobada.", reply: "Responder", replyHint: "Escribe qué piensas o qué debe cambiar…", replyNote: "No la aprueba. Tu respuesta queda junto a la decisión; Claude la lee y actúa en consecuencia.", send: "Enviar", replied: "Respuesta guardada. Claude la lee con tu próximo mensaje.", allApproved: "Nada espera tu visto bueno.", openNote: "Abrir la nota",
     picked: "{n} seleccionadas", clear: "Quitar la selección", deletedN: "{n} tareas eliminadas.", doneN: "{n} tareas marcadas como hechas.", givenN: "{n} tareas copiadas. Pégalas en Claude Code.", awayList: "Copiar todo lo que está listo, para cuando no esté",
     startTimer: "Iniciar el cronómetro", stopTimer: "Parar el cronómetro", timerHint: "Para trabajo que no deja rastro: pruebas en el móvil, una reunión, papel.", timerOn: "Cronómetro en marcha: {name}", timerAdded: "{v} añadidas a {name}.", timerShort: "Menos de un minuto, no se añade.", timerAsk: "El cronómetro estuvo en marcha {v}. ¿Cuántos minutos fueron en realidad?", minutes: "Minutos", discard: "Descartar", timedIn: "{v} con el cronómetro",
     report: "Informe", reportFor: "Informe: {name}", last30: "Últimos 30 días", copy: "Copiar", copiedPlain: "Copiado.", saveNote: "Guardar como nota", savedAs: "Guardado: {f}", didWhat: "Qué se hizo", waiting: "Espera por ti", nothingDone: "No hay nada escrito en el registro de trabajo en este periodo.", allOf: "Todos los proyectos", ofWork: "unas {v} de trabajo",
@@ -215,7 +215,7 @@ const TEXT = {
     changeDate: "Zieldatum ändern", clearDate: "Datum entfernen", shelve: "Ins Regal legen", unshelve: "Aus dem Regal nehmen", shelf: "Im Regal", autoOrder: "Nach letzter Aktivität ordnen", close: "Schließen", filter: "Filter",
     todayList: "Heute", toToday: "Auf die Liste für heute", offToday: "Von der Liste für heute nehmen", nothingToday: "Für heute ist nichts ausgewählt. Klicke mit rechts auf eine Aufgabe und setze sie auf die Liste.", nextEach: "Als Nächstes in jedem Projekt",
     searchAll: "Alle Projekte durchsuchen", searchHint: "Aufgabe in einem beliebigen Projekt finden…", markedDone: "Erledigt: {name}",
-    decisions: "{n} Entscheidungen warten auf dein OK", decision1: "1 Entscheidung wartet auf dein OK", decisionsTitle: "Wartet auf dein OK", approve: "Bestätigen", approved: "Bestätigt.", allApproved: "Nichts wartet auf dein OK.", openNote: "Notiz öffnen",
+    decisions: "{n} Entscheidungen warten auf dein OK", decision1: "1 Entscheidung wartet auf dein OK", decisionsTitle: "Wartet auf dein OK", approve: "Bestätigen", approved: "Bestätigt.", reply: "Antworten", replyHint: "Schreib, was du denkst oder was sich ändern soll…", replyNote: "Das bestätigt nichts. Deine Antwort steht dann bei der Entscheidung; Claude liest sie und richtet sich danach.", send: "Senden", replied: "Antwort gespeichert. Claude liest sie mit deiner nächsten Nachricht.", allApproved: "Nichts wartet auf dein OK.", openNote: "Notiz öffnen",
     picked: "{n} ausgewählt", clear: "Auswahl aufheben", deletedN: "{n} Aufgaben gelöscht.", doneN: "{n} Aufgaben als erledigt markiert.", givenN: "{n} Aufgaben kopiert. Füge sie in Claude Code ein.", awayList: "Alles Startbereite kopieren, für die Zeit, in der ich weg bin",
     startTimer: "Timer starten", stopTimer: "Timer stoppen", timerHint: "Für Arbeit, die keine Spur hinterlässt: Testen am Handy, eine Besprechung, Papier.", timerOn: "Timer läuft: {name}", timerAdded: "{v} zu {name} hinzugefügt.", timerShort: "Unter einer Minute, nicht hinzugefügt.", timerAsk: "Der Timer lief {v}. Wie viele Minuten waren es wirklich?", minutes: "Minuten", discard: "Verwerfen", timedIn: "{v} mit dem Timer",
     report: "Bericht", reportFor: "Bericht: {name}", last30: "Letzte 30 Tage", copy: "Kopieren", copiedPlain: "Kopiert.", saveNote: "Als Notiz speichern", savedAs: "Gespeichert: {f}", didWhat: "Was erledigt wurde", waiting: "Wartet auf dich", nothingDone: "In dieser Zeit steht nichts im Arbeitsprotokoll.", allOf: "Alle Projekte", ofWork: "etwa {v} Arbeit",
@@ -257,7 +257,7 @@ const TEXT = {
     changeDate: "Changer la date cible", clearDate: "Retirer la date", shelve: "Mettre sur l'étagère", unshelve: "Reprendre de l'étagère", shelf: "Sur l'étagère", autoOrder: "Trier par dernière activité", close: "Fermer", filter: "Filtre",
     todayList: "Aujourd'hui", toToday: "Mettre dans la liste du jour", offToday: "Retirer de la liste du jour", nothingToday: "Rien de choisi pour aujourd'hui. Faites un clic droit sur une tâche pour la mettre dans la liste.", nextEach: "À suivre dans chaque projet",
     searchAll: "Chercher dans tous les projets", searchHint: "Trouver une tâche dans n'importe quel projet…", markedDone: "Terminée : {name}",
-    decisions: "{n} décisions attendent votre accord", decision1: "1 décision attend votre accord", decisionsTitle: "En attente de votre accord", approve: "Approuver", approved: "Approuvée.", allApproved: "Rien n'attend votre accord.", openNote: "Ouvrir la note",
+    decisions: "{n} décisions attendent votre accord", decision1: "1 décision attend votre accord", decisionsTitle: "En attente de votre accord", approve: "Approuver", approved: "Approuvée.", reply: "Répondre", replyHint: "Écrivez votre avis ou ce qui doit changer…", replyNote: "Cela n'approuve rien. Votre réponse est notée à côté de la décision ; Claude la lit et en tient compte.", send: "Envoyer", replied: "Réponse enregistrée. Claude la lira avec votre prochain message.", allApproved: "Rien n'attend votre accord.", openNote: "Ouvrir la note",
     picked: "{n} sélectionnées", clear: "Effacer la sélection", deletedN: "{n} tâches supprimées.", doneN: "{n} tâches marquées comme terminées.", givenN: "{n} tâches copiées. Collez-les dans Claude Code.", awayList: "Copier tout ce qui est prêt, pour pendant mon absence",
     startTimer: "Démarrer le chronomètre", stopTimer: "Arrêter le chronomètre", timerHint: "Pour le travail qui ne laisse pas de trace : essais sur un téléphone, réunion, papier.", timerOn: "Chronomètre en marche : {name}", timerAdded: "{v} ajoutées à {name}.", timerShort: "Moins d'une minute, non ajoutée.", timerAsk: "Le chronomètre a tourné {v}. Combien de minutes était-ce vraiment ?", minutes: "Minutes", discard: "Ne pas compter", timedIn: "{v} au chronomètre",
     report: "Rapport", reportFor: "Rapport : {name}", last30: "30 derniers jours", copy: "Copier", copiedPlain: "Copié.", saveNote: "Enregistrer comme note", savedAs: "Enregistré : {f}", didWhat: "Ce qui a été fait", waiting: "Vous attend", nothingDone: "Rien dans le journal de travail pour cette période.", allOf: "Tous les projets", ofWork: "environ {v} de travail",
@@ -299,7 +299,7 @@ const TEXT = {
     changeDate: "Mudar a data prevista", clearDate: "Remover a data", shelve: "Colocar na prateleira", unshelve: "Tirar da prateleira", shelf: "Na prateleira", autoOrder: "Ordenar pela última atividade", close: "Fechar", filter: "Filtro",
     todayList: "Hoje", toToday: "Colocar na lista de hoje", offToday: "Tirar da lista de hoje", nothingToday: "Nada escolhido para hoje. Clique com o botão direito em uma tarefa e coloque-a na lista.", nextEach: "A seguir em cada projeto",
     searchAll: "Buscar em todos os projetos", searchHint: "Encontre uma tarefa em qualquer projeto…", markedDone: "Concluída: {name}",
-    decisions: "{n} decisões esperam sua aprovação", decision1: "1 decisão espera sua aprovação", decisionsTitle: "Esperando sua aprovação", approve: "Aprovar", approved: "Aprovada.", allApproved: "Nada espera sua aprovação.", openNote: "Abrir a nota",
+    decisions: "{n} decisões esperam sua aprovação", decision1: "1 decisão espera sua aprovação", decisionsTitle: "Esperando sua aprovação", approve: "Aprovar", approved: "Aprovada.", reply: "Responder", replyHint: "Escreva o que você acha ou o que deve mudar…", replyNote: "Isso não aprova. Sua resposta fica ao lado da decisão; o Claude lê e age de acordo.", send: "Enviar", replied: "Resposta salva. O Claude lê com a sua próxima mensagem.", allApproved: "Nada espera sua aprovação.", openNote: "Abrir a nota",
     picked: "{n} selecionadas", clear: "Limpar a seleção", deletedN: "{n} tarefas excluídas.", doneN: "{n} tarefas marcadas como concluídas.", givenN: "{n} tarefas copiadas. Cole no Claude Code.", awayList: "Copiar tudo o que está pronto, para quando eu estiver fora",
     startTimer: "Iniciar o cronômetro", stopTimer: "Parar o cronômetro", timerHint: "Para trabalho que não deixa rastro: testes no celular, uma reunião, papel.", timerOn: "Cronômetro ligado: {name}", timerAdded: "{v} adicionadas a {name}.", timerShort: "Menos de um minuto, não adicionado.", timerAsk: "O cronômetro ficou ligado por {v}. Quantos minutos foram de verdade?", minutes: "Minutos", discard: "Descartar", timedIn: "{v} com o cronômetro",
     report: "Relatório", reportFor: "Relatório: {name}", last30: "Últimos 30 dias", copy: "Copiar", copiedPlain: "Copiado.", saveNote: "Salvar como nota", savedAs: "Salvo: {f}", didWhat: "O que foi feito", waiting: "Esperando por você", nothingDone: "Nada escrito no registro de trabalho neste período.", allOf: "Todos os projetos", ofWork: "cerca de {v} de trabalho",
@@ -341,7 +341,7 @@ const TEXT = {
     changeDate: "更改目标日期", clearDate: "移除日期", shelve: "搁置", unshelve: "取消搁置", shelf: "已搁置", autoOrder: "按最近活动排序", close: "关闭", filter: "筛选",
     todayList: "今天", toToday: "加入今天的清单", offToday: "从今天的清单移除", nothingToday: "今天还没有选任务。右键点击任务，把它加入清单。", nextEach: "各项目接下来的任务",
     searchAll: "搜索所有项目", searchHint: "在任意项目中查找任务…", markedDone: "已完成：{name}",
-    decisions: "{n} 个决定等你确认", decision1: "1 个决定等你确认", decisionsTitle: "等你确认", approve: "批准", approved: "已批准。", allApproved: "没有等你确认的决定。", openNote: "打开笔记",
+    decisions: "{n} 个决定等你确认", decision1: "1 个决定等你确认", decisionsTitle: "等你确认", approve: "批准", approved: "已批准。", reply: "回复", replyHint: "写下你的想法或需要修改的地方…", replyNote: "这不会批准该决定。你的回复会写在决定旁边，Claude 会阅读并照此处理。", send: "发送", replied: "回复已保存。Claude 会在你发送下一条消息时读到。", allApproved: "没有等你确认的决定。", openNote: "打开笔记",
     picked: "已选 {n} 个", clear: "清除选择", deletedN: "已删除 {n} 个任务。", doneN: "已将 {n} 个任务标为完成。", givenN: "已复制 {n} 个任务。粘贴到 Claude Code 中。", awayList: "复制所有可开始的任务（我不在时用）",
     startTimer: "开始计时", stopTimer: "停止计时", timerHint: "用于不留痕迹的工作：手机测试、会议、纸上工作。", timerOn: "正在计时：{name}", timerAdded: "已为 {name} 添加 {v}。", timerShort: "不到一分钟，未添加。", timerAsk: "计时器运行了 {v}。实际是多少分钟？", minutes: "分钟", discard: "丢弃", timedIn: "计时 {v}",
     report: "报告", reportFor: "报告：{name}", last30: "最近 30 天", copy: "复制", copiedPlain: "已复制。", saveNote: "保存为笔记", savedAs: "已保存：{f}", didWhat: "完成的工作", waiting: "等你处理", nothingDone: "这段时间工作日志里没有记录。", allOf: "所有项目", ofWork: "约 {v} 工作",
@@ -383,7 +383,7 @@ const TEXT = {
     changeDate: "目標日を変更", clearDate: "日付を削除", shelve: "棚に上げる", unshelve: "棚から下ろす", shelf: "棚の上", autoOrder: "最近の活動順に並べる", close: "閉じる", filter: "フィルター",
     todayList: "今日", toToday: "今日のリストに入れる", offToday: "今日のリストから外す", nothingToday: "今日のタスクはまだ選ばれていません。タスクを右クリックしてリストに入れてください。", nextEach: "各プロジェクトの次のタスク",
     searchAll: "すべてのプロジェクトを検索", searchHint: "どのプロジェクトのタスクでも検索…", markedDone: "完了：{name}",
-    decisions: "{n} 件の決定が承認待ちです", decision1: "1 件の決定が承認待ちです", decisionsTitle: "承認待ち", approve: "承認", approved: "承認しました。", allApproved: "承認待ちのものはありません。", openNote: "ノートを開く",
+    decisions: "{n} 件の決定が承認待ちです", decision1: "1 件の決定が承認待ちです", decisionsTitle: "承認待ち", approve: "承認", approved: "承認しました。", reply: "返信", replyHint: "考えや変えたい点を書いてください…", replyNote: "承認にはなりません。返信は決定の横に書かれ、Claude が読んで対応します。", send: "送信", replied: "返信を保存しました。次のメッセージのときに Claude が読みます。", allApproved: "承認待ちのものはありません。", openNote: "ノートを開く",
     picked: "{n} 件選択中", clear: "選択を解除", deletedN: "{n} 件のタスクを削除しました。", doneN: "{n} 件のタスクを完了にしました。", givenN: "{n} 件のタスクをコピーしました。Claude Code に貼り付けてください。", awayList: "始められるタスクをすべてコピー（不在時用）",
     startTimer: "タイマーを開始", stopTimer: "タイマーを停止", timerHint: "記録に残らない作業用：スマホでのテスト、会議、紙での作業。", timerOn: "タイマー作動中：{name}", timerAdded: "{name} に {v} を追加しました。", timerShort: "1 分未満のため追加しませんでした。", timerAsk: "タイマーは {v} 動いていました。実際は何分でしたか？", minutes: "分", discard: "破棄", timedIn: "タイマー {v}",
     report: "レポート", reportFor: "レポート：{name}", last30: "過去 30 日間", copy: "コピー", copiedPlain: "コピーしました。", saveNote: "ノートとして保存", savedAs: "保存しました：{f}", didWhat: "完了したこと", waiting: "あなた待ち", nothingDone: "この期間の作業ログはありません。", allOf: "すべてのプロジェクト", ofWork: "作業 約 {v}",
@@ -757,7 +757,8 @@ const PENDING = [
   /(?:for|by) (the user|\p{Lu}\p{L}+) to confirm(?!["”'\p{L}])/u,
   /((?:\p{Lu}\p{L}+ )?\p{Lu}\p{L}+|kullanıcı) onaylayacak(?!["”'\p{L}])/u,
 ];
-const pendingIn = (line) => PENDING.map((re) => line.match(re)).find(Boolean) || null;
+const REPLIED = /(?:answered by [^💬✅|]+|cevap yazdı) [💬✅] \d{4}-|^\s*[-*+] 💬 /u; // what the user wrote is not a question again
+const pendingIn = (line) => REPLIED.test(line) ? null : PENDING.map((re) => line.match(re)).find(Boolean) || null;
 
 function parseDecisions(text) {
   const lines = (text || "").split("\n"), found = [];
@@ -781,11 +782,27 @@ function parseDecisions(text) {
   return found.filter((d) => d.who === owner);
 }
 
-function approveDecision(text, d) {
-  const lines = text.split("\n");
+function decisionAt(lines, d) {
   const at = lines[d.line] === d.raw ? d.line : lines.indexOf(d.raw);
   if (at < 0) throw new BoardChanged(t("undoStale"));
+  return at;
+}
+
+function approveDecision(text, d) {
+  const lines = text.split("\n"), at = decisionAt(lines, d);
   lines[at] = lines[at].replace(PENDING[0], (_, who) => `confirmed by ${who} ✅ ${todayISO()}`).replace(PENDING[1], (_, who) => `${who} onayladı ✅ ${todayISO()}`);
+  return lines.join("\n");
+}
+
+/** The user's answer instead of an OK: in the same table cell, or as a note under a list item. desk.py shows it to Claude. */
+function replyDecision(text, d, reply) {
+  const lines = text.split("\n"), at = decisionAt(lines, d), table = lines[at].trim().startsWith("|");
+  const said = reply.replace(/\s+/g, " ").trim();
+  if (!said) return text;
+  const tail = table ? `: ${said.replace(/\\?\|/g, "\\|")}` : "";
+  const tr = !PENDING[0].test(lines[at]);
+  lines[at] = lines[at].replace(PENDING[tr ? 1 : 0], (_, who) => `${tr ? `${who} cevap yazdı` : `answered by ${who}`} 💬 ${todayISO()}${tail}`);
+  if (!table) lines.splice(at + 1, 0, `${lines[at].match(/^[ \t]*/)[0]}\t- 💬 ${said}`);
   return lines.join("\n");
 }
 
@@ -2500,7 +2517,7 @@ class HoursModal extends Modal {
 }
 
 class DecisionsModal extends Modal {
-  constructor(plugin, cfg) { super(plugin.app); this.plugin = plugin; this.cfg = cfg; }
+  constructor(plugin, cfg) { super(plugin.app); this.plugin = plugin; this.cfg = cfg; this.drafts = new Map(); } // half-written replies survive a redraw
   onOpen() { this.titleEl.setText(t("decisionsTitle")); this.modalEl.addClass("pdx-wide"); this.contentEl.addClass("pdx", "pdx-modal"); return this.draw(); }
   async draw() {
     const list = parseDecisions(await this.plugin.read(this.cfg.decisions)), c = this.contentEl, scroll = c.scrollTop;
@@ -2510,12 +2527,40 @@ class DecisionsModal extends Modal {
       const row = c.createDiv({ cls: "pdx-decision" }), text = row.createDiv({ cls: "pdx-md" }), bold = d.text.match(/\*\*(.+?)\*\*/);
       const full = [d.text, ...d.more.map((l) => l.replace(/^\s+/, ""))].join("\n");
       foldable(text, brief(bold ? bold[1] : d.text, 80), d.date ? shortDate(d.date) : "", (el) => MarkdownRenderer.render(this.app, full, el, this.cfg.decisions, this.plugin));
-      const b = row.createEl("button", { text: t("approve"), attr: { type: "button" } });
+      const side = row.createDiv({ cls: "pdx-decision-buttons" });
+      const answer = side.createEl("button", { text: t("reply"), attr: { type: "button", "aria-expanded": "false" } });
+      answer.onclick = () => this.replyBox(row, answer, d);
+      if (this.drafts.has(d.raw)) this.replyBox(row, answer, d, false);
+      const b = side.createEl("button", { text: t("approve"), attr: { type: "button" } });
       b.onclick = async () => { b.disabled = true; await this.plugin.edit(this.cfg.decisions, (s) => approveDecision(s, d), t("approved")); await this.draw(); };
     }
     const foot = c.createDiv({ cls: "pdx-actions" });
     foot.createEl("button", { text: t("openNote"), attr: { type: "button" } }).onclick = () => { this.close(); this.app.workspace.openLinkText(this.cfg.decisions, "", "tab"); };
     c.scrollTop = scroll;
+  }
+  replyBox(row, button, d, focus = true) {
+    const open = row.querySelector(".pdx-reply");
+    button.setAttribute("aria-expanded", String(!open));
+    if (open) { open.remove(); return; }
+    const box = row.createDiv({ cls: "pdx-reply" });
+    const area = box.createEl("textarea", { attr: { rows: 3, placeholder: t("replyHint"), "aria-label": t("reply") } });
+    area.value = this.drafts.get(d.raw) || "";
+    const foot = box.createDiv({ cls: "pdx-reply-foot" });
+    foot.createSpan({ text: t("replyNote") });
+    const send = foot.createEl("button", { cls: "mod-cta", text: t("send"), attr: { type: "button" } });
+    send.disabled = !area.value.trim();
+    area.oninput = () => {
+      send.disabled = !area.value.trim();
+      if (send.disabled) this.drafts.delete(d.raw); else this.drafts.set(d.raw, area.value);
+    };
+    send.onclick = async () => {
+      send.disabled = true;
+      if (!await this.plugin.edit(this.cfg.decisions, (s) => replyDecision(s, d, area.value), t("replied"))) { send.disabled = false; return; }
+      this.drafts.delete(d.raw);
+      await this.draw();
+    };
+    area.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); send.click(); } };
+    if (focus) area.focus();
   }
   onClose() { this.contentEl.empty(); this.plugin.refresh(); }
 }
@@ -3054,4 +3099,4 @@ class ProjectDashboardSettings extends PluginSettingTab {
 }
 
 module.exports = ProjectDashboardPlugin;
-module.exports.core = { TEXT, LANGUAGES, MONTHS, MONTHS_LONG, headingDate, laneKind, parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, brief, entryTitle, workDone, counted, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };
+module.exports.core = { TEXT, LANGUAGES, MONTHS, MONTHS_LONG, headingDate, laneKind, parseBoard, summarize, allNodes, setChecked, addChild, addRoot, editTask, notesText, bodyText, parseWorklog, entriesByDay, brief, entryTitle, workDone, counted, parseDeskBlock, projectMatcher, feedLine, scanTranscripts, hoursPerDay, guessSpans, workSpans, commitTimes, readHistory, perDay, estimateOlder, moveTask, nudgeTask, removeTask, setUrgent, setToday, editMany, topOf, promptForMany, parseDecisions, approveDecision, replyDecision, pace, reportText, excerpt, setTargetDate, setDeskKey, parseLogged, loggedText, withLogged, gridSize, promptFor, deskFiles };

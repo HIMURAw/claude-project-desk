@@ -321,9 +321,13 @@ body.pdx-grabbing, body.pdx-grabbing * { cursor: grabbing !important; }
 
 .pdx-wide { width: min(760px, 92vw); }
 .pdx-modal.pdx { container-type: normal; }
-.pdx-decision { display: flex; align-items: flex-start; gap: var(--size-4-4); padding: 6px 0; border-bottom: 1px solid var(--pdx-line); }
-.pdx-decision > .pdx-md { flex: 1; min-width: 0; }
-.pdx-decision > button { flex: none; }
+.pdx-decision { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--size-4-4); padding: 6px 0; border-bottom: 1px solid var(--pdx-line); }
+.pdx-decision > .pdx-md { flex: 1 1 14em; min-width: 0; }
+.pdx-decision-buttons { display: flex; flex: none; gap: var(--size-4-2); }
+.pdx-reply { flex: 1 0 100%; }
+.pdx-reply textarea { width: 100%; resize: vertical; }
+.pdx-reply-foot { display: flex; align-items: center; gap: var(--size-4-4); padding: 4px 0 6px; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.pdx-reply-foot > span { flex: 1; }
 .pdx-decision .pdx-muted { font-size: var(--font-ui-smaller); }
 .pdx-report { width: 100%; margin-top: var(--size-4-3); resize: vertical; font-family: var(--font-monospace); font-size: var(--font-ui-smaller); line-height: 1.55; }
 .pdx-keys td { padding: 5px var(--size-4-4) 5px 0; }
